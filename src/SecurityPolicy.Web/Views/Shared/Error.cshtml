@@ -1,0 +1,12 @@
+@model ErrorViewModel
+@{ ViewData["Title"] = "Something went wrong"; }
+<section class="hero">
+    <p class="eyebrow">REQUEST COULD NOT BE COMPLETED</p>
+    <h1>Please try again.</h1>
+    <p>We could not complete this request. If the problem continues, share the request ID with the development team.</p>
+    @if (Model.ShowRequestId)
+    {
+        <p>Request ID: <code>@Model.RequestId</code></p>
+    }
+    <a asp-controller="Home" asp-action="Index">Return to foundation status</a>
+</section>

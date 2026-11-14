@@ -1,0 +1,21 @@
+name: Foundation CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - run: dotnet restore --configfile NuGet.Config
+      - run: dotnet build --no-restore --configuration Release
+      - name: Unit and HTTP integration tests
+        run: dotnet test --no-build --configuration Release --filter "Category!=Database" --logger trx
+      - name: Isolated PostgreSQL integration test
+        run: dotnet test tests/SecurityPolicy.IntegrationTests --no-build --configuration Release --filter "Category=Database" --logger trx

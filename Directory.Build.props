@@ -1,0 +1,6 @@
+<Project><PropertyGroup>
+<Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings>
+<AnalysisLevel>latest</AnalysisLevel><EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+<Deterministic>true</Deterministic>
+<RestoreConfigFile>$(MSBuildThisFileDirectory)NuGet.Config</RestoreConfigFile>
+</PropertyGroup></Project>

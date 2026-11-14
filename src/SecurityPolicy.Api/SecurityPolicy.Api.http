@@ -1,0 +1,11 @@
+@ApiBaseUrl = https://localhost:7002
+
+GET {{ApiBaseUrl}}/health/live
+Accept: application/json
+
+###
+GET {{ApiBaseUrl}}/health/ready
+Accept: application/json
+
+###
+GET {{ApiBaseUrl}}/openapi/v1.json

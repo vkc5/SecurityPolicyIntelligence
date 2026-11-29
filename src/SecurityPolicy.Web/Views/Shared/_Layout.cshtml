@@ -1,25 +1,104 @@
+@{
+    string area = ViewContext.RouteData.Values["area"]?.ToString() ?? string.Empty;
+    string controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
+    string Active(string a, string c) => string.Equals(area, a, StringComparison.OrdinalIgnoreCase) && string.Equals(controller, c, StringComparison.OrdinalIgnoreCase) ? "nav-link is-active" : "nav-link";
+    string? Current(string a, string c) => string.Equals(area, a, StringComparison.OrdinalIgnoreCase) && string.Equals(controller, c, StringComparison.OrdinalIgnoreCase) ? "page" : null;
+    bool isAdmin = User.IsAdministrator();
+    string name = User.Identity?.Name ?? "Account";
+    var breadcrumbs = ViewData["Breadcrumbs"] as IReadOnlyList<(string Text, string? Url)>;
+}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
     <title>@ViewData["Title"] · Security Policy Intelligence</title>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="icon" href="~/favicon.ico" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
-    <a class="skip-link" href="#main">Skip to content</a>
-    <header class="site-header">
-        <nav class="container d-flex justify-content-between align-items-center" aria-label="Main navigation">
-            <a class="brand" asp-controller="Home" asp-action="Index"><span class="brand-mark" aria-hidden="true">V</span> VIRTUTHINKO</a>
-            <a class="nav-link" asp-controller="Home" asp-action="Index">Foundation status</a>
-        </nav>
-    </header>
-    <main id="main" class="container">@RenderBody()</main>
-    <footer class="container site-footer">
-        <span>VirtuThinko W.L.L. · University internship project</span>
-        <span>Phase 01 / Technical foundation</span>
-    </footer>
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <div class="app-shell">
+        <aside id="sidebar" class="sidebar" aria-label="Primary">
+            <a class="sidebar-brand" asp-area="" asp-controller="Dashboard" asp-action="Index">
+                <img class="brand-full" src="~/images/brand/virtuthinko-logo-on-dark.svg" alt="VirtuThinko" width="130" height="35" />
+                <img class="brand-mark" src="~/images/brand/virtuthinko-mark.svg" alt="VirtuThinko" width="38" height="35" />
+            </a>
+            <nav class="sidebar-nav" aria-label="Main navigation">
+                <div class="nav-section"><span class="nav-label">Workspace</span></div>
+                <a class="@Active("", "Dashboard")" aria-current="@Current("", "Dashboard")" asp-area="" asp-controller="Dashboard" asp-action="Index">@Html.Icon("dashboard") <span class="nav-label">Dashboard</span></a>
+                <a class="@Active("", "Documents")" aria-current="@Current("", "Documents")" asp-area="" asp-controller="Documents" asp-action="Index">@Html.Icon("file") <span class="nav-label">Document library</span></a>
+                <a class="@Active("", "Profile")" aria-current="@Current("", "Profile")" asp-area="" asp-controller="Profile" asp-action="Index">@Html.Icon("user") <span class="nav-label">My profile</span></a>
+                @if (isAdmin)
+                {
+                    <div class="nav-section"><span class="nav-label">Administration</span></div>
+                    <a class="@Active("Admin", "Users")" aria-current="@Current("Admin", "Users")" asp-area="Admin" asp-controller="Users" asp-action="Index">@Html.Icon("users") <span class="nav-label">Users</span></a>
+                    <a class="@Active("Admin", "Documents")" aria-current="@Current("Admin", "Documents")" asp-area="Admin" asp-controller="Documents" asp-action="Index">@Html.Icon("layers") <span class="nav-label">Document management</span></a>
+                    <a class="@Active("Admin", "Categories")" aria-current="@Current("Admin", "Categories")" asp-area="Admin" asp-controller="Categories" asp-action="Index">@Html.Icon("folder") <span class="nav-label">Categories</span></a>
+                    <a class="@Active("Admin", "Audit")" aria-current="@Current("Admin", "Audit")" asp-area="Admin" asp-controller="Audit" asp-action="Index">@Html.Icon("audit") <span class="nav-label">Audit logs</span></a>
+                    <a class="@Active("Admin", "Email")" aria-current="@Current("Admin", "Email")" asp-area="Admin" asp-controller="Email" asp-action="Index">@Html.Icon("mail") <span class="nav-label">Email diagnostics</span></a>
+                }
+            </nav>
+            <div class="sidebar-footer">
+                <form method="post" asp-area="" asp-controller="Account" asp-action="Logout">
+                    <button type="submit" class="nav-link">@Html.Icon("logout") <span class="nav-label">Sign out</span></button>
+                </form>
+            </div>
+        </aside>
+
+        <div class="main">
+            <header class="topbar">
+                <div class="user-menu">
+                    <button type="button" class="user-menu-button" data-dropdown aria-controls="user-menu" aria-expanded="false" aria-haspopup="true">
+                        <span class="avatar" aria-hidden="true">@UiHelpers.Initials(name)</span>
+                        <span class="user-menu-meta"><strong>@name</strong><span>@(isAdmin ? "Administrator" : "Employee")</span></span>
+                        @Html.Icon("chevron-down", "icon-sm")
+                        <span class="visually-hidden">Open account menu</span>
+                    </button>
+                    <div id="user-menu" class="dropdown" hidden>
+                        <div class="dropdown-header">
+                            <strong>@name</strong>
+                            <div class="xsmall muted break">@User.FindFirstValue(ClaimTypes.Email)</div>
+                        </div>
+                        <a class="dropdown-item" asp-area="" asp-controller="Profile" asp-action="Index">@Html.Icon("user") <span class="nav-label">My profile</span></a>
+                        <a class="dropdown-item" asp-area="" asp-controller="Profile" asp-action="ChangePassword">@Html.Icon("key") Change password</a>
+                        <form method="post" asp-area="" asp-controller="Account" asp-action="Logout">
+                            <button type="submit" class="dropdown-item is-danger">@Html.Icon("logout") Sign out</button>
+                        </form>
+                    </div>
+                </div>
+            </header>
+
+            <main id="main" class="content" tabindex="-1">
+                @if (breadcrumbs is { Count: > 0 })
+                {
+                    <nav class="breadcrumbs" aria-label="Breadcrumb">
+                        <ol>
+                            @foreach (var crumb in breadcrumbs)
+                            {
+                                <li>
+                                    @if (crumb.Url is null)
+                                    {
+                                        <span aria-current="page">@crumb.Text</span>
+                                    }
+                                    else
+                                    {
+                                        <a href="@crumb.Url">@crumb.Text</a>
+                                    }
+                                </li>
+                            }
+                        </ol>
+                    </nav>
+                }
+                <partial name="_Alerts" />
+                @RenderBody()
+            </main>
+            <footer class="app-footer">VirtuThinko W.L.L. · Security Policy Intelligence · Internal use only</footer>
+        </div>
+    </div>
+    <partial name="_ConfirmDialog" />
+    <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

@@ -1,0 +1,64 @@
+@model EmployeeDashboardResponse
+@{
+    ViewData["Title"] = "Dashboard";
+}
+<header class="page-header">
+    <div>
+        <span class="eyebrow">Employee workspace</span>
+        <h1>Welcome, @User.FindFirstValue(ClaimTypes.GivenName)</h1>
+        <p>Security policies, procedures and guidelines that your account is authorized to read.</p>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-primary" asp-controller="Documents" asp-action="Index">@Html.Icon("search") Browse the library</a>
+    </div>
+</header>
+
+<section class="grid grid-stats" aria-label="Your access">
+    <a class="stat-card stat-card--accent" asp-controller="Documents" asp-action="Index">
+        <div><div class="stat-label">Accessible documents</div><div class="stat-value">@Model.AccessibleDocuments</div><div class="stat-hint">Documents you are authorized to read</div></div>
+        <span class="stat-icon">@Html.Icon("file")</span>
+    </a>
+    <a class="stat-card" asp-controller="Documents" asp-action="Index">
+        <div><div class="stat-label">Available categories</div><div class="stat-value">@Model.AvailableCategories</div><div class="stat-hint">Categories containing your documents</div></div>
+        <span class="stat-icon">@Html.Icon("folder")</span>
+    </a>
+</section>
+
+<div class="grid grid-main mt-6">
+    <section class="card" aria-labelledby="recent-heading">
+        <div class="card-header">
+            <h2 id="recent-heading">Recently added</h2>
+            <a class="btn btn-ghost btn-sm" asp-controller="Documents" asp-action="Index">View all @Html.Icon("chevron-right", "icon-sm")</a>
+        </div>
+        @if (Model.RecentDocuments.Count == 0)
+        {
+            <partial name="_EmptyState" model="@(new EmptyStateModel("file", "No documents yet", "No documents have been shared with your account yet."))" />
+        }
+        else
+        {
+            <ul class="list-plain card-body">
+                @foreach (var doc in Model.RecentDocuments)
+                {
+                    <li>
+                        <span class="stat-icon">@Html.Icon("file")</span>
+                        <div class="spacer">
+                            <a class="cell-primary" asp-controller="Documents" asp-action="Details" asp-route-id="@doc.Id">@doc.Title</a>
+                            <div class="xsmall muted">@doc.CategoryName · added @Html.UtcDate(doc.CreatedAtUtc)</div>
+                        </div>
+                        @Html.Badge(doc.Classification)
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+    <section class="card" aria-labelledby="links-heading">
+        <div class="card-header"><h2 id="links-heading">Shortcuts</h2></div>
+        <div class="card-body">
+            <div class="quick-links">
+                <a class="quick-link" asp-controller="Documents" asp-action="Index">@Html.Icon("search") Search documents</a>
+                <a class="quick-link" asp-controller="Profile" asp-action="Index">@Html.Icon("user") My profile</a>
+                <a class="quick-link" asp-controller="Profile" asp-action="ChangePassword">@Html.Icon("key") Change password</a>
+            </div>
+        </div>
+    </section>
+</div>

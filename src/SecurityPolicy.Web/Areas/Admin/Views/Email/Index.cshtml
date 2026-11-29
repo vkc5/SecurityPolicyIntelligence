@@ -1,0 +1,85 @@
+@model EmailDiagnosticsViewModel
+@{
+    ViewData["Title"] = "Email diagnostics";
+    ViewData["Breadcrumbs"] = QueryUrls.Crumbs(("Dashboard", "/Dashboard"), ("Email diagnostics", null));
+    var s = Model.Status;
+}
+<header class="page-header">
+    <div>
+        <span class="eyebrow">Administration · Development diagnostics</span>
+        <h1>Email diagnostics</h1>
+        <p>Checks Gmail SMTP step by step: configuration, DNS, TCP to port @s.Port, STARTTLS and authentication. A test email is sent only if you ask for one. Secret values are never displayed.</p>
+    </div>
+</header>
+
+<div class="grid grid-main">
+    <div class="stack">
+        @if (Model.Result is { } r)
+        {
+            <section class="card" aria-labelledby="result-heading" aria-live="polite">
+                <div class="card-header">
+                    <h2 id="result-heading">Diagnostic result</h2>
+                    @Html.Badge(r.Succeeded ? "Passed" : "Failed")
+                </div>
+                <div class="card-body">
+                    <ol class="steps">
+                        @foreach (var step in r.Steps)
+                        {
+                            <li>
+                                @Html.Badge(step.Status)
+                                <div><strong>@step.Name</strong><div class="small muted">@step.Detail</div></div>
+                                <span class="xsmall muted nowrap">@(step.Status == "Skipped" ? "" : $"{step.DurationMs} ms")</span>
+                            </li>
+                        }
+                    </ol>
+                    <div class="alert alert-info mt-4" role="note">@Html.Icon("info")<div class="alert-body">@r.Note</div></div>
+                </div>
+            </section>
+        }
+
+        <section class="card" aria-labelledby="run-heading">
+            <div class="card-header"><h2 id="run-heading">Run diagnostics</h2></div>
+            <div class="card-body">
+                <form method="post" asp-action="Index" class="form-grid" data-loading novalidate>
+                    <div asp-validation-summary="ModelOnly" class="validation-summary-errors" role="alert"></div>
+                    <label class="check">
+                        <input type="checkbox" asp-for="Form.SendTestEmail" />
+                        <span>Also send one test email (only after every check passes)</span>
+                    </label>
+                    <div class="form-field">
+                        <label class="form-label" asp-for="Form.Recipient">Test recipient <span class="optional">(defaults to your address)</span></label>
+                        <input class="form-control" asp-for="Form.Recipient" type="email" placeholder="@Model.AdministratorEmail" />
+                        <span class="form-hint">Allowed: your own address (@Model.AdministratorEmail)@(s.AllowedTestRecipients.Count > 0 ? ", or " + string.Join(", ", s.AllowedTestRecipients) : "").</span>
+                        <span class="field-error" asp-validation-for="Form.Recipient"></span>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary" data-loading-text="Running checks…">@Html.Icon("activity") Run diagnostics</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </div>
+
+    <section class="card" aria-labelledby="config-heading">
+        <div class="card-header"><h2 id="config-heading">Configuration</h2>@Html.Badge(s.IsComplete ? "Active" : "NotConfigured", s.IsComplete ? "Complete" : "Incomplete")</div>
+        <div class="card-body">
+            <dl class="dl">
+                <dt>Enabled</dt><dd>@(s.Enabled ? "Yes" : "No")</dd>
+                <dt>Host</dt><dd>@(s.Host ?? "—")</dd>
+                <dt>Port</dt><dd>@s.Port</dd>
+                <dt>Security</dt><dd>@s.Security (certificate validation on)</dd>
+                <dt>From</dt><dd class="break">@(s.FromName) &lt;@(s.FromAddress ?? "not set")&gt;</dd>
+                <dt>Username</dt><dd>@(s.UsernameConfigured ? "Configured" : "Missing")</dd>
+                <dt>App Password</dt><dd>@(s.PasswordConfigured ? "Configured (hidden)" : "Missing")</dd>
+            </dl>
+            @if (s.Issues.Count > 0)
+            {
+                <div class="alert alert-warning mt-4" role="status">
+                    @Html.Icon("alert")
+                    <div class="alert-body"><ul class="mb-0">@foreach (var issue in s.Issues) { <li>@issue</li> }</ul></div>
+                </div>
+            }
+            <p class="form-hint mt-4">Configure with <code>scripts/Configure-Gmail.ps1</code>, then restart the API. See docs/development/email-configuration.md.</p>
+        </div>
+    </section>
+</div>

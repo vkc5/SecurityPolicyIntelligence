@@ -1,0 +1,9 @@
+@model SortHeaderModel
+<a class="sort-link" href="@Model.Url" aria-current="@(Model.IsActive ? "true" : null)">
+    @Model.Text
+    @if (Model.IsActive)
+    {
+        <span aria-hidden="true">@(Model.Descending ? "↓" : "↑")</span>
+        <span class="visually-hidden">(sorted @(Model.Descending ? "descending" : "ascending"))</span>
+    }
+</a>

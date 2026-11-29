@@ -1,0 +1,34 @@
+@model DocumentFormViewModel
+@{
+    ViewData["Title"] = "Upload document";
+    ViewData["Breadcrumbs"] = QueryUrls.Crumbs(("Dashboard", "/Dashboard"), ("Document management", "/Admin/Documents"), ("Upload document", null));
+}
+<header class="page-header">
+    <div>
+        <h1>Upload document</h1>
+        <p>PDF or Word (.docx) files up to 10 MiB. Files are validated, checksummed and stored privately outside the web root. Use fictional or sanitized documents in development.</p>
+    </div>
+</header>
+<section class="card" aria-label="Upload document">
+    <div class="card-body">
+        <form method="post" asp-action="Create" enctype="multipart/form-data" class="form-grid form-grid-2" data-loading novalidate>
+            <div asp-validation-summary="ModelOnly" class="validation-summary-errors span-2" role="alert"></div>
+            <partial name="_DocumentFields" model="Model" />
+            <div class="form-field">
+                <label class="form-label" asp-for="File"></label>
+                <input class="form-control" asp-for="File" type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" />
+                <span class="form-hint">Accepted: .pdf, .docx (macro-enabled files are rejected).</span>
+                <span class="field-error" asp-validation-for="File"></span>
+            </div>
+            <div class="form-field">
+                <label class="form-label" asp-for="ChangeNote">Version note <span class="optional">(optional)</span></label>
+                <input class="form-control" asp-for="ChangeNote" placeholder="e.g. Initial approved version" />
+                <span class="field-error" asp-validation-for="ChangeNote"></span>
+            </div>
+            <div class="form-actions span-2">
+                <a class="btn btn-ghost" asp-action="Index">Cancel</a>
+                <button type="submit" class="btn btn-primary" data-loading-text="Uploading…">@Html.Icon("upload") Upload document</button>
+            </div>
+        </form>
+    </div>
+</section>

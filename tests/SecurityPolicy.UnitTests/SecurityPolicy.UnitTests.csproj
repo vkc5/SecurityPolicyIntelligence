@@ -20,6 +20,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\SecurityPolicy.Domain\SecurityPolicy.Domain.csproj" />
+    <ProjectReference Include="..\..\src\SecurityPolicy.Application\SecurityPolicy.Application.csproj" />
     <ProjectReference Include="..\..\src\SecurityPolicy.Web\SecurityPolicy.Web.csproj" />
   </ItemGroup>
 

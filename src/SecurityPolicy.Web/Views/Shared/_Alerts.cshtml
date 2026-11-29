@@ -1,0 +1,20 @@
+@{
+    var messages = new (string Key, string Tone, string Icon, string Role)[]
+    {
+        (Flash.SuccessKey, "success", "check", "status"),
+        (Flash.InfoKey, "info", "info", "status"),
+        (Flash.WarningKey, "warning", "alert", "alert"),
+        (Flash.ErrorKey, "danger", "alert", "alert")
+    };
+}
+@foreach (var message in messages)
+{
+    if (TempData[message.Key] is string text && text.Length > 0)
+    {
+        <div class="alert alert-@message.Tone" role="@message.Role">
+            @Html.Icon(message.Icon)
+            <div class="alert-body">@text</div>
+            <button type="button" class="alert-close" data-dismiss="alert" aria-label="Dismiss notification">@Html.Icon("x", "icon-sm")</button>
+        </div>
+    }
+}

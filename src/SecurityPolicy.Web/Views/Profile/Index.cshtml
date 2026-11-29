@@ -1,0 +1,75 @@
+@model ProfilePageViewModel
+@{
+    ViewData["Title"] = "My profile";
+    ViewData["Breadcrumbs"] = QueryUrls.Crumbs(("Dashboard", "/Dashboard"), ("My profile", null));
+    var p = Model.Profile;
+}
+<header class="page-header">
+    <div class="row-flex">
+        <span class="avatar avatar-lg" aria-hidden="true">@UiHelpers.Initials(p.FullName)</span>
+        <div>
+            <h1 class="mb-0">@p.FullName</h1>
+            <p>@p.Email · @p.Role</p>
+        </div>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-outline" asp-action="ChangePassword">@Html.Icon("key") Change password</a>
+    </div>
+</header>
+
+<div class="grid grid-2">
+    <section class="card" aria-labelledby="account-heading">
+        <div class="card-header"><h2 id="account-heading">Account</h2></div>
+        <div class="card-body">
+            <dl class="dl">
+                <dt>Email address</dt>
+                <dd>@p.Email</dd>
+                <dt>Email verification</dt>
+                <dd>
+                    @if (p.EmailConfirmed)
+                    {
+                        @Html.Badge("Active", "Verified")
+                    }
+                    else
+                    {
+                        @Html.Badge("PendingActivation", "Not verified")
+                        <form method="post" asp-action="SendVerification" class="mt-2" data-loading>
+                            <button type="submit" class="btn btn-outline btn-sm" data-loading-text="Sending…">@Html.Icon("send", "icon-sm") Send verification email</button>
+                        </form>
+                    }
+                </dd>
+                <dt>Role</dt>
+                <dd>@Html.Badge(p.Role)</dd>
+                <dt>Status</dt>
+                <dd>@Html.Badge(p.Status)</dd>
+                <dt>Member since</dt>
+                <dd>@Html.UtcDate(p.CreatedAtUtc)</dd>
+                <dt>Last sign-in</dt>
+                <dd>@Html.Utc(p.LastLoginAtUtc)</dd>
+            </dl>
+            <p class="form-hint mt-4">Your email address is your sign-in identifier and cannot be changed here. Ask an administrator if it must change. Roles are managed by administrators.</p>
+        </div>
+    </section>
+
+    <section class="card" aria-labelledby="edit-heading">
+        <div class="card-header"><h2 id="edit-heading">Personal details</h2></div>
+        <div class="card-body">
+            <form method="post" asp-action="Index" class="form-grid" data-loading novalidate>
+                <div asp-validation-summary="ModelOnly" class="validation-summary-errors" role="alert"></div>
+                <div class="form-field">
+                    <label class="form-label" asp-for="Edit.FirstName"></label>
+                    <input class="form-control" asp-for="Edit.FirstName" autocomplete="given-name" />
+                    <span class="field-error" asp-validation-for="Edit.FirstName"></span>
+                </div>
+                <div class="form-field">
+                    <label class="form-label" asp-for="Edit.LastName"></label>
+                    <input class="form-control" asp-for="Edit.LastName" autocomplete="family-name" />
+                    <span class="field-error" asp-validation-for="Edit.LastName"></span>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary" data-loading-text="Saving…">@Html.Icon("check") Save changes</button>
+                </div>
+            </form>
+        </div>
+    </section>
+</div>

@@ -1,0 +1,12 @@
+@model DocumentListViewModel
+@{
+    ViewData["Title"] = "Document library";
+    ViewData["Breadcrumbs"] = QueryUrls.Crumbs(("Dashboard", "/Dashboard"), ("Document library", null));
+}
+<header class="page-header">
+    <div>
+        <h1>Document library</h1>
+        <p>Policies, procedures and guidelines you are authorized to read. Search covers titles, descriptions, categories and file names.</p>
+    </div>
+</header>
+<partial name="_DocumentList" model="Model" />

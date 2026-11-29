@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <title>@ViewData["Title"] · Security Policy Intelligence</title>
+    <link rel="icon" href="~/favicon.ico" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <div class="auth-shell">
+        <aside class="auth-brand" aria-hidden="true">
+            <div class="auth-brand-inner">
+                <img src="~/images/brand/virtuthinko-logo-white.svg" alt="" width="176" height="48" />
+                <div>
+                    <span class="eyebrow">Security Policy Intelligence</span>
+                    <h1>Trusted security knowledge, from an authorized source.</h1>
+                    <p>One place for VirtuThinko's security policies, procedures and guidelines — with access controlled document by document.</p>
+                    <ul class="auth-points">
+                        <li>@Html.Icon("shield") Role and document-level access control</li>
+                        <li>@Html.Icon("layers") Versioned, private document storage</li>
+                        <li>@Html.Icon("audit") Every security-sensitive action audited</li>
+                    </ul>
+                </div>
+                <footer>VirtuThinko W.L.L. · Internal system · Authorized users only</footer>
+            </div>
+        </aside>
+        <main id="main" class="auth-main" tabindex="-1">
+            <div class="auth-card">
+                <img src="~/images/brand/virtuthinko-logo.svg" alt="VirtuThinko" width="133" height="36" />
+                <partial name="_Alerts" />
+                @RenderBody()
+                <p class="auth-footer">VirtuThinko W.L.L. · Security Policy Intelligence</p>
+            </div>
+        </main>
+    </div>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+</body>
+</html>

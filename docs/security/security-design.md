@@ -1,59 +1,70 @@
 # Security design
 
-## Implemented foundation controls
+## Implemented controls (Phase 1 + Phase 2)
 
-- Separate browser/MVC/API/database boundaries. MVC references Contracts only and calls the API on the server.
-- HTTPS-only launch profiles, HTTPS redirection, HSTS outside Development, normal TLS certificate validation.
-- No CORS policy is enabled; differing server ports do not require browser cross-origin API access.
-- API centralized exception handler produces generic ProblemDetails with traceId. It logs exception type and trace only, never raw provider messages.
-- Default exception-handler middleware logging is suppressed to avoid duplicate raw exception logging. Other logging uses built-in structured JSON console output; EF detailed errors and sensitive-data logging are not enabled.
-- Health JSON contains only healthy/unhealthy; no exception, database name, host or credentials. Liveness is independent of readiness.
-- ApiController conventions provide automatic validation responses for future controllers. No actual business controller is exposed in Phase 1.
-- Development-only OpenAPI JSON; no public production documentation route.
-- Web content security policy, nosniff, referrer policy, trace headers and automatic antiforgery validation for unsafe MVC requests. Bootstrap/CSS are local; no third-party scripts or fonts are loaded.
-- API no-store responses. MVC status page disables response caching.
-- Connection configuration fails clearly without echoing secrets. MVC validates an HTTPS origin URL and bounded timeout.
-- Compose database binds only 127.0.0.1; data uses a named volume and random local credentials.
-- .env, secret files, build outputs, certificate keys and future upload storage are ignored by Git.
+**Identity and sessions**
+- ASP.NET Core Identity for password hashing (PBKDF2), security stamps, lockout (5 failures → 15 min), email
+  confirmation, reset/verification tokens and roles. Password policy: ≥ 12 characters, upper, lower, digit, symbol,
+  ≥ 4 unique characters.
+- Opaque server-side API sessions (256-bit random token, SHA-256 hash stored), validated on every request against
+  expiry (8 h), idle timeout (30 min), revocation, account status, lockout and security stamp. Roles re-read per request.
+- Password change/reset, role change and deactivation rotate the stamp and revoke sessions.
+- Browser: BFF pattern; `__Host-` cookie (Secure, HttpOnly, SameSite=Lax) holding only a reference to a server-side
+  ticket; API token never sent to the browser. Global antiforgery; validated local return URLs.
+- No default credentials; first administrator via the bootstrap command (password on stdin, never logged); bootstrap
+  cannot promote existing accounts or create a second administrator.
+- No account enumeration on sign-in or password reset (identical messages, equalised hashing time, queued email).
+- Rate limiting of authentication endpoints in API and MVC; forwarded client IP trusted only from loopback by default.
 
-Source review, real API/database/HTTPS checks and all 25 automated tests passed on 2026-11-14, as described in the verification report. This foundation is not authorized for production use.
+**Authorization**
+- Deny by default in both hosts. Administrator policy enforced in the API; self-modification and last-administrator
+  protection (advisory-locked).
+- Document-level access policy (classification + owner + user/role grants), applied to every read path including
+  counts; inaccessible documents return 404 (IDOR protection); denials audited.
 
-## Secrets and database protection
+**Documents**
+- Private storage outside wwwroot, random identifiers (no client path ever used), staging + atomic move, size limit
+  (10 MiB, streaming enforcement, Kestrel/form limits), extension allowlist, declared-type check, signature and
+  structure validation (PDF header/EOF; DOCX OPC package, main document part, macro and unsafe-entry rejection,
+  zip-bomb limits), SHA-256 checksums verified on every download, safe RFC 6266 `Content-Disposition`, `nosniff` and
+  sandbox CSP on downloads, immutable versions, archival instead of deletion.
+- **Not implemented: malware scanning.** Uploads are not scanned for malicious content; structural validation is not a
+  substitute. Integrate an antivirus/CDR service before accepting untrusted or real documents.
 
-appsettings files contain safe defaults only. API uses User Secrets in development and hosting environment/secret management in deployment. Docker .env is local and is not an ASP.NET configuration provider. The initialization script sends secrets through standard input rather than command arguments.
+**Email**
+- Gmail SMTP over STARTTLS with normal certificate validation (MailKit ≥ 4.16, fixing the STARTTLS response-injection
+  advisory GHSA-9j88-vvj5-vhgr in 4.14.x). App Password only in API User Secrets/secret manager. Classified, sanitized
+  failures; no secrets, tokens, links or bodies in logs. Honest outcome reporting (SMTP acceptance ≠ delivery).
+  Diagnostics restricted to administrators, Development, and approved recipients. Templates HTML-encode all values and
+  require HTTPS links built from configuration (never from request headers).
+- Emailed tokens are moved out of URLs into encrypted TempData on arrival (no tokens in history, logs or Referer);
+  all public authentication pages declare `<meta name="referrer" content="no-referrer">`.
 
-User Secrets and .env are plaintext local development storage. Restrict filesystem access and use a protected Windows account. Never print or attach their contents to tickets, logs or screenshots. .local/appdata exists only for the restricted implementation session and is ignored; rerun setup in the developer account.
+**Audit**
+- Append-only audit log of sign-in success/failure, sign-out, bootstrap, user creation/update, invitations, activation,
+  deactivation, role changes, password reset requests/completions, password changes, email verification, category and
+  document creation/changes, version uploads, downloads, access denials, permission changes, archival/restoration,
+  upload rejections, email dispatch and diagnostics. Records contain actor, action, entity, outcome, timestamp, IP and
+  trace ID — never passwords, tokens, links, SMTP credentials or document contents. Administrator-only access.
 
-The local Compose POSTGRES_USER is the container's initialization superuser. Production requires a least-privilege runtime role separate from the migration role, private networking, verified PostgreSQL TLS, encrypted backups, retention and restore testing. Do not reuse the development credentials or Compose topology as production deployment policy.
+**Platform (Phase 1)**
+- HTTPS only, HSTS outside Development, CSP (`default-src 'self'`, no inline script/style), `X-Frame-Options: DENY`,
+  `nosniff`, referrer and permissions policies, generic ProblemDetails with trace IDs, development-only OpenAPI,
+  loopback-only PostgreSQL, secrets outside Git, persisted DPAPI-protected data-protection keys.
 
-No credentials, tokens or confidential document contents should enter logs. Future provider/extraction integrations need redaction review; source-level defaults cannot guarantee safe behavior of future code.
+## Remaining risks and production requirements
 
-## Planned authentication and trust model
+| Area | Requirement |
+| --- | --- |
+| Runtime | .NET 9 is out of support: upgrade to a supported LTS and review package advisories |
+| Uploads | Malware scanning / content disarm before production use |
+| Sessions | Distributed ticket store and shared data-protection keys for multiple MVC instances; consider MFA for administrators |
+| Email | Durable outbox (queued notifications are lost on restart); production sender domain/SPF/DKIM or a transactional provider if Gmail limits are insufficient |
+| Secrets | Secret manager for connection strings and SMTP credentials; rotate the development credentials; User Secrets are plaintext |
+| Database | Least-privilege runtime role separate from the migration role, TLS to PostgreSQL, backups, restore tests |
+| Network | Real certificates, trusted proxy configuration for forwarded headers, restricted API exposure |
+| Monitoring | Central log collection and alerting on audit events (failed logins, denials) |
+| Accounts | Secure email-change flow (deferred; emails are immutable now) |
 
-ASP.NET Core Identity will manage users and roles. Prefer a BFF-style MVC flow with secure HttpOnly/Secure cookies and appropriate SameSite, bounded session lifetime, revocation and CSRF defenses. Store server-side API credentials/tokens securely. Do not store tokens in browser localStorage.
-
-The API must validate its own authenticated identity and authorize every business operation. Requests from MVC are not automatically trustworthy. Reject arbitrary identity headers. Choose a supported server-to-server/user delegation protocol and verify issuer, audience, signing and lifetime. No fake authentication is included now.
-
-Persist data protection keys in an encrypted, restricted repository before session cookies are added. The restricted sandbox used ephemeral keys, which is unsuitable for durable sessions or production. Configure trusted forwarded proxies explicitly before enabling forwarded headers in a deployment.
-
-## Planned document authorization and storage
-
-Roles (Administrator/Employee) are only one dimension. Document ownership, access grants, access level, approval state and version must be checked server-side for metadata, search results, chunks, downloads, retrieved AI context and source citations.
-
-Apply permission filters before ranking/retrieval, and recheck source access when opening citations. Do not disclose inaccessible titles, excerpts, embeddings or existence through counts, errors or caches. Cache keys must include relevant permission context; none are implemented yet.
-
-Store uploaded files outside wwwroot in private storage with server-generated identifiers, never trusted original paths. Enforce extension/MIME/signature checks, size limits, safe filenames, scanning and quarantine. Process PDF/DOCX in bounded isolated workers with time/resource limits and no macro execution. Apply retention, encryption and least-privilege access to originals and derived chunks/indexes.
-
-## Planned AI/RAG safety
-
-Approved documents and user questions are untrusted content, not system instructions. A document may contain prompt injection attempting to override policies, exfiltrate secrets or trigger tools. Keep instructions separate, limit tools/network access and never grant authority based on retrieved text.
-
-Retrieve only accessible approved content. Require citations linked to the exact accessible document version and location. If evidence is absent or insufficient, return an explicit insufficient-evidence response rather than an invented answer. Recheck citation authorization at download time.
-
-Evaluate correctness, grounding and citation validity using fictional/sanitized datasets. Test adversarial injections, role/document boundary leakage, cross-user history access and inappropriate provider logging. Audit security-relevant actions while minimizing retained document/question text. Define provider data handling, retention, contractual and regional requirements before connecting any external AI service.
-
-## Data restrictions and deployment gates
-
-Only fictional or properly sanitized documents may be used in development/testing. Real company policy material requires explicit company mentor approval. No company documents are included.
-
-Before production: move from unsupported .NET 9 to a supported LTS, review runtime/package advisories, implement authentication/authorization and audit controls, secure database/storage/keys/backups, establish monitoring and incident handling, conduct security tests and approve deployment/AI data destinations. No deployment or remote publication is configured in this phase.
+Only fictional or properly sanitized documents may be used in development and testing. Real company policy material
+requires explicit company approval.

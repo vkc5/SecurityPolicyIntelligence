@@ -1,42 +1,31 @@
 @model SecurityPolicy.Web.ViewModels.HomeViewModel
 @{
-    ViewData["Title"] = "Foundation status";
+    ViewData["Title"] = "Welcome";
+    Layout = "_AuthLayout";
 }
-<section class="hero">
-    <p class="eyebrow">KNOWLEDGE, WITH A RELIABLE SOURCE.</p>
-    <h1>Security Policy<br /><em>Intelligence.</em></h1>
-    <p class="intro">A foundation for finding trusted cybersecurity policies and procedures.
-        Built to support secure knowledge sharing and, in a future phase, answers grounded in approved sources.</p>
-</section>
-<section aria-labelledby="status-heading" class="status-section">
-    <div class="section-heading">
-        <h2 id="status-heading">Foundation status</h2>
-        <span class="phase-label">PHASE 01</span>
+<span class="eyebrow">Internal system</span>
+<h1>Security Policy Intelligence</h1>
+<p class="lead">Centralized, access-controlled security policies, procedures and guidelines for VirtuThinko employees.</p>
+<a class="btn btn-primary btn-block" asp-controller="Account" asp-action="Login">@Html.Icon("lock") Sign in</a>
+
+<section aria-labelledby="status-heading" class="mt-6">
+    <h2 id="status-heading" class="small muted">Service status</h2>
+    <div class="status-grid">
+        <div class="status-tile">
+            <strong>Web application</strong>
+            <span class="status-value">Running</span>
+            <span class="xsmall muted">Environment: @Model.EnvironmentName</span>
+        </div>
+        <div class="status-tile">
+            <strong>API</strong>
+            <span class="status-value">@(Model.ApiAvailable ? "Connected" : "Unavailable")</span>
+            <span class="xsmall muted">@(Model.ApiAvailable ? "The API is responding." : "The API could not be reached. Please try again shortly.")</span>
+        </div>
+        <div class="status-tile">
+            <strong>Database</strong>
+            <span class="status-value">@(Model.DatabaseReady ? "Ready" : Model.ApiAvailable ? "Not ready" : "Not checked")</span>
+            <span class="xsmall muted">Verified independently by the API.</span>
+        </div>
     </div>
-    <div class="row g-0 status-grid">
-        <article class="col-md-4 status-cell">
-            <p class="eyebrow">01 / PRESENTATION</p>
-            <h3>MVC frontend</h3>
-            <p class="status-value">Running</p>
-            <p>Environment: @Model.EnvironmentName</p>
-        </article>
-        <article class="col-md-4 status-cell">
-            <p class="eyebrow">02 / CONNECTION</p>
-            <h3>API availability</h3>
-            <p class="status-value">@(Model.ApiAvailable ? "Connected" : "Unavailable")</p>
-            <p>@(Model.ApiAvailable ? "The API is responding." : "The API could not be reached. Please try again shortly.")</p>
-        </article>
-        <article class="col-md-4 status-cell">
-            <p class="eyebrow">03 / PERSISTENCE</p>
-            <h3>Database readiness</h3>
-            <p class="status-value">@(Model.DatabaseReady ? "Ready" : Model.ApiAvailable ? "Not ready" : "Not checked")</p>
-            <p>@(Model.DatabaseReady ? "The API can connect to PostgreSQL." : "Database readiness is verified independently by the API.")</p>
-        </article>
-    </div>
-    <a class="refresh-link" asp-controller="Home" asp-action="Index">Refresh status <span aria-hidden="true">↗</span></a>
+    <a class="small" asp-controller="Home" asp-action="Index">Refresh status</a>
 </section>
-<aside class="scope-note">
-    <strong>The groundwork for trusted knowledge.</strong>
-    <p>Authentication, document management, search and AI answers are planned for later phases.
-        Development uses fictional or properly sanitized documents only.</p>
-</aside>

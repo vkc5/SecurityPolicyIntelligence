@@ -7,7 +7,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -17,5 +17,8 @@ jobs:
       - run: dotnet build --no-restore --configuration Release
       - name: Unit and HTTP integration tests
         run: dotnet test --no-build --configuration Release --filter "Category!=Database" --logger trx
-      - name: Isolated PostgreSQL integration test
+      - name: Isolated PostgreSQL integration tests (Phase 1 and Phase 2)
+        env:
+          # Docker is available on GitHub-hosted Ubuntu runners: an unavailable engine must fail, never skip.
+          SPI_REQUIRE_DOCKER: "true"
         run: dotnet test tests/SecurityPolicy.IntegrationTests --no-build --configuration Release --filter "Category=Database" --logger trx

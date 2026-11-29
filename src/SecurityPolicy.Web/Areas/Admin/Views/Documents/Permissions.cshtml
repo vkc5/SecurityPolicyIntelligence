@@ -1,0 +1,135 @@
+@model PermissionsViewModel
+@{
+    var p = Model.Permissions;
+    ViewData["Title"] = "Permissions";
+    ViewData["Breadcrumbs"] = QueryUrls.Crumbs(("Dashboard", "/Dashboard"), ("Document management", "/Admin/Documents"), (p.Title, $"/Admin/Documents/Details/{p.DocumentId}"), ("Permissions", null));
+}
+<header class="page-header">
+    <div>
+        <div class="row-flex mb-4">@Html.Badge(p.Classification) @Html.Badge(p.Status)</div>
+        <h1>Permissions</h1>
+        <p>@p.Title</p>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-outline" asp-action="Details" asp-route-id="@p.DocumentId">@Html.Icon("arrow-left") Back to document</a>
+    </div>
+</header>
+
+<div class="alert alert-info" role="note">
+    @Html.Icon("info")
+    <div class="alert-body">
+        <p><strong>Default rule for @p.Classification documents:</strong> @p.DefaultAccessRule</p>
+        <p>Administrators always have full access. The document owner can download it. Archived documents are visible to administrators only.</p>
+    </div>
+</div>
+
+<div class="grid grid-main">
+    <section class="card" aria-labelledby="grants-heading">
+        <div class="card-header"><h2 id="grants-heading">Explicit grants</h2><span class="xsmall muted">@p.Grants.Count grant(s)</span></div>
+        @if (p.Grants.Count == 0)
+        {
+            <partial name="_EmptyState" model="@(new EmptyStateModel("shield", "No explicit grants", p.Classification is "Public" or "Internal" ? "Grants are not required for this classification." : "Only administrators and the owner can access this document until you add a grant."))" />
+        }
+        else
+        {
+            <div class="table-wrap">
+                <table class="data-table">
+                    <caption class="visually-hidden">Explicit permission grants</caption>
+                    <thead><tr><th scope="col">Principal</th><th scope="col">Type</th><th scope="col">Access</th><th scope="col">Granted</th><th scope="col" class="cell-actions"><span class="visually-hidden">Actions</span></th></tr></thead>
+                    <tbody>
+                        @foreach (var g in p.Grants)
+                        {
+                            bool inactive = g.PrincipalType == "Role" && !p.RoleGrantsApply;
+                            <tr>
+                                <td><span class="cell-primary">@g.PrincipalName</span>@if (g.PrincipalEmail is not null) { <span class="cell-sub">@g.PrincipalEmail</span> }</td>
+                                <td>@g.PrincipalType @if (inactive) { @Html.Badge("Denied", "Not applied") }</td>
+                                <td>@Html.Badge(g.AccessLevel)</td>
+                                <td class="nowrap">@Html.UtcDate(g.GrantedAtUtc)<span class="cell-sub">by @g.GrantedByName</span></td>
+                                <td class="cell-actions">
+                                    <form method="post" asp-action="Revoke" asp-route-id="@p.DocumentId" asp-route-permissionId="@g.Id"
+                                          data-confirm="@g.PrincipalName will lose this grant immediately." data-confirm-title="Remove grant?" data-confirm-action="Remove grant">
+                                        <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            @if (!p.RoleGrantsApply && p.Grants.Any(g => g.PrincipalType == "Role"))
+            {
+                <div class="card-footer small muted">Role grants are kept but not applied while the document is @p.Classification.</div>
+            }
+        }
+    </section>
+
+    <div class="stack">
+        <section class="card" aria-labelledby="grant-user-heading">
+            <div class="card-header"><h2 id="grant-user-heading">Grant a user</h2></div>
+            <div class="card-body stack">
+                <form method="get" asp-action="Permissions" asp-route-id="@p.DocumentId" role="search">
+                    <label class="form-label" for="userSearch">Find a user</label>
+                    <div class="row-flex">
+                        <div class="search-input spacer">@Html.Icon("search", "icon-sm")<input class="form-control" id="userSearch" name="userSearch" type="search" value="@Model.UserSearch" placeholder="Name or email" /></div>
+                        <button type="submit" class="btn btn-outline">Search</button>
+                    </div>
+                </form>
+                <form method="post" asp-action="Grant" asp-route-id="@p.DocumentId" class="form-grid">
+                    <input type="hidden" name="PrincipalType" value="User" />
+                    <div class="form-field">
+                        <label class="form-label" for="UserId">User</label>
+                        <select class="form-select" id="UserId" name="UserId" required>
+                            <option value="">Choose a user (@Model.Users.Count shown)</option>
+                            @foreach (var u in Model.Users)
+                            {
+                                <option value="@u.Id">@u.FullName — @u.Email@(u.Status == "PendingActivation" ? " (pending)" : "")</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="form-field">
+                        <label class="form-label" for="user-access">Access</label>
+                        <select class="form-select" id="user-access" name="AccessLevel">
+                            <option value="View">View — metadata and version history</option>
+                            <option value="Download">Download — view and download files</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">@Html.Icon("plus") Grant access</button>
+                </form>
+            </div>
+        </section>
+
+        <section class="card" aria-labelledby="grant-role-heading">
+            <div class="card-header"><h2 id="grant-role-heading">Grant a role</h2></div>
+            <div class="card-body">
+                @if (p.Classification == "Restricted")
+                {
+                    <p class="small muted">Restricted documents accept individual user grants only.</p>
+                }
+                else
+                {
+                    <form method="post" asp-action="Grant" asp-route-id="@p.DocumentId" class="form-grid">
+                        <input type="hidden" name="PrincipalType" value="Role" />
+                        <div class="form-field">
+                            <label class="form-label" for="RoleId">Role</label>
+                            <select class="form-select" id="RoleId" name="RoleId" required>
+                                @foreach (var r in Model.Roles)
+                                {
+                                    <option value="@r.Id">@r.Name</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="form-field">
+                            <label class="form-label" for="role-access">Access</label>
+                            <select class="form-select" id="role-access" name="AccessLevel">
+                                <option value="View">View</option>
+                                <option value="Download">Download</option>
+                            </select>
+                        </div>
+                        @if (!p.RoleGrantsApply) { <p class="form-hint">Role grants only take effect while the document is Confidential.</p> }
+                        <button type="submit" class="btn btn-outline">@Html.Icon("plus") Grant role access</button>
+                    </form>
+                }
+            </div>
+        </section>
+    </div>
+</div>

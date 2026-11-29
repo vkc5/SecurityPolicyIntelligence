@@ -1,0 +1,60 @@
+@model CategoriesViewModel
+@{
+    ViewData["Title"] = "Document categories";
+    ViewData["Breadcrumbs"] = QueryUrls.Crumbs(("Dashboard", "/Dashboard"), ("Document management", "/Admin/Documents"), ("Categories", null));
+}
+<header class="page-header">
+    <div>
+        <span class="eyebrow">Administration</span>
+        <h1>Document categories</h1>
+        <p>Categories organise the library. Employees only see categories that contain documents they can read.</p>
+    </div>
+</header>
+<div class="grid grid-main">
+    <section class="card" aria-labelledby="list-heading">
+        <div class="card-header"><h2 id="list-heading">Categories</h2><span class="xsmall muted">@Model.Categories.Count total</span></div>
+        @if (Model.Categories.Count == 0)
+        {
+            <partial name="_EmptyState" model="@(new EmptyStateModel("folder", "No categories yet", "Create the first category using the form."))" />
+        }
+        else
+        {
+            <div class="table-wrap">
+                <table class="data-table">
+                    <caption class="visually-hidden">Document categories</caption>
+                    <thead><tr><th scope="col">Name</th><th scope="col">Documents</th><th scope="col">Updated</th><th scope="col" class="cell-actions"><span class="visually-hidden">Actions</span></th></tr></thead>
+                    <tbody>
+                        @foreach (var c in Model.Categories)
+                        {
+                            <tr>
+                                <td><span class="cell-primary">@c.Name</span>@if (!string.IsNullOrWhiteSpace(c.Description)) { <span class="cell-sub">@c.Description</span> }</td>
+                                <td><a asp-controller="Documents" asp-action="Index" asp-route-categoryId="@c.Id">@c.DocumentCount</a></td>
+                                <td class="nowrap">@Html.UtcDate(c.UpdatedAtUtc)</td>
+                                <td class="cell-actions"><a class="btn btn-outline btn-sm" asp-action="Edit" asp-route-id="@c.Id">@Html.Icon("pencil", "icon-sm") Edit</a></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+    <section class="card" aria-labelledby="create-heading">
+        <div class="card-header"><h2 id="create-heading">New category</h2></div>
+        <div class="card-body">
+            <form method="post" asp-action="Create" class="form-grid" data-loading novalidate>
+                <div asp-validation-summary="ModelOnly" class="validation-summary-errors" role="alert"></div>
+                <div class="form-field">
+                    <label class="form-label" asp-for="Form.Name">Name</label>
+                    <input class="form-control" asp-for="Form.Name" placeholder="e.g. Access Control" />
+                    <span class="field-error" asp-validation-for="Form.Name"></span>
+                </div>
+                <div class="form-field">
+                    <label class="form-label" asp-for="Form.Description">Description <span class="optional">(optional)</span></label>
+                    <textarea class="form-control" asp-for="Form.Description" rows="3"></textarea>
+                    <span class="field-error" asp-validation-for="Form.Description"></span>
+                </div>
+                <button type="submit" class="btn btn-primary" data-loading-text="Creating…">@Html.Icon("plus") Create category</button>
+            </form>
+        </div>
+    </section>
+</div>

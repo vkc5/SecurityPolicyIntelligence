@@ -1,0 +1,22 @@
+@model PagerModel
+@if (Model.TotalCount > 0)
+{
+    int first = (Model.Page - 1) * Model.PageSize + 1;
+    int last = Math.Min(Model.Page * Model.PageSize, Model.TotalCount);
+    int start = Math.Max(1, Math.Min(Model.Page - 2, Model.TotalPages - 4));
+    int end = Math.Min(Model.TotalPages, start + 4);
+    <nav class="pagination" aria-label="Pagination">
+        <span>Showing @first–@last of @Model.TotalCount</span>
+        @if (Model.TotalPages > 1)
+        {
+            <ul>
+                <li><a class="page-link" href="@Model.UrlFor(Model.Page - 1)" aria-disabled="@(Model.Page <= 1 ? "true" : null)" aria-label="Previous page">@Html.Icon("chevron-left", "icon-sm")</a></li>
+                @for (int p = start; p <= end; p++)
+                {
+                    <li><a class="page-link" href="@Model.UrlFor(p)" aria-current="@(p == Model.Page ? "page" : null)" aria-label="Page @p">@p</a></li>
+                }
+                <li><a class="page-link" href="@Model.UrlFor(Model.Page + 1)" aria-disabled="@(Model.Page >= Model.TotalPages ? "true" : null)" aria-label="Next page">@Html.Icon("chevron-right", "icon-sm")</a></li>
+            </ul>
+        }
+    </nav>
+}

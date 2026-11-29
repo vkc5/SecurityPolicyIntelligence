@@ -1,0 +1,113 @@
+@model DocumentListViewModel
+@{
+    var f = Model.Filter;
+    var docs = Model.Documents;
+    string detailsArea = Model.ManagementView ? "Admin" : "";
+}
+<section class="card" aria-label="Documents">
+    <form method="get" class="toolbar" role="search">
+        <div class="form-field search-field">
+            <label class="form-label" for="search">Search</label>
+            <div class="search-input">
+                @Html.Icon("search", "icon-sm")
+                <input class="form-control" id="search" name="search" type="search" value="@f.Search" placeholder="Title, description, category or file name" />
+            </div>
+        </div>
+        <div class="form-field">
+            <label class="form-label" for="categoryId">Category</label>
+            <select class="form-select" id="categoryId" name="categoryId" data-autosubmit>
+                <option value="">All categories</option>
+                @foreach (var c in Model.Categories)
+                {
+                    <option value="@c.Id" selected="@(f.CategoryId == c.Id)">@c.Name (@c.DocumentCount)</option>
+                }
+            </select>
+        </div>
+        <div class="form-field">
+            <label class="form-label" for="classification">Classification</label>
+            <select class="form-select" id="classification" name="classification" data-autosubmit>
+                <option value="">All classifications</option>
+                @foreach (var c in DocumentValues.Classifications)
+                {
+                    <option value="@c" selected="@(f.Classification == c)">@c</option>
+                }
+            </select>
+        </div>
+        @if (Model.ManagementView)
+        {
+            <div class="form-field">
+                <label class="form-label" for="status">Status</label>
+                <select class="form-select" id="status" name="status" data-autosubmit>
+                    <option value="" selected="@(string.IsNullOrEmpty(f.Status))">Any status</option>
+                    @foreach (var s in DocumentValues.Statuses)
+                    {
+                        <option value="@s" selected="@(f.Status == s)">@s</option>
+                    }
+                </select>
+            </div>
+        }
+        <input type="hidden" name="sort" value="@f.Sort" />
+        <input type="hidden" name="direction" value="@f.Direction" />
+        <div class="toolbar-actions">
+            <button type="submit" class="btn btn-secondary">@Html.Icon("filter", "icon-sm") Apply</button>
+            @if (f.HasFilters)
+            {
+                <a class="btn btn-ghost" href="@Context.Request.Path">Clear</a>
+            }
+        </div>
+    </form>
+
+    @if (docs.Items.Count == 0)
+    {
+        <partial name="_EmptyState" model="@(f.HasFilters
+            ? new EmptyStateModel("search", "No matching documents", "Try a different search term or clear the filters.")
+            : Model.ManagementView
+                ? new EmptyStateModel("file", "No documents yet", "Upload the first policy document to get started.", "Upload document", "/Admin/Documents/Create")
+                : new EmptyStateModel("file", "No documents available", "No documents have been shared with your account yet."))" />
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="data-table">
+                <caption class="visually-hidden">Documents, @docs.TotalCount in total</caption>
+                <thead>
+                    <tr>
+                        <th scope="col"><partial name="_SortHeader" model="@Context.Request.Sort("Title", "title", f.Sort, f.Direction)" /></th>
+                        <th scope="col"><partial name="_SortHeader" model="@Context.Request.Sort("Category", "category", f.Sort, f.Direction)" /></th>
+                        <th scope="col"><partial name="_SortHeader" model="@Context.Request.Sort("Classification", "classification", f.Sort, f.Direction)" /></th>
+                        @if (Model.ManagementView) { <th scope="col">Status</th> }
+                        <th scope="col">Current version</th>
+                        <th scope="col"><partial name="_SortHeader" model="@Context.Request.Sort("Updated", "updated", f.Sort, f.Direction)" /></th>
+                        <th scope="col" class="cell-actions"><span class="visually-hidden">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var d in docs.Items)
+                    {
+                        <tr>
+                            <td>
+                                <a class="cell-primary" asp-area="@detailsArea" asp-controller="Documents" asp-action="Details" asp-route-id="@d.Id">@d.Title</a>
+                                @if (!string.IsNullOrWhiteSpace(d.Description)) { <span class="cell-sub">@(d.Description.Length > 90 ? d.Description[..90] + "…" : d.Description)</span> }
+                            </td>
+                            <td>@d.CategoryName</td>
+                            <td>@Html.Badge(d.Classification)</td>
+                            @if (Model.ManagementView) { <td>@Html.Badge(d.Status)</td> }
+                            <td class="nowrap">@(d.CurrentVersionNumber is null ? "—" : $"v{d.CurrentVersionNumber}") <span class="cell-sub">@Html.FileSize(d.CurrentFileSizeBytes)</span></td>
+                            <td class="nowrap">@Html.UtcDate(d.UpdatedAtUtc)</td>
+                            <td class="cell-actions">
+                                <div class="actions">
+                                    <a class="btn btn-ghost btn-sm" asp-area="@detailsArea" asp-controller="Documents" asp-action="Details" asp-route-id="@d.Id">Details</a>
+                                    @if (d.AccessLevel is "Download" or "Manage" && d.CurrentVersionNumber is not null)
+                                    {
+                                        <a class="btn btn-outline btn-sm" asp-area="" asp-controller="Documents" asp-action="Download" asp-route-id="@d.Id" aria-label="Download @d.Title">@Html.Icon("download", "icon-sm") Download</a>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <partial name="_Pagination" model="@Context.Request.Pager(docs)" />
+    }
+</section>

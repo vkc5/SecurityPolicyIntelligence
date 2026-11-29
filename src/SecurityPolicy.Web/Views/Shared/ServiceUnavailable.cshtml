@@ -1,0 +1,12 @@
+@{
+    ViewData["Title"] = "Service unavailable";
+    Layout = User.Identity?.IsAuthenticated == true ? "_Layout" : "_AuthLayout";
+}
+<div class="card"><div class="card-body">
+    <div class="empty-state is-error">
+        <div class="state-icon">@Html.Icon("activity", "icon-lg")</div>
+        <h1>The service is temporarily unavailable</h1>
+        <p>@(ViewData["Message"] ?? "The application could not reach its backend service.") If you submitted a form, check whether the change was applied before retrying.</p>
+        <a class="btn btn-primary" href="@Context.Request.Path">Try again</a>
+    </div>
+</div></div>

@@ -1,0 +1,20 @@
+@model int
+@{
+    (string title, string text, string icon) = Model switch
+    {
+        404 => ("Page not found", "The page you requested does not exist or you do not have access to it.", "search"),
+        403 => ("Access denied", "You do not have permission to view this page.", "lock"),
+        429 => ("Too many requests", "You have made too many attempts. Wait a minute and try again.", "alert"),
+        _ => ("Request could not be completed", "Something went wrong with this request.", "alert")
+    };
+    ViewData["Title"] = title;
+    Layout = User.Identity?.IsAuthenticated == true ? "_Layout" : "_AuthLayout";
+}
+<div class="card"><div class="card-body">
+    <div class="empty-state">
+        <div class="state-icon">@Html.Icon(icon, "icon-lg")</div>
+        <h1>@title</h1>
+        <p>@text</p>
+        <a class="btn btn-primary" href="/">Go to the start page</a>
+    </div>
+</div></div>

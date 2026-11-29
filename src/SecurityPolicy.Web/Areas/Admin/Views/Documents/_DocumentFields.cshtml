@@ -1,0 +1,37 @@
+@model DocumentFormViewModel
+<div class="form-field span-2">
+    <label class="form-label" asp-for="Title"></label>
+    <input class="form-control" asp-for="Title" />
+    <span class="field-error" asp-validation-for="Title"></span>
+</div>
+<div class="form-field span-2">
+    <label class="form-label" asp-for="Description">Description <span class="optional">(optional)</span></label>
+    <textarea class="form-control" asp-for="Description" rows="3"></textarea>
+    <span class="field-error" asp-validation-for="Description"></span>
+</div>
+<div class="form-field">
+    <label class="form-label" asp-for="CategoryId"></label>
+    <select class="form-select" asp-for="CategoryId">
+        <option value="">Choose a category</option>
+        @foreach (var c in Model.Categories)
+        {
+            <option value="@c.Id">@c.Name</option>
+        }
+    </select>
+    @if (Model.Categories.Count == 0)
+    {
+        <span class="form-hint">No categories exist yet. <a asp-controller="Categories" asp-action="Index">Create a category</a> first.</span>
+    }
+    <span class="field-error" asp-validation-for="CategoryId"></span>
+</div>
+<div class="form-field">
+    <label class="form-label" asp-for="Classification"></label>
+    <select class="form-select" asp-for="Classification" aria-describedby="classification-help">
+        @foreach (var c in DocumentValues.Classifications)
+        {
+            <option value="@c">@c</option>
+        }
+    </select>
+    <span id="classification-help" class="form-hint">Public/Internal: all active accounts. Confidential: user or role grants. Restricted: individual user grants only.</span>
+    <span class="field-error" asp-validation-for="Classification"></span>
+</div>

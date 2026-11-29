@@ -1,12 +1,45 @@
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
+using SecurityPolicy.Application.Abstractions;
+using SecurityPolicy.Domain.Audit;
+using SecurityPolicy.Domain.Documents;
 using SecurityPolicy.Domain.Entities;
+using SecurityPolicy.Domain.Identity;
 
 namespace SecurityPolicy.Infrastructure.Persistence;
 
-public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : DbContext(options)
+public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
+    : IdentityDbContext<ApplicationUser, ApplicationRole, Guid>(options), IApplicationDbContext
 {
-    public DbSet<SystemRecord> SystemRecords => Set<SystemRecord>();
+    /// <summary>Arbitrary application-wide advisory lock key for administrator-count invariants.</summary>
+    private const long AdministratorChangeLockKey = 7_315_002_001;
 
-    protected override void OnModelCreating(ModelBuilder modelBuilder) =>
+    public DbSet<SystemRecord> SystemRecords => Set<SystemRecord>();
+    public DbSet<UserSession> UserSessions => Set<UserSession>();
+    public DbSet<DocumentCategory> DocumentCategories => Set<DocumentCategory>();
+    public DbSet<Document> Documents => Set<Document>();
+    public DbSet<DocumentVersion> DocumentVersions => Set<DocumentVersion>();
+    public DbSet<DocumentPermission> DocumentPermissions => Set<DocumentPermission>();
+    public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+
+    public async Task AcquireAdministratorChangeLockAsync(CancellationToken cancellationToken)
+    {
+        if (Database.CurrentTransaction is null)
+        {
+            throw new InvalidOperationException("The administrator change lock requires an active transaction.");
+        }
+
+        // Transaction-scoped: released automatically on commit or rollback.
+        await Database.ExecuteSqlRawAsync("SELECT pg_advisory_xact_lock({0})", [AdministratorChangeLockKey], cancellationToken);
+    }
+
+    public bool IsUniqueViolation(DbUpdateException exception) =>
+        exception.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation };
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);
+    }
 }

@@ -1,13 +1,26 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
     <ProjectReference Include="..\SecurityPolicy.Application\SecurityPolicy.Application.csproj" />
     <ProjectReference Include="..\SecurityPolicy.Domain\SecurityPolicy.Domain.csproj" />
+    <ProjectReference Include="..\SecurityPolicy.Contracts\SecurityPolicy.Contracts.csproj" />
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Identity token providers, data protection and hosted services live in the ASP.NET Core shared framework. -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MailKit" Version="4.18.2" />
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="9.0.14" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="9.0.14" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="9.0.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="SecurityPolicy.UnitTests" />
+    <InternalsVisibleTo Include="SecurityPolicy.IntegrationTests" />
   </ItemGroup>
 
   <PropertyGroup>

@@ -50,14 +50,30 @@ public sealed class DatabaseTests
     }
 }
 
-/// <summary>Unavailable Docker is an explicit skip, never a passing database test.</summary>
+/// <summary>
+/// Unavailable Docker is an explicit skip, never a passing database test. Set SPI_REQUIRE_DOCKER=true
+/// (CI, acceptance runs) to turn an unavailable Docker engine into a test failure instead of a skip.
+/// </summary>
 public sealed class DockerFactAttribute : FactAttribute
 {
     public DockerFactAttribute()
     {
-        if (!DisposablePostgres.IsDockerAvailable())
+        if (!DisposablePostgres.IsDockerAvailable(out string reason) && !DisposablePostgres.DockerRequired)
         {
-            Skip = "Docker CLI/engine unavailable. Isolated PostgreSQL integration test requires Docker Desktop.";
+            Skip = $"Docker unavailable ({reason}). Isolated PostgreSQL integration tests require Docker Desktop. " +
+                "Set SPI_REQUIRE_DOCKER=true to fail instead of skip.";
+        }
+    }
+}
+
+[AttributeUsage(AttributeTargets.Method)]
+public sealed class DockerTheoryAttribute : TheoryAttribute
+{
+    public DockerTheoryAttribute()
+    {
+        if (!DisposablePostgres.IsDockerAvailable(out string reason) && !DisposablePostgres.DockerRequired)
+        {
+            Skip = $"Docker unavailable ({reason}). Set SPI_REQUIRE_DOCKER=true to fail instead of skip.";
         }
     }
 }
@@ -68,17 +84,82 @@ internal sealed class DisposablePostgres : IAsyncDisposable
     private bool ownsContainer;
     public string ConnectionString { get; private set; } = string.Empty;
 
-    public static bool IsDockerAvailable()
+    private static readonly Lazy<(bool Available, string Reason)> Availability = new(Probe);
+
+    public static bool DockerRequired =>
+        string.Equals(Environment.GetEnvironmentVariable("SPI_REQUIRE_DOCKER"), "true", StringComparison.OrdinalIgnoreCase);
+
+    public static bool IsDockerAvailable() => Availability.Value.Available;
+
+    public static bool IsDockerAvailable(out string reason)
     {
+        reason = Availability.Value.Reason;
+        return Availability.Value.Available;
+    }
+
+    private static (bool, string) Probe()
+    {
+        if (DockerExecutable is null)
+        {
+            return (false, "docker CLI not found on PATH or in the Docker Desktop install folders");
+        }
+
         try
         {
-            RunDocker(["info", "--format", "{{.ServerVersion}}"], timeoutSeconds: 10);
-            return true;
+            // Docker Desktop can take a while to answer right after it starts.
+            RunDocker(["info", "--format", "{{.ServerVersion}}"], timeoutSeconds: 30);
+            return (true, "available");
         }
-        catch (Exception)
+        catch (Exception exception)
         {
-            return false;
+            return (false, exception is TimeoutException ? "docker info timed out" : "Docker engine not running or not reachable");
         }
+    }
+
+    /// <summary>
+    /// Docker Desktop installs per user (LocalAppData) and adds itself to the *user* PATH only. Test hosts started
+    /// before the install, or with a machine-only PATH (some IDE/sandbox shells), cannot find it — the cause of the
+    /// earlier skipped run. Resolve the CLI from PATH first, then from the standard install locations.
+    /// </summary>
+    internal static readonly string? DockerExecutable = ResolveDocker();
+
+    private static string? ResolveDocker()
+    {
+        string name = OperatingSystem.IsWindows() ? "docker.exe" : "docker";
+        IEnumerable<string> pathDirectories = (Environment.GetEnvironmentVariable("PATH") ?? string.Empty)
+            .Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries);
+        var candidates = new List<string>(pathDirectories.Select(directory => Path.Combine(directory.Trim('"'), name)));
+        if (OperatingSystem.IsWindows())
+        {
+            candidates.Add(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "Programs", "DockerDesktop", "resources", "bin", name));
+            candidates.Add(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
+                "Docker", "Docker", "resources", "bin", name));
+        }
+        else
+        {
+            candidates.AddRange(["/usr/local/bin/docker", "/usr/bin/docker", "/opt/homebrew/bin/docker"]);
+        }
+
+        return candidates.FirstOrDefault(File.Exists);
+    }
+
+    /// <summary>Creates an additional empty database inside this disposable server.</summary>
+    public async Task<string> CreateDatabaseAsync(string name)
+    {
+        if (!System.Text.RegularExpressions.Regex.IsMatch(name, "^[a-z][a-z0-9_]{1,62}$"))
+        {
+            throw new ArgumentException("Invalid test database name.", nameof(name));
+        }
+
+        await using (var connection = new NpgsqlConnection(ConnectionString))
+        {
+            await connection.OpenAsync();
+            await using var command = new NpgsqlCommand($"CREATE DATABASE \"{name}\"", connection);
+            await command.ExecuteNonQueryAsync();
+        }
+
+        return new NpgsqlConnectionStringBuilder(ConnectionString) { Database = name }.ConnectionString;
     }
 
     public static async Task<DisposablePostgres> StartAsync()
@@ -95,8 +176,12 @@ internal sealed class DisposablePostgres : IAsyncDisposable
             int port = int.Parse(mapping.Split(':')[^1], System.Globalization.CultureInfo.InvariantCulture);
             instance.ConnectionString = new NpgsqlConnectionStringBuilder
             {
-                Host = "127.0.0.1", Port = port, Database = "isolated_test",
-                Username = "postgres", Password = password, Timeout = 2,
+                Host = "127.0.0.1",
+                Port = port,
+                Database = "isolated_test",
+                Username = "postgres",
+                Password = password,
+                Timeout = 2,
                 IncludeErrorDetail = false
             }.ConnectionString;
             await instance.WaitForDatabaseAsync();
@@ -158,10 +243,12 @@ internal sealed class DisposablePostgres : IAsyncDisposable
 
     private static string RunDocker(string[] arguments, string? password = null, int timeoutSeconds = 30)
     {
-        var start = new ProcessStartInfo("docker")
+        var start = new ProcessStartInfo(DockerExecutable ?? "docker")
         {
-            RedirectStandardOutput = true, RedirectStandardError = true,
-            UseShellExecute = false, CreateNoWindow = true
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            UseShellExecute = false,
+            CreateNoWindow = true
         };
         foreach (string argument in arguments) { start.ArgumentList.Add(argument); }
         if (password is not null) { start.Environment["POSTGRES_PASSWORD"] = password; }

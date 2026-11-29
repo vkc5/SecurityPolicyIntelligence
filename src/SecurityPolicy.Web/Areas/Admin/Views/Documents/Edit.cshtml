@@ -1,0 +1,23 @@
+@model DocumentFormViewModel
+@{
+    ViewData["Title"] = "Edit document";
+    ViewData["Breadcrumbs"] = QueryUrls.Crumbs(("Dashboard", "/Dashboard"), ("Document management", "/Admin/Documents"), (Model.Title, $"/Admin/Documents/Details/{Model.Id}"), ("Edit", null));
+}
+<header class="page-header">
+    <div>
+        <h1>Edit document details</h1>
+        <p>Changing the classification immediately changes who can read the document. Upload a new version to replace the file.</p>
+    </div>
+</header>
+<section class="card" aria-label="Edit document">
+    <div class="card-body">
+        <form method="post" asp-action="Edit" asp-route-id="@Model.Id" class="form-grid form-grid-2" data-loading novalidate>
+            <div asp-validation-summary="ModelOnly" class="validation-summary-errors span-2" role="alert"></div>
+            <partial name="_DocumentFields" model="Model" />
+            <div class="form-actions span-2">
+                <a class="btn btn-ghost" asp-action="Details" asp-route-id="@Model.Id">Cancel</a>
+                <button type="submit" class="btn btn-primary" data-loading-text="Saving…">@Html.Icon("check") Save changes</button>
+            </div>
+        </form>
+    </div>
+</section>

@@ -1,59 +1,72 @@
 # Architecture
 
-## Phase 1 boundary
+## Projects and boundaries
 
-Six production projects target net9.0; two separate test projects verify the foundation. No authentication, documents, search or AI use cases are implemented. No fake identity headers or temporary login bypasses exist.
+Six production projects target net9.0; two test projects verify them. References are acyclic.
 
-| Project | Allowed project references | Responsibility |
+| Project | Project references | Responsibility |
 | --- | --- | --- |
-| Domain | None | Pure domain model, probe invariants |
-| Application | Domain | Use cases and dependency abstractions |
-| Infrastructure | Application, Domain | EF Core/PostgreSQL, configurations, migrations |
-| Contracts | None | Stable transport DTOs |
-| API | Application, Infrastructure, Contracts | Backend composition root and HTTP pipeline |
-| Web | Contracts | Presentation and typed API client |
+| Domain | None (package: Microsoft.Extensions.Identity.Stores for Identity base types) | Entities and invariants: `ApplicationUser`, `ApplicationRole`, `UserSession`, `DocumentCategory`, `Document`, `DocumentVersion`, `DocumentPermission`, `AuditLog`, `SystemRecord` (Phase 1 probe) |
+| Contracts | None | Transport DTOs (auth, users, documents, administration, common) |
+| Application | Domain, Contracts | Use cases as services, `DocumentAccessPolicy`, file validation, email templates and links, abstractions (`IApplicationDbContext`, `ICurrentUser`, `IEmailSender`, `IEmailQueue`, `IDocumentStorage`, `IAuditStore`, `IEmailDiagnostics`) |
+| Infrastructure | Application, Domain, Contracts | `ApplicationDbContext` (Identity + business schema), configurations, migrations, Identity stores and token providers, MailKit SMTP sender and diagnostics, background email queue, local private storage, audit store |
+| Api | Application, Infrastructure, Contracts | Composition root, controllers, session authentication handler, policies, rate limiting, forwarded headers, data protection, health, OpenAPI, `bootstrap-admin` and `check-config` commands |
+| Web | Contracts | MVC controllers (incl. `Admin` area), Razor views, view models, `PortalApiClient`, cookie/BFF session handling |
 
-The test projects may reference hosts and implementation projects for verification. No generic repository layer duplicates EF Core. Application's readiness interface permits the infrastructure connectivity implementation to be replaced in HTTP pipeline tests. Application DI currently introduces no business services.
+Application uses EF Core abstractions (`DbSet`, LINQ) through `IApplicationDbContext` and Identity's `UserManager`
+rather than a duplicate repository layer. API responses are Contracts DTOs, never EF entities.
 
-## Request path and trust boundaries
+## Request path
 
 ```mermaid
 flowchart LR
-    B[Browser] -->|HTTPS| W[MVC Web]
-    W -->|Server HTTP client over HTTPS| A[API]
-    A --> AP[Application abstractions]
-    AP --> I[Infrastructure]
-    I --> P[(PostgreSQL)]
+    B[Browser] -->|HTTPS, __Host- cookie| W[MVC Web]
+    W -->|HTTPS + Bearer session token| A[API]
+    A --> S[Application services]
+    S --> P[DocumentAccessPolicy]
+    S --> I[Infrastructure]
+    I --> D[(PostgreSQL)]
+    I --> F[(Private file storage)]
+    I --> G[Gmail SMTP]
 ```
 
-Razor HTML includes status text, not credentials or API exception details. Web knows only API origin and timeout. HttpClientFactory manages handlers and .NET propagates W3C trace context on outgoing requests. Response trace IDs assist diagnosis; future telemetry may extend this without logging document contents.
+- MVC never talks to PostgreSQL or storage. It calls the API through `PortalApiClient` (typed `HttpClient`) whose
+  `ApiSessionTokenHandler` attaches the server-held session token and the client IP (`X-Forwarded-For`).
+- Cross-cutting API failures map to MVC behaviour in `ApiFailureFilter`: 401 → sign-out and redirect to sign-in;
+  timeouts/5xx/connection errors → friendly 503 page. Business errors (400/403/404/409/413) return ProblemDetails with
+  a machine-readable `code`, which MVC maps onto form fields (`ModelState.AddApiProblem`).
+- Short timeout (5 s) for normal reads; longer (90 s) for uploads and SMTP-backed operations.
+- Health endpoints, generic exception handler, trace IDs and security headers from Phase 1 are unchanged.
 
-API composes Application and Infrastructure through DI. Infrastructure resolves ConnectionStrings:Database at startup, validates required fields without echoing the value, registers scoped DbContext and database readiness, and configures Npgsql. Sensitive data logging is not enabled.
+## Persistence and storage
 
-Readiness checks connectivity only; liveness excludes the database. JSON is restricted to healthy/unhealthy. A successful liveness response does not mean the database is available or schema current. Health middleware returns 503 when readiness fails. Future business controllers use /api/v1/, ApiController request validation, application services and contracts. There are no sample weather or business controllers.
+PostgreSQL schema: see [schema.md](../database/schema.md). Audit records are written through a separate short-lived
+context (`IDbContextFactory`) so they persist independently of the caller's unit of work. Files are stored outside
+the web root under random 32-hex identifiers, staged and hashed while copying, moved atomically, and re-hashed on
+every download (integrity check). The database row is written after the file is committed; on failure the file is
+deleted again.
 
-## Persistence
+## Email
 
-SystemRecord is a temporary schema probe with UUID, constrained Name and UTC timestamp. Fluent configuration resides in Infrastructure. InitialCreate, its target model and model snapshot are included. The source-authored migration was applied successfully on 2026-11-14; EF tooling reports no pending model changes. The isolated database integration test passed migration, UTC round-trip and restart persistence checks.
+`IEmailSender` (Infrastructure: `SmtpEmailSender`) returns a classified result instead of throwing. Synchronous sends
+are used where the administrator needs the result (invitations, administrator-initiated reset, verification,
+diagnostics); a bounded in-process queue (`EmailDispatchWorker`) delivers notifications whose timing must not reveal
+information (self-service reset, password changed, account status). See
+[email-configuration.md](../development/email-configuration.md).
 
-Apply migrations explicitly through the API startup project. There is no startup Database.Migrate call. Retire the probe through a reviewed migration when the business schema is introduced.
+## Authentication and authorization
 
-Compose runs PostgreSQL 17 on 127.0.0.1:5433, with an environment password, readiness check and named persistent volume. The image major is pinned; patch image updates should be reviewed and production images pinned according to deployment policy.
+See [authentication-flow.md](authentication-flow.md) and [authorization-model.md](authorization-model.md).
 
-## Planned modules, not implemented
+## Later phases
 
-Introduce Identity users/roles and backend authorization first. Then categories, documents, versions, ownership/access grants and processing-job state. Document bodies belong in private storage; metadata and durable processing state belong in PostgreSQL. Avoid binding external storage SDKs or AI providers into Domain.
-
-Later extraction/chunking and indexing services implement Application abstractions. PostgreSQL full-text search is the first search approach; pgvector/hybrid retrieval is optional. Permission predicates must apply in the backend **before** search/retrieval, and again for source downloads and citations. Citation visibility cannot exceed the requesting user's document visibility.
-
-RAG orchestration must retrieve approved accessible versions, preserve immutable source identifiers and locations, treat document text as untrusted data, require evidence and reject unsupported answers. Question history, citations, audit events and evaluation data can be added through explicit migrations without moving persistence into MVC.
-
-## Future authentication
-
-Prefer secure MVC session cookies with an independent API authentication/authorization mechanism. Decide token issuance/validation, server-side storage and lifetime before implementation; Identity alone does not define the API token protocol. Never place access tokens in localStorage or infer authorization from the caller being MVC. No arbitrary identity headers.
-
-Persist/encrypt data protection keys, configure cookie flags, antiforgery, session revocation and audit logging before sessions are introduced. The current MVC filter automatically validates unsafe form requests, but there are no authenticated forms yet.
+Extraction, indexing, search and RAG implement new Application abstractions in Infrastructure and must use
+`DocumentAccessPolicy.FilterReadable` before retrieval and `Evaluate` when serving citations. Document text is
+untrusted input. Durable processing state, question history and citations are added through explicit migrations.
 
 ## Development and production
 
-Both hosts have separate HTTPS launch profiles; multiple startup projects are configured in local Visual Studio solution properties. Production requires supported .NET LTS, certificate/host configuration, trusted proxy decisions, verified database TLS, least privilege, encrypted persistent keys and operational monitoring. No deployment automation is included.
+Both hosts have HTTPS launch profiles (7001 MVC, 7002 API). Production requires a supported .NET LTS, real
+certificates and host names, `App:PublicBaseUrl`, secret management for the connection string and SMTP credentials,
+shared data-protection keys and a distributed ticket store if MVC is scaled out, a durable email outbox, verified
+database TLS, least-privilege database roles, malware scanning of uploads, backups and monitoring.

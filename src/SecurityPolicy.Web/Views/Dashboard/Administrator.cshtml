@@ -1,0 +1,85 @@
+@model AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Administrator dashboard";
+    var s = Model.Stats;
+}
+<header class="page-header">
+    <div>
+        <span class="eyebrow">Administrator</span>
+        <h1>Welcome back, @User.FindFirstValue(ClaimTypes.GivenName)</h1>
+        <p>Live figures from the user directory, document repository and audit trail.</p>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-outline" asp-area="Admin" asp-controller="Users" asp-action="Create">@Html.Icon("user-plus") Invite employee</a>
+        <a class="btn btn-primary" asp-area="Admin" asp-controller="Documents" asp-action="Create">@Html.Icon("upload") Upload document</a>
+    </div>
+</header>
+
+<section class="grid grid-stats" aria-label="Key figures">
+    <a class="stat-card stat-card--accent" asp-area="Admin" asp-controller="Users" asp-action="Index">
+        <div><div class="stat-label">Total users</div><div class="stat-value">@s.TotalUsers</div><div class="stat-hint">@s.ActiveUsers active · @s.DeactivatedUsers deactivated</div></div>
+        <span class="stat-icon">@Html.Icon("users")</span>
+    </a>
+    <a class="stat-card" asp-area="Admin" asp-controller="Users" asp-action="Index" asp-route-status="PendingActivation">
+        <div><div class="stat-label">Pending invitations</div><div class="stat-value">@s.PendingInvitations</div><div class="stat-hint">Accounts awaiting activation</div></div>
+        <span class="stat-icon">@Html.Icon("mail")</span>
+    </a>
+    <a class="stat-card" asp-area="Admin" asp-controller="Documents" asp-action="Index">
+        <div><div class="stat-label">Documents</div><div class="stat-value">@s.TotalDocuments</div><div class="stat-hint">@s.ActiveDocuments active · @s.ArchivedDocuments archived</div></div>
+        <span class="stat-icon">@Html.Icon("file")</span>
+    </a>
+    <a class="stat-card" asp-area="Admin" asp-controller="Categories" asp-action="Index">
+        <div><div class="stat-label">Categories</div><div class="stat-value">@s.Categories</div><div class="stat-hint">Document categories</div></div>
+        <span class="stat-icon">@Html.Icon("folder")</span>
+    </a>
+    <a class="stat-card" asp-area="Admin" asp-controller="Audit" asp-action="Index" asp-route-action="auth.login.failed">
+        <div><div class="stat-label">Failed sign-ins (24 h)</div><div class="stat-value">@s.FailedLoginsLast24Hours</div><div class="stat-hint">From the audit log</div></div>
+        <span class="stat-icon">@Html.Icon("shield")</span>
+    </a>
+</section>
+
+<div class="grid grid-main mt-6">
+    <section class="card" aria-labelledby="activity-heading">
+        <div class="card-header">
+            <h2 id="activity-heading">Recent activity</h2>
+            <a class="btn btn-ghost btn-sm" asp-area="Admin" asp-controller="Audit" asp-action="Index">View audit log @Html.Icon("chevron-right", "icon-sm")</a>
+        </div>
+        @if (s.RecentActivity.Count == 0)
+        {
+            <partial name="_EmptyState" model="@(new EmptyStateModel("activity", "No activity yet", "Security-relevant actions will appear here."))" />
+        }
+        else
+        {
+            <div class="table-wrap">
+                <table class="data-table">
+                    <caption class="visually-hidden">Eight most recent audit records</caption>
+                    <thead><tr><th scope="col">When</th><th scope="col">Action</th><th scope="col">Actor</th><th scope="col">Outcome</th></tr></thead>
+                    <tbody>
+                        @foreach (var log in s.RecentActivity)
+                        {
+                            <tr>
+                                <td class="nowrap">@Html.Utc(log.TimestampUtc)</td>
+                                <td><code>@log.Action</code></td>
+                                <td>@(log.ActorEmail ?? "—")</td>
+                                <td>@Html.Badge(log.Outcome)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+
+    <section class="card" aria-labelledby="shortcuts-heading">
+        <div class="card-header"><h2 id="shortcuts-heading">Shortcuts</h2></div>
+        <div class="card-body">
+            <div class="quick-links">
+                <a class="quick-link" asp-area="Admin" asp-controller="Users" asp-action="Index">@Html.Icon("users") Manage users</a>
+                <a class="quick-link" asp-area="Admin" asp-controller="Documents" asp-action="Index">@Html.Icon("layers") Manage documents</a>
+                <a class="quick-link" asp-area="Admin" asp-controller="Categories" asp-action="Index">@Html.Icon("folder") Document categories</a>
+                <a class="quick-link" asp-area="Admin" asp-controller="Email" asp-action="Index">@Html.Icon("mail") Email diagnostics</a>
+                <a class="quick-link" asp-area="" asp-controller="Documents" asp-action="Index">@Html.Icon("file") Document library</a>
+            </div>
+        </div>
+    </section>
+</div>

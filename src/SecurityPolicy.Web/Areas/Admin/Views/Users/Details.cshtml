@@ -1,0 +1,76 @@
+@model UserDetailsViewModel
+@{
+    var u = Model.User;
+    ViewData["Title"] = u.FullName;
+    ViewData["Breadcrumbs"] = QueryUrls.Crumbs(("Dashboard", "/Dashboard"), ("Users", "/Admin/Users"), (u.FullName, null));
+}
+<header class="page-header">
+    <div class="row-flex">
+        <span class="avatar avatar-lg" aria-hidden="true">@UiHelpers.Initials(u.FullName)</span>
+        <div>
+            <h1 class="mb-0">@u.FullName @if (Model.IsSelf) { <span class="xsmall muted">(you)</span> }</h1>
+            <p>@u.Email</p>
+        </div>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-outline" asp-action="Edit" asp-route-id="@u.Id">@Html.Icon("pencil") Edit</a>
+    </div>
+</header>
+
+<div class="grid grid-main">
+    <section class="card" aria-labelledby="account-heading">
+        <div class="card-header"><h2 id="account-heading">Account</h2></div>
+        <div class="card-body">
+            <dl class="dl">
+                <dt>Status</dt><dd>@Html.Badge(u.Status) @if (u.IsLockedOut) { @Html.Badge("Denied", "Temporarily locked") }</dd>
+                <dt>Role</dt><dd>@Html.Badge(u.Role)</dd>
+                <dt>Email verified</dt><dd>@(u.EmailConfirmed ? "Yes" : "No")</dd>
+                <dt>Created</dt><dd>@Html.Utc(u.CreatedAtUtc)</dd>
+                <dt>Last updated</dt><dd>@Html.Utc(u.UpdatedAtUtc)</dd>
+                <dt>Invitation sent</dt><dd>@Html.Utc(u.InvitationSentAtUtc)</dd>
+                <dt>Activated</dt><dd>@Html.Utc(u.ActivatedAtUtc)</dd>
+                <dt>Deactivated</dt><dd>@Html.Utc(u.DeactivatedAtUtc)</dd>
+                <dt>Last sign-in</dt><dd>@Html.Utc(u.LastLoginAtUtc)</dd>
+                <dt>Active sessions</dt><dd>@u.ActiveSessionCount</dd>
+            </dl>
+        </div>
+    </section>
+
+    <section class="card" aria-labelledby="actions-heading">
+        <div class="card-header"><h2 id="actions-heading">Account actions</h2></div>
+        <div class="card-body stack">
+            @if (Model.IsSelf)
+            {
+                <p class="small muted">You cannot change your own role or status. Another administrator must do this, which prevents accidental lock-out.</p>
+            }
+            @if (u.Status == "PendingActivation")
+            {
+                <form method="post" asp-action="ResendInvitation" asp-route-id="@u.Id" data-loading
+                      data-confirm="A new invitation email will be sent and any earlier invitation links will stop working." data-confirm-title="Resend invitation?" data-confirm-action="Resend invitation">
+                    <button type="submit" class="btn btn-outline btn-block" data-loading-text="Sending…">@Html.Icon("send") Resend invitation</button>
+                </form>
+            }
+            @if (u.Status == "Active")
+            {
+                <form method="post" asp-action="SendPasswordReset" asp-route-id="@u.Id" data-loading
+                      data-confirm="A password reset link will be emailed to @u.Email. Their current password keeps working until they use it." data-confirm-title="Send password reset?" data-confirm-action="Send reset email">
+                    <button type="submit" class="btn btn-outline btn-block" data-loading-text="Sending…">@Html.Icon("key") Send password reset email</button>
+                </form>
+            }
+            @if (!Model.IsSelf && u.Status == "Deactivated")
+            {
+                <form method="post" asp-action="Activate" asp-route-id="@u.Id" data-loading
+                      data-confirm="@u.FullName will be able to sign in again with their existing password." data-confirm-title="Reactivate account?" data-confirm-action="Reactivate">
+                    <button type="submit" class="btn btn-outline btn-block">@Html.Icon("user-check") Reactivate account</button>
+                </form>
+            }
+            @if (!Model.IsSelf && u.Status != "Deactivated")
+            {
+                <form method="post" asp-action="Deactivate" asp-route-id="@u.Id" data-loading
+                      data-confirm="@u.FullName will be signed out everywhere immediately and will not be able to sign in. Outstanding invitation or reset links will stop working." data-confirm-title="Deactivate account?" data-confirm-action="Deactivate">
+                    <button type="submit" class="btn btn-danger btn-block">@Html.Icon("user-x") Deactivate account</button>
+                </form>
+            }
+        </div>
+    </section>
+</div>

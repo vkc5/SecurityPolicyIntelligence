@@ -1,0 +1,25 @@
+@model ConfirmEmailViewModel
+@{
+    ViewData["Title"] = "Verify email address";
+    Layout = "_AuthLayout";
+}
+<h1>Verify your email address</h1>
+@if (Model.Succeeded is true)
+{
+    <div class="alert alert-success" role="status">@Html.Icon("check")<div class="alert-body">@Model.Message</div></div>
+    <a class="btn btn-primary btn-block" href="/Dashboard">Continue</a>
+}
+else if (Model.Succeeded is false)
+{
+    <div class="alert alert-danger" role="alert">@Html.Icon("alert")<div class="alert-body">@Model.Message</div></div>
+    <a class="btn btn-primary btn-block" asp-controller="Profile" asp-action="Index">Go to My Profile</a>
+}
+else
+{
+    <p class="lead">Confirm that this email address belongs to you.</p>
+    <form method="post" asp-action="ConfirmEmail" data-loading>
+        <input type="hidden" asp-for="UserId" />
+        <input type="hidden" asp-for="Token" />
+        <button type="submit" class="btn btn-primary btn-block" data-loading-text="Verifying…">@Html.Icon("check") Verify email address</button>
+    </form>
+}

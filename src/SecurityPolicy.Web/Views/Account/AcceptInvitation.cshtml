@@ -1,0 +1,25 @@
+@model AcceptInvitationViewModel
+@{
+    ViewData["Title"] = "Activate your account";
+    Layout = "_AuthLayout";
+}
+<h1>Activate your account</h1>
+@if (Model.LinkError is not null)
+{
+    <div class="alert @(Model.AlreadyUsed ? "alert-info" : "alert-danger")" role="alert">
+        @Html.Icon(Model.AlreadyUsed ? "info" : "alert")<div class="alert-body">@Model.LinkError</div>
+    </div>
+    <a class="btn btn-primary btn-block" asp-action="Login">@Html.Icon("lock") Go to sign in</a>
+}
+else
+{
+    <p class="lead">Welcome, @Model.FirstName. Set a password to activate <strong>@Model.Email</strong>.</p>
+    <form method="post" asp-action="AcceptInvitation" class="form-grid" data-loading novalidate>
+        <div asp-validation-summary="ModelOnly" class="validation-summary-errors" role="alert"></div>
+        <input type="hidden" asp-for="UserId" />
+        <input type="hidden" asp-for="Token" />
+        <input type="text" name="username" value="@Model.Email" autocomplete="username" hidden readonly />
+        <partial name="_NewPasswordFields" model="Model" />
+        <button type="submit" class="btn btn-primary btn-block" data-loading-text="Activating…">@Html.Icon("user-check") Activate account</button>
+    </form>
+}

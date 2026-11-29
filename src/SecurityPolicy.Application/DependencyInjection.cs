@@ -1,4 +1,10 @@
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using SecurityPolicy.Application.Audit;
+using SecurityPolicy.Application.Auth;
+using SecurityPolicy.Application.Documents;
+using SecurityPolicy.Application.Email;
+using SecurityPolicy.Application.Users;
 
 namespace SecurityPolicy.Application;
 
@@ -6,7 +12,19 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
-        // Future application use cases are registered here.
+        services.TryAddSingleton(TimeProvider.System);
+        services.AddSingleton<AppLinks>();
+        services.AddSingleton<EmailTemplates>();
+        services.AddScoped<IAuditService, AuditService>();
+        services.AddScoped<ISessionService, SessionService>();
+        services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<IAccountService, AccountService>();
+        services.AddScoped<IUserManagementService, UserManagementService>();
+        services.AddScoped<IAdministratorBootstrapper, AdministratorBootstrapper>();
+        services.AddScoped<IAccessSubjectResolver, AccessSubjectResolver>();
+        services.AddScoped<ICategoryService, CategoryService>();
+        services.AddScoped<IDocumentService, DocumentService>();
+        services.AddScoped<IDashboardService, DashboardService>();
         return services;
     }
 }

@@ -1,0 +1,99 @@
+@model UserListViewModel
+@{
+    ViewData["Title"] = "User management";
+    ViewData["Breadcrumbs"] = QueryUrls.Crumbs(("Dashboard", "/Dashboard"), ("Users", null));
+    var f = Model.Filter;
+    var users = Model.Users;
+    bool filtered = !string.IsNullOrWhiteSpace(f.Search) || !string.IsNullOrWhiteSpace(f.Role) || !string.IsNullOrWhiteSpace(f.Status);
+}
+<header class="page-header">
+    <div>
+        <span class="eyebrow">Administration</span>
+        <h1>User management</h1>
+        <p>Invite employees, manage roles and control account access. Accounts are never self-registered.</p>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-primary" asp-action="Create">@Html.Icon("user-plus") Invite employee</a>
+    </div>
+</header>
+
+<section class="card" aria-label="Users">
+    <form method="get" class="toolbar" role="search">
+        <div class="form-field search-field">
+            <label class="form-label" for="search">Search</label>
+            <div class="search-input">@Html.Icon("search", "icon-sm")<input class="form-control" id="search" name="search" type="search" value="@f.Search" placeholder="Name or email address" /></div>
+        </div>
+        <div class="form-field">
+            <label class="form-label" for="role">Role</label>
+            <select class="form-select" id="role" name="role" data-autosubmit>
+                <option value="">All roles</option>
+                <option value="Administrator" selected="@(f.Role == "Administrator")">Administrator</option>
+                <option value="Employee" selected="@(f.Role == "Employee")">Employee</option>
+            </select>
+        </div>
+        <div class="form-field">
+            <label class="form-label" for="status">Status</label>
+            <select class="form-select" id="status" name="status" data-autosubmit>
+                <option value="">All statuses</option>
+                <option value="Active" selected="@(f.Status == "Active")">Active</option>
+                <option value="PendingActivation" selected="@(f.Status == "PendingActivation")">Pending activation</option>
+                <option value="Deactivated" selected="@(f.Status == "Deactivated")">Deactivated</option>
+            </select>
+        </div>
+        <input type="hidden" name="sort" value="@f.Sort" /><input type="hidden" name="direction" value="@f.Direction" />
+        <div class="toolbar-actions">
+            <button type="submit" class="btn btn-secondary">@Html.Icon("filter", "icon-sm") Apply</button>
+            @if (filtered) { <a class="btn btn-ghost" href="@Context.Request.Path">Clear</a> }
+        </div>
+    </form>
+
+    @if (users.Items.Count == 0)
+    {
+        <partial name="_EmptyState" model="@(filtered ? new EmptyStateModel("search", "No matching users", "Try another search or clear the filters.") : new EmptyStateModel("users", "No users yet", null, "Invite employee", "/Admin/Users/Create"))" />
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="data-table">
+                <caption class="visually-hidden">Users, @users.TotalCount in total</caption>
+                <thead>
+                    <tr>
+                        <th scope="col"><partial name="_SortHeader" model="@Context.Request.Sort("Name", "name", f.Sort, f.Direction)" /></th>
+                        <th scope="col"><partial name="_SortHeader" model="@Context.Request.Sort("Email", "email", f.Sort, f.Direction)" /></th>
+                        <th scope="col"><partial name="_SortHeader" model="@Context.Request.Sort("Role", "role", f.Sort, f.Direction)" /></th>
+                        <th scope="col"><partial name="_SortHeader" model="@Context.Request.Sort("Status", "status", f.Sort, f.Direction)" /></th>
+                        <th scope="col"><partial name="_SortHeader" model="@Context.Request.Sort("Created", "created", f.Sort, f.Direction)" /></th>
+                        <th scope="col"><partial name="_SortHeader" model="@Context.Request.Sort("Last sign-in", "lastlogin", f.Sort, f.Direction)" /></th>
+                        <th scope="col" class="cell-actions"><span class="visually-hidden">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var u in users.Items)
+                    {
+                        <tr>
+                            <td>
+                                <div class="row-flex">
+                                    <span class="avatar" aria-hidden="true">@UiHelpers.Initials(u.FullName)</span>
+                                    <a class="cell-primary" asp-action="Details" asp-route-id="@u.Id">@u.FullName</a>
+                                    @if (u.Id == Model.CurrentUserId) { <span class="xsmall muted">(you)</span> }
+                                </div>
+                            </td>
+                            <td class="break">@u.Email</td>
+                            <td>@Html.Badge(u.Role)</td>
+                            <td>@Html.Badge(u.Status) @if (u.IsLockedOut) { @Html.Badge("Denied", "Locked") }</td>
+                            <td class="nowrap">@Html.UtcDate(u.CreatedAtUtc)</td>
+                            <td class="nowrap">@Html.Utc(u.LastLoginAtUtc)</td>
+                            <td class="cell-actions">
+                                <div class="actions">
+                                    <a class="btn btn-ghost btn-sm" asp-action="Details" asp-route-id="@u.Id">View</a>
+                                    <a class="btn btn-outline btn-sm" asp-action="Edit" asp-route-id="@u.Id">@Html.Icon("pencil", "icon-sm") Edit</a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <partial name="_Pagination" model="@Context.Request.Pager(users)" />
+    }
+</section>

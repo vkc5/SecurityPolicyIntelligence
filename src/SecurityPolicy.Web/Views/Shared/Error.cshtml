@@ -1,12 +1,17 @@
 @model ErrorViewModel
-@{ ViewData["Title"] = "Something went wrong"; }
-<section class="hero">
-    <p class="eyebrow">REQUEST COULD NOT BE COMPLETED</p>
-    <h1>Please try again.</h1>
-    <p>We could not complete this request. If the problem continues, share the request ID with the development team.</p>
-    @if (Model.ShowRequestId)
-    {
-        <p>Request ID: <code>@Model.RequestId</code></p>
-    }
-    <a asp-controller="Home" asp-action="Index">Return to foundation status</a>
-</section>
+@{
+    ViewData["Title"] = "Something went wrong";
+    Layout = User.Identity?.IsAuthenticated == true ? "_Layout" : "_AuthLayout";
+}
+<div class="card"><div class="card-body">
+    <div class="empty-state is-error">
+        <div class="state-icon">@Html.Icon("alert", "icon-lg")</div>
+        <h1>We could not complete this request</h1>
+        <p>Please try again. If the problem continues, give the request ID below to the system administrator.</p>
+        @if (Model.ShowRequestId)
+        {
+            <p class="small">Request ID: <code>@Model.RequestId</code></p>
+        }
+        <a class="btn btn-primary" href="/">Return to the start page</a>
+    </div>
+</div></div>

@@ -1,0 +1,17 @@
+@model DocumentListViewModel
+@{
+    ViewData["Title"] = "Document management";
+    ViewData["Breadcrumbs"] = QueryUrls.Crumbs(("Dashboard", "/Dashboard"), ("Document management", null));
+}
+<header class="page-header">
+    <div>
+        <span class="eyebrow">Administration</span>
+        <h1>Document management</h1>
+        <p>Upload policies, maintain versions, control access and archive superseded documents. Archived documents are hidden from employees.</p>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-outline" asp-controller="Categories" asp-action="Index">@Html.Icon("folder") Categories</a>
+        <a class="btn btn-primary" asp-action="Create">@Html.Icon("upload") Upload document</a>
+    </div>
+</header>
+<partial name="_DocumentList" model="Model" />

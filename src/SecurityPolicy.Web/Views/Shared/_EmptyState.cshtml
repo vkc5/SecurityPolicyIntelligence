@@ -1,0 +1,13 @@
+@model EmptyStateModel
+<div class="empty-state@(Model.IsError ? " is-error" : string.Empty)" role="@(Model.IsError ? "alert" : null)">
+    <div class="state-icon">@Html.Icon(Model.Icon, "icon-lg")</div>
+    <h3>@Model.Title</h3>
+    @if (Model.Message is not null)
+    {
+        <p>@Model.Message</p>
+    }
+    @if (Model.ActionUrl is not null)
+    {
+        <a class="btn btn-primary" href="@Model.ActionUrl">@Model.ActionText</a>
+    }
+</div>

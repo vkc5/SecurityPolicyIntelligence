@@ -1,0 +1,93 @@
+@model VersionsViewModel
+@{
+    var d = Model.Document;
+    bool archived = d.Status == "Archived";
+    ViewData["Title"] = d.Title;
+    ViewData["Breadcrumbs"] = QueryUrls.Crumbs(("Dashboard", "/Dashboard"), ("Document management", "/Admin/Documents"), (d.Title, null));
+}
+<header class="page-header">
+    <div>
+        <div class="row-flex mb-4">@Html.Badge(d.Classification) @Html.Badge(d.Status) <span class="xsmall muted">@d.CategoryName</span></div>
+        <h1>@d.Title</h1>
+        @if (!string.IsNullOrWhiteSpace(d.Description)) { <p>@d.Description</p> }
+    </div>
+    <div class="page-actions">
+        @if (!archived)
+        {
+            <a class="btn btn-outline" asp-action="Edit" asp-route-id="@d.Id">@Html.Icon("pencil") Edit details</a>
+        }
+        <a class="btn btn-outline" asp-action="Permissions" asp-route-id="@d.Id">@Html.Icon("shield") Permissions</a>
+        @if (d.CurrentVersion is not null)
+        {
+            <a class="btn btn-primary" asp-area="" asp-controller="Documents" asp-action="Download" asp-route-id="@d.Id">@Html.Icon("download") Download current</a>
+        }
+    </div>
+</header>
+
+@if (archived)
+{
+    <div class="alert alert-warning" role="status">@Html.Icon("archive")<div class="alert-body">This document was archived on @Html.Utc(d.ArchivedAtUtc). It is hidden from employees and cannot be edited until it is restored.</div></div>
+}
+
+<div class="grid grid-main">
+    <div class="stack">
+        <section class="card" aria-labelledby="versions-heading">
+            <div class="card-header"><h2 id="versions-heading">Version history</h2><span class="xsmall muted">Versions are immutable and never overwritten</span></div>
+            <partial name="_VersionTable" model="d" />
+        </section>
+        @if (!archived)
+        {
+            <section class="card" aria-labelledby="upload-heading">
+                <div class="card-header"><h2 id="upload-heading">Upload a new version</h2></div>
+                <div class="card-body">
+                    <form method="post" asp-action="UploadVersion" asp-route-id="@d.Id" enctype="multipart/form-data" class="form-grid form-grid-2" data-loading>
+                        <div class="form-field">
+                            <label class="form-label" asp-for="Upload.File"></label>
+                            <input class="form-control" asp-for="Upload.File" type="file" accept=".pdf,.docx" required />
+                        </div>
+                        <div class="form-field">
+                            <label class="form-label" asp-for="Upload.ChangeNote">What changed? <span class="optional">(optional)</span></label>
+                            <input class="form-control" asp-for="Upload.ChangeNote" />
+                        </div>
+                        <div class="form-actions span-2">
+                            <button type="submit" class="btn btn-primary" data-loading-text="Uploading…">@Html.Icon("upload") Upload version @((d.Versions.Count == 0 ? 0 : d.Versions.Max(v => v.VersionNumber)) + 1)</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+        }
+    </div>
+
+    <div class="stack">
+        <section class="card" aria-labelledby="meta-heading">
+            <div class="card-header"><h2 id="meta-heading">Details</h2></div>
+            <div class="card-body">
+                <dl class="dl">
+                    <dt>Category</dt><dd>@d.CategoryName</dd>
+                    <dt>Classification</dt><dd>@Html.Badge(d.Classification)</dd>
+                    <dt>Owner</dt><dd>@d.OwnerName</dd>
+                    <dt>Created</dt><dd>@Html.Utc(d.CreatedAtUtc)</dd>
+                    <dt>Last updated</dt><dd>@Html.Utc(d.UpdatedAtUtc)</dd>
+                </dl>
+            </div>
+        </section>
+        <section class="card" aria-labelledby="lifecycle-heading">
+            <div class="card-header"><h2 id="lifecycle-heading">Lifecycle</h2></div>
+            <div class="card-body">
+                @if (archived)
+                {
+                    <form method="post" asp-action="Restore" asp-route-id="@d.Id" data-confirm="The document becomes visible again to everyone its classification and grants allow." data-confirm-title="Restore document?" data-confirm-action="Restore">
+                        <button type="submit" class="btn btn-outline btn-block">@Html.Icon("restore") Restore document</button>
+                    </form>
+                }
+                else
+                {
+                    <p class="small muted">Archiving hides the document from employees and blocks downloads. Versions and audit history are preserved.</p>
+                    <form method="post" asp-action="Archive" asp-route-id="@d.Id" data-confirm="Employees will immediately lose access to “@d.Title”. Administrators can restore it later." data-confirm-title="Archive document?" data-confirm-action="Archive">
+                        <button type="submit" class="btn btn-danger btn-block">@Html.Icon("archive") Archive document</button>
+                    </form>
+                }
+            </div>
+        </section>
+    </div>
+</div>

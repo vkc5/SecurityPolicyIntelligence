@@ -1,0 +1,50 @@
+@model EditUserViewModel
+@{
+    ViewData["Title"] = "Edit user";
+    ViewData["Breadcrumbs"] = QueryUrls.Crumbs(("Dashboard", "/Dashboard"), ("Users", "/Admin/Users"), (Model.Email, $"/Admin/Users/Details/{Model.Id}"), ("Edit", null));
+}
+<header class="page-header">
+    <div>
+        <h1>Edit user</h1>
+        <p>Changing a role signs the user out of every session so new permissions apply immediately.</p>
+    </div>
+</header>
+<section class="card" aria-label="Edit user">
+    <div class="card-body">
+        <form method="post" asp-action="Edit" asp-route-id="@Model.Id" class="form-grid form-grid-2" data-loading novalidate
+              data-confirm="Save these changes? If the role changed, the user will be signed out everywhere." data-confirm-title="Save user changes?" data-confirm-action="Save changes">
+            <div asp-validation-summary="ModelOnly" class="validation-summary-errors span-2" role="alert"></div>
+            <input type="hidden" asp-for="OriginalRole" />
+            <input type="hidden" asp-for="Email" />
+            <div class="form-field">
+                <label class="form-label" asp-for="FirstName"></label>
+                <input class="form-control" asp-for="FirstName" />
+                <span class="field-error" asp-validation-for="FirstName"></span>
+            </div>
+            <div class="form-field">
+                <label class="form-label" asp-for="LastName"></label>
+                <input class="form-control" asp-for="LastName" />
+                <span class="field-error" asp-validation-for="LastName"></span>
+            </div>
+            <div class="form-field">
+                <label class="form-label" for="email-display">Email address</label>
+                <input class="form-control" id="email-display" value="@Model.Email" readonly />
+                <span class="form-hint">Email addresses are immutable sign-in identifiers.</span>
+            </div>
+            <div class="form-field">
+                <label class="form-label" asp-for="Role"></label>
+                <select class="form-select" asp-for="Role" disabled="@Model.IsSelf">
+                    <option value="Employee">Employee</option>
+                    <option value="Administrator">Administrator</option>
+                </select>
+                @if (Model.IsSelf) { <span class="form-hint">You cannot change your own role.</span> }
+                <span class="field-error" asp-validation-for="Role"></span>
+            </div>
+            @if (Model.IsSelf) { <input type="hidden" name="Role" value="@Model.Role" /> }
+            <div class="form-actions span-2">
+                <a class="btn btn-ghost" asp-action="Details" asp-route-id="@Model.Id">Cancel</a>
+                <button type="submit" class="btn btn-primary" data-loading-text="Saving…">@Html.Icon("check") Save changes</button>
+            </div>
+        </form>
+    </div>
+</section>

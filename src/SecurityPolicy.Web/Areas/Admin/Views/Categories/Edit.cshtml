@@ -1,0 +1,27 @@
+@model CategoryFormViewModel
+@{
+    ViewData["Title"] = "Edit category";
+    ViewData["Breadcrumbs"] = QueryUrls.Crumbs(("Dashboard", "/Dashboard"), ("Categories", "/Admin/Categories"), ("Edit", null));
+}
+<header class="page-header"><div><h1>Edit category</h1></div></header>
+<section class="card" aria-label="Edit category">
+    <div class="card-body">
+        <form method="post" asp-action="Edit" asp-route-id="@Model.Id" class="form-grid" data-loading novalidate>
+            <div asp-validation-summary="ModelOnly" class="validation-summary-errors" role="alert"></div>
+            <div class="form-field">
+                <label class="form-label" asp-for="Name"></label>
+                <input class="form-control" asp-for="Name" />
+                <span class="field-error" asp-validation-for="Name"></span>
+            </div>
+            <div class="form-field">
+                <label class="form-label" asp-for="Description">Description <span class="optional">(optional)</span></label>
+                <textarea class="form-control" asp-for="Description" rows="3"></textarea>
+                <span class="field-error" asp-validation-for="Description"></span>
+            </div>
+            <div class="form-actions">
+                <a class="btn btn-ghost" asp-action="Index">Cancel</a>
+                <button type="submit" class="btn btn-primary" data-loading-text="Saving…">@Html.Icon("check") Save category</button>
+            </div>
+        </form>
+    </div>
+</section>

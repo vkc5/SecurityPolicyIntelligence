@@ -19,21 +19,29 @@ public static class UiHelpers
     {
         string tone = value switch
         {
-            "Active" or "Success" or "Passed" or "Download" or "Sent" => "success",
-            "PendingActivation" or "Denied" or "Confidential" or "View" or "Queued" or "Skipped" => "warning",
+            "Active" or "Success" or "Passed" or "Download" or "Sent" or "Completed" or "Indexed" => "success",
+            "PendingActivation" or "Denied" or "Confidential" or "View" or "Queued" or "Skipped" or "RequiresOcr" => "warning",
             "Deactivated" or "Failure" or "Failed" or "Restricted" or "NotConfigured" => "danger",
-            "Public" or "Administrator" or "Manage" => "info",
+            "Public" or "Administrator" or "Manage" or "Pending" or "Processing" => "info",
             _ => "neutral"
         };
-        string text = label ?? value switch
-        {
-            "PendingActivation" => "Pending activation",
-            "NotConfigured" => "Not configured",
-            null or "" => "—",
-            _ => value
-        };
+        string text = label ?? Label(value);
         return new HtmlString($"<span class=\"badge badge-{tone}\">{HtmlEncoder.Default.Encode(text)}</span>");
     }
+
+    /// <summary>Human-readable label for a status or enum value (shared by badges and filter options).</summary>
+    public static string Label(string? value) => value switch
+    {
+        "PendingActivation" => "Pending activation",
+        "NotConfigured" => "Not configured",
+        "RequiresOcr" => "Requires OCR",
+        "NotScheduled" => "Not scheduled",
+        "NotIndexed" => "Not indexed",
+        "TableRow" => "Table row",
+        "ListItem" => "List item",
+        null or "" => "—",
+        _ => value
+    };
 
     public static string Utc(this IHtmlHelper _, DateTimeOffset? value) =>
         value is null ? "—" : value.Value.UtcDateTime.ToString("d MMM yyyy, HH:mm 'UTC'", CultureInfo.GetCultureInfo("en-GB"));

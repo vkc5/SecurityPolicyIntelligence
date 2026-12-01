@@ -9,6 +9,7 @@ using SecurityPolicy.Contracts.Administration;
 using SecurityPolicy.Contracts.Auth;
 using SecurityPolicy.Contracts.Common;
 using SecurityPolicy.Contracts.Documents;
+using SecurityPolicy.Contracts.Processing;
 using SecurityPolicy.Contracts.Users;
 
 namespace SecurityPolicy.Web.ApiClients;
@@ -230,6 +231,66 @@ public sealed class PortalApiClient(HttpClient http, IOptions<ApiOptions> option
 
         return ApiResult<ApiDownload>.Success(new ApiDownload(response, await response.Content.ReadAsStreamAsync(ct)));
     }
+
+    public Task<ApiResult<DocumentAvailabilityResponse>> GetDocumentAvailabilityAsync(Guid id, CancellationToken ct) =>
+        SendAsync<DocumentAvailabilityResponse>(HttpMethod.Get, $"api/v1/documents/{id:D}/availability", null, ct);
+
+    // ---- Document processing (administrator) ----
+    public Task<ApiResult<ProcessingSummaryResponse>> GetProcessingSummaryAsync(CancellationToken ct) =>
+        SendAsync<ProcessingSummaryResponse>(HttpMethod.Get, "api/v1/processing/summary", null, ct);
+
+    public Task<ApiResult<PagedResponse<ProcessingVersionRowResponse>>> ListProcessingAsync(string? search, string? status, string? fileType,
+        Guid? categoryId, string? scope, string? sort, string? direction, int page, CancellationToken ct) =>
+        SendAsync<PagedResponse<ProcessingVersionRowResponse>>(HttpMethod.Get, Query("api/v1/processing/versions", new()
+        {
+            ["search"] = search,
+            ["status"] = status,
+            ["fileType"] = fileType,
+            ["categoryId"] = categoryId?.ToString("D"),
+            ["scope"] = scope,
+            ["sort"] = sort,
+            ["direction"] = direction,
+            ["page"] = page.ToString(System.Globalization.CultureInfo.InvariantCulture)
+        }), null, ct);
+
+    public Task<ApiResult<ProcessingVersionDetailsResponse>> GetProcessingVersionAsync(Guid versionId, CancellationToken ct) =>
+        SendAsync<ProcessingVersionDetailsResponse>(HttpMethod.Get, $"api/v1/processing/versions/{versionId:D}", null, ct);
+
+    public Task<ApiResult<DocumentProcessingOverviewResponse>> GetDocumentProcessingAsync(Guid documentId, CancellationToken ct) =>
+        SendAsync<DocumentProcessingOverviewResponse>(HttpMethod.Get, $"api/v1/processing/documents/{documentId:D}", null, ct);
+
+    /// <summary>action: schedule, retry or reprocess.</summary>
+    public Task<ApiResult<ProcessingJobResponse>> RequestProcessingAsync(Guid versionId, string action, CancellationToken ct) =>
+        SendAsync<ProcessingJobResponse>(HttpMethod.Post, $"api/v1/processing/versions/{versionId:D}/{action}", null, ct);
+
+    public Task<ApiResult<ProcessingJobResponse>> CancelProcessingAsync(Guid jobId, CancellationToken ct) =>
+        SendAsync<ProcessingJobResponse>(HttpMethod.Post, $"api/v1/processing/jobs/{jobId:D}/cancel", null, ct);
+
+    public Task<ApiResult<BackfillPreviewResponse>> GetBackfillPreviewAsync(CancellationToken ct) =>
+        SendAsync<BackfillPreviewResponse>(HttpMethod.Get, "api/v1/processing/backfill", null, ct);
+
+    public Task<ApiResult<BackfillResponse>> BackfillAsync(BackfillRequest request, CancellationToken ct) =>
+        SendAsync<BackfillResponse>(HttpMethod.Post, "api/v1/processing/backfill", request, ct);
+
+    public Task<ApiResult<TextPreviewResponse>> GetTextPreviewAsync(Guid versionId, int? generation, CancellationToken ct) =>
+        SendAsync<TextPreviewResponse>(HttpMethod.Get, Query($"api/v1/processing/versions/{versionId:D}/preview",
+            new() { ["generation"] = generation?.ToString(System.Globalization.CultureInfo.InvariantCulture) }), null, ct);
+
+    public Task<ApiResult<ProcessingContentPageResponse<ContentBlockResponse>>> GetContentBlocksAsync(Guid versionId, int? generation, int page, CancellationToken ct) =>
+        SendAsync<ProcessingContentPageResponse<ContentBlockResponse>>(HttpMethod.Get, Query($"api/v1/processing/versions/{versionId:D}/blocks", new()
+        {
+            ["generation"] = generation?.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            ["page"] = page.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            ["pageSize"] = "25"
+        }), null, ct);
+
+    public Task<ApiResult<ProcessingContentPageResponse<ChunkResponse>>> GetChunksAsync(Guid versionId, int? generation, int page, CancellationToken ct) =>
+        SendAsync<ProcessingContentPageResponse<ChunkResponse>>(HttpMethod.Get, Query($"api/v1/processing/versions/{versionId:D}/chunks", new()
+        {
+            ["generation"] = generation?.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            ["page"] = page.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            ["pageSize"] = "10"
+        }), null, ct);
 
     // ---- Audit and email diagnostics ----
     public Task<ApiResult<PagedResponse<AuditLogResponse>>> ListAuditLogsAsync(string? search, string? action, string? outcome,

@@ -3,7 +3,8 @@
 VirtuThinko W.L.L. · University internship programming project
 
 A centralized platform for VirtuThinko's security policies, procedures, guidelines and internal knowledge documents.
-Later phases add permission-aware search and AI answers with verifiable citations.
+Phase 3 turns uploaded PDF/DOCX versions into normalized, citation-ready chunks. Later phases add permission-aware
+search and AI answers with verifiable citations.
 
 ## Status
 
@@ -11,7 +12,8 @@ Later phases add permission-aware search and AI answers with verifiable citation
 | --- | --- | --- |
 | 1 | Solution foundation, PostgreSQL, health checks, MVC↔API, CI | Complete (2026-11-14) |
 | 2 | Identity and sessions, administrator bootstrap, Gmail SMTP, invitations, password reset, email verification, roles and user management, documents (categories, private storage, versions, permissions, downloads, archival), dashboards, audit logging, VirtuThinko design system | Implemented and verified 2026-11-29 — see [Phase 2 verification](docs/development/phase-2-verification.md) |
-| 3+ | Text extraction, search, RAG, AI answers, citations | **Not implemented** |
+| 3 | Document processing: durable PostgreSQL job queue and background worker, PDF (PdfPig) and DOCX (Open XML SDK) extraction, normalization, structure-aware chunking with citation metadata, version-aware generations, retry/recovery/backfill, administrator processing pages | Implemented and verified 2026-11-29 — see [Phase 3 verification](docs/development/phase-3-verification.md); refined 2026-12-01 (pipeline 2.0: PDF titles/levels, page furniture, right-to-left text, Word numbering, table headers, footnotes, section-aware chunking, multi-section citations) — see [Phase 3 refinement](docs/development/phase-3-refinement.md); pipeline 2.1 — see [production readiness](docs/development/phase-3-production-readiness.md), [benchmark](docs/development/document-processing-benchmark.md) |
+| 4+ | Search, embeddings, RAG, AI answers, citation rendering, OCR | **Not implemented** |
 
 Real Gmail authentication and delivery are **unverified** until you configure your App Password and confirm a test
 email in your inbox.
@@ -25,7 +27,7 @@ reviewing dependencies is a **production prerequisite**. Sources: [.NET support 
 ## Technology
 
 C# / ASP.NET Core 9 MVC (Razor) and Web API · PostgreSQL 17 (Docker Compose) · EF Core 9.0.14 + Npgsql 9.0.4 ·
-ASP.NET Core Identity 9.0.14 · MailKit 4.18.2 (Gmail SMTP, STARTTLS) · xUnit, WebApplicationFactory, disposable
+ASP.NET Core Identity 9.0.14 · MailKit 4.18.2 (Gmail SMTP, STARTTLS) · PdfPig 0.1.16 (Apache-2.0) · DocumentFormat.OpenXml 3.5.1 (MIT) · xUnit, WebApplicationFactory, disposable
 PostgreSQL containers · plain CSS design system (no front-end build). Bootstrap files from Phase 1 remain in
 `wwwroot/lib` but are no longer referenced.
 
@@ -54,6 +56,7 @@ Browser ──HTTPS cookie──▶ SecurityPolicy.Web (MVC, Razor, typed API cl
 | Web | Contracts | MVC controllers, views, view models, typed client; **no database access** |
 
 Details: [authentication flow](docs/architecture/authentication-flow.md) · [authorization model](docs/architecture/authorization-model.md) ·
+[document processing](docs/architecture/document-processing-pipeline.md) · [job queue](docs/architecture/processing-job-queue.md) · [chunking](docs/architecture/document-chunking.md) ·
 [database schema](docs/database/schema.md) · [design system](docs/design/design-system.md) · [architecture](docs/architecture/architecture.md) ·
 [security design](docs/security/security-design.md).
 
@@ -108,6 +111,7 @@ dotnet run --project src/SecurityPolicy.Web --launch-profile https
 | `Sessions:AbsoluteLifetimeHours` / `IdleTimeoutMinutes` | API appsettings | 8 / 30 |
 | `AccountTokens:InvitationLifetimeHours` / `DefaultLifetimeHours` | API appsettings | 72 / 2 (reset, verification) |
 | `Documents:MaxUploadBytes` | API appsettings | 10 MiB |
+| `DocumentProcessing:*` | API appsettings | Worker on/off, polling, concurrency, attempts, leases, extraction limits, chunk sizes — see [configuration](docs/development/document-processing-configuration.md) |
 | `DocumentStorage:RootPath` | API config | Private storage; default `%LOCALAPPDATA%\SecurityPolicyIntelligence\documents` |
 | `DataProtection:KeysPath` | API / Web config | Default `%LOCALAPPDATA%\SecurityPolicyIntelligence\keys\{api,web}`, DPAPI-protected |
 | `RateLimiting:*` | API / Web appsettings | Authentication endpoint limits |
@@ -128,8 +132,9 @@ and are listed in the OpenAPI document.
 | Profile | `GET/PUT profile`, `POST profile/change-password`, `POST profile/email-verification` |
 | Users (admin) | `GET users`, `GET users/lookup`, `GET/PUT users/{id}`, `POST users`, `PUT users/{id}/role`, `POST users/{id}/activate`, `/deactivate`, `/invitation`, `/password-reset`; `GET roles` |
 | Categories | `GET categories` (filtered), admin: `GET/PUT categories/{id}`, `POST categories` |
-| Documents | `GET documents`, `GET documents/{id}`, `GET documents/{id}/versions`, `GET documents/{id}/content`, `GET documents/{id}/versions/{versionId}/content`; admin: `POST documents` (multipart), `PUT documents/{id}`, `POST documents/{id}/versions`, `/archive`, `/restore`, `GET/POST documents/{id}/permissions`, `DELETE documents/{id}/permissions/{permissionId}` |
+| Documents | `GET documents`, `GET documents/{id}`, `GET documents/{id}/versions`, `GET documents/{id}/availability`, `GET documents/{id}/content`, `GET documents/{id}/versions/{versionId}/content`; admin: `POST documents` (multipart), `PUT documents/{id}`, `POST documents/{id}/versions`, `/archive`, `/restore`, `GET/POST documents/{id}/permissions`, `DELETE documents/{id}/permissions/{permissionId}` |
 | Dashboards | `GET dashboard/administrator` (admin), `GET dashboard/employee` |
+| Processing (admin) | `GET processing/summary`, `GET processing/versions` (search, status, fileType, categoryId, scope, sort, paging), `GET processing/versions/{versionId}`, `/history`, `/preview`, `/blocks`, `/chunks` (`?generation=`), `GET processing/documents/{documentId}`, `GET processing/jobs/{jobId}`, `POST processing/versions/{versionId}/schedule`, `/retry`, `/reprocess`, `POST processing/jobs/{jobId}/cancel`, `GET/POST processing/backfill` |
 | Audit (admin) | `GET audit-logs`, `GET audit-logs/actions` |
 | Email diagnostics (admin, Development) | `GET/POST email-diagnostics` |
 
@@ -150,7 +155,9 @@ started earlier), the CLI is resolved from the Docker Desktop install folder.
 
 ## Known limitations and production requirements
 
-See [Phase 2 verification §P](docs/development/phase-2-verification.md). In short: supported .NET LTS upgrade;
+See [Phase 2 verification §P](docs/development/phase-2-verification.md) and [Phase 3 verification §P](docs/development/phase-3-verification.md). Phase 3: OCR is detection only;
+PDF headings/reading order are heuristic; document parsers run in-process (isolate them in production); token counts
+are estimates. In short: supported .NET LTS upgrade;
 malware scanning is **not** implemented (required before accepting real uploads); single-instance in-memory MVC
 session store and email queue; email addresses are immutable; localhost email links; no MFA; Gmail delivery not yet
 verified; visual/browser review not yet performed; production secret management, TLS, least-privilege database roles,

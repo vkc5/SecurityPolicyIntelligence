@@ -35,6 +35,38 @@
             <div class="card-header"><h2 id="versions-heading">Version history</h2><span class="xsmall muted">Versions are immutable and never overwritten</span></div>
             <partial name="_VersionTable" model="d" />
         </section>
+        <section class="card" aria-labelledby="processing-heading">
+            <div class="card-header">
+                <h2 id="processing-heading">Content processing</h2>
+                <a class="btn btn-ghost btn-sm" asp-controller="Processing" asp-action="Index">All processing @Html.Icon("chevron-right", "icon-sm")</a>
+            </div>
+            @if (Model.Processing is null)
+            {
+                <partial name="_EmptyState" model="@(new EmptyStateModel("alert", "Processing status unavailable", "The processing status could not be loaded. The document itself is unaffected.", IsError: true))" />
+            }
+            else
+            {
+                string processingReturn = Context.Request.Path.Value ?? "/Admin/Documents";
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <caption class="visually-hidden">Processing status of each version</caption>
+                        <thead><tr><th scope="col">Version</th><th scope="col">Status</th><th scope="col">Chunks</th><th scope="col">Last processed</th><th scope="col" class="cell-actions"><span class="visually-hidden">Actions</span></th></tr></thead>
+                        <tbody>
+                            @foreach (var p in Model.Processing.Versions)
+                            {
+                                <tr>
+                                    <td class="nowrap">v@(p.VersionNumber)@if (p.IsCurrentVersion) { <span class="cell-sub">Current</span> }</td>
+                                    <td>@Html.Badge(p.Status)@if (p.Status is "Pending" or "Processing" && p.Stage is not null) { <span class="cell-sub">Stage: @p.Stage</span> }@if (p.Status == "Failed" && p.FailureCode is not null) { <span class="cell-sub">@p.FailureCode</span> }</td>
+                                    <td>@(p.ChunkCount?.ToString() ?? "—")@if (p.ActiveGeneration is { } g && p.Status != "Completed") { <span class="cell-sub">Generation @g still active</span> }</td>
+                                    <td class="nowrap">@Html.Utc(p.LastProcessedAtUtc)</td>
+                                    <td class="cell-actions"><partial name="_ProcessingActions" model="@(new ProcessingActionsModel(p, processingReturn))" /></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
         @if (!archived)
         {
             <section class="card" aria-labelledby="upload-heading">

@@ -89,6 +89,17 @@ public static class AuditActions
     public const string PermissionGranted = "document.permission.granted";
     public const string PermissionRevoked = "document.permission.revoked";
 
+    public const string ProcessingScheduled = "processing.scheduled";
+    public const string ProcessingStarted = "processing.started";
+    public const string ProcessingCompleted = "processing.completed";
+    public const string ProcessingFailed = "processing.failed";
+    public const string ProcessingOcrRequired = "processing.ocr_required";
+    public const string ProcessingRetryRequested = "processing.retry_requested";
+    public const string ProcessingReprocessRequested = "processing.reprocess_requested";
+    public const string ProcessingCancelled = "processing.cancelled";
+    public const string ProcessingBackfillScheduled = "processing.backfill_scheduled";
+    public const string ProcessingRecovered = "processing.recovered";
+
     public const string EmailDispatched = "email.dispatch";
     public const string EmailDiagnosticsRun = "email.diagnostics.run";
 }

@@ -6,10 +6,10 @@ Six production projects target net9.0; two test projects verify them. References
 
 | Project | Project references | Responsibility |
 | --- | --- | --- |
-| Domain | None (package: Microsoft.Extensions.Identity.Stores for Identity base types) | Entities and invariants: `ApplicationUser`, `ApplicationRole`, `UserSession`, `DocumentCategory`, `Document`, `DocumentVersion`, `DocumentPermission`, `AuditLog`, `SystemRecord` (Phase 1 probe) |
+| Domain | None (package: Microsoft.Extensions.Identity.Stores for Identity base types) | Entities and invariants: `ApplicationUser`, `ApplicationRole`, `UserSession`, `DocumentCategory`, `Document`, `DocumentVersion`, `DocumentPermission`, `AuditLog`, `SystemRecord` (Phase 1 probe); Phase 3: `DocumentProcessingJob` (state machine), `DocumentProcessingResult`, `ExtractedContentBlock`, `DocumentChunk` |
 | Contracts | None | Transport DTOs (auth, users, documents, administration, common) |
 | Application | Domain, Contracts | Use cases as services, `DocumentAccessPolicy`, file validation, email templates and links, abstractions (`IApplicationDbContext`, `ICurrentUser`, `IEmailSender`, `IEmailQueue`, `IDocumentStorage`, `IAuditStore`, `IEmailDiagnostics`) |
-| Infrastructure | Application, Domain, Contracts | `ApplicationDbContext` (Identity + business schema), configurations, migrations, Identity stores and token providers, MailKit SMTP sender and diagnostics, background email queue, local private storage, audit store |
+| Infrastructure | Application, Domain, Contracts | `ApplicationDbContext` (Identity + business schema), configurations, migrations, Identity stores and token providers, MailKit SMTP sender and diagnostics, background email queue, local private storage, audit store; Phase 3: PdfPig/Open XML extractors, PostgreSQL job queue, `DocumentProcessingWorker` |
 | Api | Application, Infrastructure, Contracts | Composition root, controllers, session authentication handler, policies, rate limiting, forwarded headers, data protection, health, OpenAPI, `bootstrap-admin` and `check-config` commands |
 | Web | Contracts | MVC controllers (incl. `Admin` area), Razor views, view models, `PortalApiClient`, cookie/BFF session handling |
 
@@ -58,11 +58,18 @@ information (self-service reset, password changed, account status). See
 
 See [authentication-flow.md](authentication-flow.md) and [authorization-model.md](authorization-model.md).
 
+## Document processing (Phase 3)
+
+Uploads insert a durable Pending job in the same transaction as the version; the `DocumentProcessingWorker` hosted by
+the API claims jobs from PostgreSQL, and `DocumentProcessor` (Application) validates, extracts, normalizes, chunks and
+publishes results atomically. See [document-processing-pipeline.md](document-processing-pipeline.md),
+[processing-job-queue.md](processing-job-queue.md) and [document-chunking.md](document-chunking.md).
+
 ## Later phases
 
-Extraction, indexing, search and RAG implement new Application abstractions in Infrastructure and must use
-`DocumentAccessPolicy.FilterReadable` before retrieval and `Evaluate` when serving citations. Document text is
-untrusted input. Durable processing state, question history and citations are added through explicit migrations.
+Search, embeddings and RAG (Phase 4+) start from `RetrievalQueries.RetrievableChunks` (active result of the current
+version, readable documents only), must re-check `DocumentAccessPolicy.Evaluate` when serving citations, and must
+re-count tokens with the embedding model's tokenizer. Document text is untrusted input (prompt injection).
 
 ## Development and production
 

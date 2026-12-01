@@ -1,0 +1,199 @@
+@model ProcessingDashboardViewModel
+@{
+    ViewData["Title"] = "Document processing";
+    ViewData["Breadcrumbs"] = QueryUrls.Crumbs(("Dashboard", "/Dashboard"), ("Document processing", null));
+    var s = Model.Summary;
+    var f = Model.Filter;
+    var rows = Model.Versions;
+    string returnUrl = Context.Request.Path + Context.Request.QueryString;
+    string scopeAll = "all";
+}
+<header class="page-header">
+    <div>
+        <span class="eyebrow">Administration</span>
+        <h1>Document processing</h1>
+        <p>Text extraction, normalization and chunking of uploaded document versions. Figures are live database counts by each version's latest processing job.</p>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-outline" href="@returnUrl">@Html.Icon("refresh") Refresh</a>
+        <a class="btn btn-outline" asp-controller="Documents" asp-action="Index">@Html.Icon("layers") Document management</a>
+    </div>
+</header>
+
+@if (!s.WorkerEnabled)
+{
+    <div class="alert alert-warning" role="status">@Html.Icon("alert")<div class="alert-body">The background processing worker is disabled (<code>DocumentProcessing:Enabled=false</code>). Uploads still create durable pending jobs; they run when the worker is enabled.</div></div>
+}
+
+<section class="grid grid-stats" aria-label="Processing figures">
+    <a class="stat-card stat-card--accent" asp-action="Index" asp-route-scope="@scopeAll">
+        <div><div class="stat-label">Document versions</div><div class="stat-value">@s.TotalVersions</div><div class="stat-hint">@s.CurrentVersions current · @s.ActiveChunks active chunks</div></div>
+        <span class="stat-icon">@Html.Icon("layers")</span>
+    </a>
+    <a class="stat-card" asp-action="Index" asp-route-scope="@scopeAll" asp-route-status="Completed">
+        <div><div class="stat-label">Processed</div><div class="stat-value">@s.Completed</div><div class="stat-hint">Latest job completed</div></div>
+        <span class="stat-icon">@Html.Icon("check")</span>
+    </a>
+    <a class="stat-card" asp-action="Index" asp-route-scope="@scopeAll" asp-route-status="Pending">
+        <div><div class="stat-label">Pending</div><div class="stat-value">@s.Pending</div><div class="stat-hint">@s.Processing processing now</div></div>
+        <span class="stat-icon">@Html.Icon("cpu")</span>
+    </a>
+    <a class="stat-card" asp-action="Index" asp-route-scope="@scopeAll" asp-route-status="Failed">
+        <div><div class="stat-label">Failed</div><div class="stat-value">@s.Failed</div><div class="stat-hint">@s.Cancelled cancelled</div></div>
+        <span class="stat-icon">@Html.Icon("alert")</span>
+    </a>
+    <a class="stat-card" asp-action="Index" asp-route-scope="@scopeAll" asp-route-status="RequiresOcr">
+        <div><div class="stat-label">Requires OCR</div><div class="stat-value">@s.RequiresOcr</div><div class="stat-hint">No extractable text</div></div>
+        <span class="stat-icon">@Html.Icon("eye-off")</span>
+    </a>
+    <a class="stat-card" asp-action="Index" asp-route-scope="@scopeAll" asp-route-status="NotScheduled">
+        <div><div class="stat-label">Unprocessed</div><div class="stat-value">@s.NotScheduled</div><div class="stat-hint">Never scheduled</div></div>
+        <span class="stat-icon">@Html.Icon("file")</span>
+    </a>
+</section>
+
+<section class="card mt-6" aria-labelledby="backfill-heading">
+    <div class="card-header">
+        <h2 id="backfill-heading">Process existing documents</h2>
+        <span class="xsmall muted">Pipeline @s.PipelineVersion</span>
+    </div>
+    <div class="card-body">
+        <p class="small">
+            <strong>@Model.Backfill.EligibleCurrentVersions</strong> current version(s) of active documents have never been processed
+            (<strong>@Model.Backfill.EligibleAllVersions</strong> including earlier versions). Existing documents are never processed automatically;
+            schedule them here in bounded batches. Archived documents are skipped.
+        </p>
+        <form method="post" asp-action="Backfill" class="backfill-form" data-loading
+              data-confirm="The selected unprocessed versions are queued for extraction. Only process documents you are authorised to process." data-confirm-title="Schedule a backfill batch?" data-confirm-action="Schedule batch">
+            <div class="form-field">
+                <label class="form-label" for="Backfill_BatchSize">Batch size</label>
+                <input class="form-control" id="Backfill_BatchSize" name="Backfill.BatchSize" type="number" min="1" max="@Math.Min(500, Model.Backfill.MaximumBatchSize)" value="25" required />
+            </div>
+            <label class="check">
+                <input type="checkbox" name="Backfill.CurrentVersionsOnly" value="true" checked />
+                <span>Current versions only</span>
+            </label>
+            <input type="hidden" name="Backfill.CurrentVersionsOnly" value="false" />
+            <button type="submit" class="btn btn-primary" data-loading-text="Scheduling…" disabled="@(Model.Backfill.EligibleAllVersions == 0 ? "disabled" : null)">@Html.Icon("cpu") Schedule batch</button>
+        </form>
+        <hr class="divider" />
+        <p class="small" id="outdated-help">
+            <strong>@Model.Backfill.OutdatedCurrentVersions</strong> current version(s) were processed with an older pipeline
+            (<strong>@Model.Backfill.OutdatedAllVersions</strong> including earlier versions). Their results stay valid and searchable;
+            reprocessing creates a new generation with pipeline <code>@s.PipelineVersion</code> and replaces the active result only when it succeeds.
+            Nothing is reprocessed automatically.
+        </p>
+        <form method="post" asp-action="Backfill" class="backfill-form" data-loading aria-describedby="outdated-help"
+              data-confirm="The selected versions are reprocessed with the current pipeline. The previous generation stays active until each new one completes." data-confirm-title="Reprocess with the current pipeline?" data-confirm-action="Reprocess batch">
+            <input type="hidden" name="Backfill.ReprocessOutdated" value="true" />
+            <div class="form-field">
+                <label class="form-label" for="Outdated_BatchSize">Batch size</label>
+                <input class="form-control" id="Outdated_BatchSize" name="Backfill.BatchSize" type="number" min="1" max="@Math.Min(500, Model.Backfill.MaximumBatchSize)" value="25" required />
+            </div>
+            <label class="check">
+                <input type="checkbox" name="Backfill.CurrentVersionsOnly" value="true" checked />
+                <span>Current versions only</span>
+            </label>
+            <input type="hidden" name="Backfill.CurrentVersionsOnly" value="false" />
+            <button type="submit" class="btn btn-outline" data-loading-text="Scheduling…" disabled="@(Model.Backfill.OutdatedAllVersions == 0 ? "disabled" : null)">@Html.Icon("refresh") Reprocess batch</button>
+        </form>
+    </div>
+</section>
+
+<section class="card mt-6" aria-label="Document versions">
+    <form method="get" class="toolbar" role="search">
+        <div class="form-field search-field">
+            <label class="form-label" for="search">Search</label>
+            <div class="search-input">@Html.Icon("search", "icon-sm")<input class="form-control" id="search" name="search" type="search" value="@f.Search" placeholder="Title, file name or category" /></div>
+        </div>
+        <div class="form-field">
+            <label class="form-label" for="status">Status</label>
+            <select class="form-select" id="status" name="status" data-autosubmit>
+                <option value="">All statuses</option>
+                @foreach (var st in ProcessingValues.Statuses)
+                {
+                    <option value="@st" selected="@(string.Equals(f.Status, st, StringComparison.OrdinalIgnoreCase))">@UiHelpers.Label(st)</option>
+                }
+            </select>
+        </div>
+        <div class="form-field">
+            <label class="form-label" for="fileType">File type</label>
+            <select class="form-select" id="fileType" name="fileType" data-autosubmit>
+                <option value="">All types</option>
+                @foreach (var t in ProcessingValues.FileTypes) { <option value="@t" selected="@(string.Equals(f.FileType, t, StringComparison.OrdinalIgnoreCase))">@t</option> }
+            </select>
+        </div>
+        <div class="form-field">
+            <label class="form-label" for="categoryId">Category</label>
+            <select class="form-select" id="categoryId" name="categoryId" data-autosubmit>
+                <option value="">All categories</option>
+                @foreach (var c in Model.Categories) { <option value="@c.Id" selected="@(f.CategoryId == c.Id)">@c.Name</option> }
+            </select>
+        </div>
+        <div class="form-field">
+            <label class="form-label" for="scope">Versions</label>
+            <select class="form-select" id="scope" name="scope" data-autosubmit>
+                <option value="current" selected="@(!string.Equals(f.Scope, scopeAll, StringComparison.OrdinalIgnoreCase))">Current versions</option>
+                <option value="all" selected="@(string.Equals(f.Scope, scopeAll, StringComparison.OrdinalIgnoreCase))">All versions</option>
+            </select>
+        </div>
+        <input type="hidden" name="sort" value="@f.Sort" /><input type="hidden" name="direction" value="@f.Direction" />
+        <div class="toolbar-actions">
+            <button type="submit" class="btn btn-secondary">@Html.Icon("filter", "icon-sm") Apply</button>
+            @if (f.HasFilters) { <a class="btn btn-ghost" href="@Context.Request.Path">Clear</a> }
+        </div>
+    </form>
+
+    @if (rows.Items.Count == 0)
+    {
+        <partial name="_EmptyState" model="@(f.HasFilters
+            ? new EmptyStateModel("search", "No matching versions", "Adjust or clear the filters.")
+            : new EmptyStateModel("cpu", "No document versions yet", "Upload a document; its processing status appears here.", "Upload document", "/Admin/Documents/Create"))" />
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="data-table">
+                <caption class="visually-hidden">Document versions and processing status, @rows.TotalCount in total</caption>
+                <thead>
+                    <tr>
+                        <th scope="col"><partial name="_SortHeader" model="@Context.Request.Sort("Document", "title", f.Sort, f.Direction)" /></th>
+                        <th scope="col"><partial name="_SortHeader" model="@Context.Request.Sort("Version", "version", f.Sort, f.Direction)" /></th>
+                        <th scope="col">Type</th>
+                        <th scope="col"><partial name="_SortHeader" model="@Context.Request.Sort("Status", "status", f.Sort, f.Direction)" /></th>
+                        <th scope="col">Attempts</th>
+                        <th scope="col">Chunks</th>
+                        <th scope="col"><partial name="_SortHeader" model="@Context.Request.Sort("Uploaded", "uploaded", f.Sort ?? "uploaded", f.Direction ?? "desc")" /></th>
+                        <th scope="col"><partial name="_SortHeader" model="@Context.Request.Sort("Last processed", "processed", f.Sort, f.Direction)" /></th>
+                        <th scope="col" class="cell-actions"><span class="visually-hidden">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in rows.Items)
+                    {
+                        <tr>
+                            <td>
+                                <a class="cell-primary" asp-action="Details" asp-route-id="@r.VersionId">@r.DocumentTitle</a>
+                                <span class="cell-sub">@r.CategoryName@(r.DocumentStatus == "Archived" ? " · Archived" : string.Empty)</span>
+                            </td>
+                            <td class="nowrap">v@(r.VersionNumber)@if (r.IsCurrentVersion) { <span class="cell-sub">Current</span> }</td>
+                            <td>@r.FileType</td>
+                            <td>
+                                @Html.Badge(r.Status)
+                                @if (r.Status is "Pending" or "Processing" && r.Stage is not null) { <span class="cell-sub">Stage: @r.Stage</span> }
+                                @if (r.FailureCode is not null && r.Status is "Failed" or "Pending") { <span class="cell-sub">@r.FailureCode</span> }
+                                @if (r.IsOutdated) { <span class="cell-sub" title="Processed with @r.ActivePipelineVersion">Older pipeline</span> }
+                            </td>
+                            <td>@r.Attempts</td>
+                            <td>@(r.ChunkCount?.ToString() ?? "—")</td>
+                            <td class="nowrap">@Html.UtcDate(r.UploadedAtUtc)</td>
+                            <td class="nowrap">@Html.Utc(r.LastProcessedAtUtc)</td>
+                            <td class="cell-actions"><partial name="_ProcessingActions" model="@(new ProcessingActionsModel(r, returnUrl))" /></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <partial name="_Pagination" model="@Context.Request.Pager(rows)" />
+    }
+</section>

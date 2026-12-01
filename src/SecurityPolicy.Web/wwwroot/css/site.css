@@ -391,6 +391,28 @@ textarea.form-control { min-height: 6rem; resize: vertical; }
 .mb-0 { margin-bottom: 0; }
 .mb-4 { margin-bottom: var(--space-4); }
 
+/* Document processing (Phase 3). Extracted text is untrusted: it is HTML-encoded by Razor and shown as plain
+   text only (pre-wrap), never as markup. dir="auto" on text containers lets Arabic paragraphs render RTL. */
+.text-preview, .chunk-text { margin: 0; padding: var(--space-4); max-height: 28rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--font-sans); font-size: var(--text-sm); line-height: 1.65; color: var(--vt-ink); background: var(--vt-surface-2); border: 1px solid var(--vt-border); border-radius: var(--radius); }
+.chunk-text { max-height: 18rem; }
+.block-text { white-space: pre-wrap; overflow-wrap: anywhere; min-width: 16rem; max-width: 46rem; }
+.chunk-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); margin: 0; padding: var(--space-5); list-style: none; }
+.chunk-card { min-width: 0; padding: var(--space-4) var(--space-5); background: var(--vt-surface); border: 1px solid var(--vt-border); border-radius: var(--radius-lg); }
+.chunk-head .badge { white-space: normal; text-align: left; }
+.cell-wide { min-width: 18rem; }
+@media (max-width: 640px) {
+    .chunk-list { padding: var(--space-3); }
+    .chunk-card { padding: var(--space-3); }
+}
+.chunk-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); margin-bottom: var(--space-2); }
+.chunk-head h3 { margin: 0; font-size: var(--text-base); }
+.chunk-meta { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0 0 var(--space-3); padding: 0; list-style: none; font-size: var(--text-xs); color: var(--vt-muted); }
+.tab-links { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-4); }
+.backfill-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-4); }
+.backfill-form .form-field { flex: 0 1 10rem; }
+.warning-list { margin: 0; padding-left: var(--space-5); font-size: var(--text-sm); }
+.warning-list li + li { margin-top: var(--space-1); }
+
 /* ==========================================================================
    Motion and interaction layer
    Short, purposeful motion: hover lift, press feedback, ripple, staggered page
@@ -547,3 +569,14 @@ tr:hover .badge { transform: scale(1.04); }
 /* ---------- Links ---------- */
 .breadcrumbs a, .auth-links a { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size var(--dur) var(--ease-out), color var(--dur-fast); }
 .breadcrumbs a:hover, .auth-links a:hover { text-decoration: none; background-size: 100% 1px; }
+
+/* Phase 3 refinement: chunk section citations and embedding context preview */
+.divider { margin: var(--space-5) 0; border: 0; border-top: 1px solid var(--vt-border); }
+.chunk-sections { display: grid; gap: var(--space-1); margin: 0 0 var(--space-3); padding: 0; list-style: none; font-size: var(--text-xs); }
+.chunk-sections li { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); min-width: 0; padding-left: var(--space-3); border-left: 3px solid var(--vt-border); }
+.chunk-sections li.is-primary { border-left-color: var(--vt-red); }
+.chunk-sections .section-path { color: var(--vt-ink); font-weight: 600; overflow-wrap: anywhere; }
+.chunk-sections .section-meta { color: var(--vt-muted); overflow-wrap: anywhere; }
+.chunk-context { margin: 0 0 var(--space-3); font-size: var(--text-xs); }
+.chunk-context summary { cursor: pointer; color: var(--vt-muted); }
+.chunk-context pre { margin: var(--space-2) 0 0; padding: var(--space-3); white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--font-sans); background: var(--vt-surface-2); border: 1px dashed var(--vt-border); border-radius: var(--radius); }

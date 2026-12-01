@@ -1,0 +1,195 @@
+@model ProcessingVersionDetailsResponse
+@{
+    var s = Model.Summary;
+    var job = Model.LatestJob;
+    var result = Model.ActiveResult;
+    ViewData["Title"] = $"Processing · {s.DocumentTitle} v{s.VersionNumber}";
+    ViewData["Breadcrumbs"] = QueryUrls.Crumbs(("Dashboard", "/Dashboard"), ("Document processing", "/Admin/Processing"), ($"{s.DocumentTitle} v{s.VersionNumber}", null));
+    string returnUrl = Context.Request.Path.Value ?? "/Admin/Processing";
+}
+<header class="page-header">
+    <div>
+        <div class="row-flex mb-4">@Html.Badge(s.Status) @if (s.IsCurrentVersion) { @Html.Badge("Active", "Current version") } @if (s.DocumentStatus == "Archived") { @Html.Badge("Deactivated", "Archived document") } <span class="xsmall muted">@s.CategoryName · @s.FileType</span></div>
+        <h1>@s.DocumentTitle · version @s.VersionNumber</h1>
+        <p>Processing state, history and published results for this document version. Extracted content is shown only to administrators for verification.</p>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-outline" href="@returnUrl">@Html.Icon("refresh") Refresh</a>
+        <a class="btn btn-outline" asp-controller="Documents" asp-action="Details" asp-route-id="@s.DocumentId">@Html.Icon("file") Document</a>
+        @if (result is not null)
+        {
+            <a class="btn btn-outline" asp-action="Content" asp-route-id="@s.VersionId">@Html.Icon("text") Extracted content</a>
+            <a class="btn btn-primary" asp-action="Chunks" asp-route-id="@s.VersionId">@Html.Icon("layers") Chunks (@result.ChunkCount)</a>
+        }
+    </div>
+</header>
+
+@if (!s.IsCurrentVersion)
+{
+    <div class="alert alert-info" role="status">@Html.Icon("info")<div class="alert-body">This is a historical version. The current version is v@(Model.CurrentVersionNumber?.ToString() ?? "—"); future search uses only the current version's active result.</div></div>
+}
+@if (job is null)
+{
+    <div class="alert alert-info" role="status">@Html.Icon("info")<div class="alert-body">This version has never been processed. Schedule it to extract its text.</div></div>
+}
+else if (job.Status is "Pending" or "Processing")
+{
+    <div class="alert alert-info" role="status">@Html.Icon("cpu")<div class="alert-body">Generation @job.Generation is <strong>@UiHelpers.Label(job.Status).ToLowerInvariant()</strong> (stage: @job.Stage, attempt @job.AttemptCount of @job.MaximumAttempts). Refresh to see progress.@if (job.Status == "Pending" && job.FailureCode is not null) { <text> The previous attempt failed (@job.FailureCode) and will be retried after @Html.Utc(job.AvailableAtUtc).</text> }</div></div>
+}
+else if (job.Status == "RequiresOcr")
+{
+    <div class="alert alert-warning" role="status">@Html.Icon("eye-off")<div class="alert-body"><strong>OCR required.</strong> @job.SafeFailureMessage The file remains stored and downloadable; it is not retried automatically.</div></div>
+}
+else if (job.Status == "Failed")
+{
+    <div class="alert alert-danger" role="alert">@Html.Icon("alert")<div class="alert-body"><strong>Processing failed (@job.FailureCode).</strong> @job.SafeFailureMessage The uploaded file is unaffected and can still be downloaded.</div></div>
+}
+@if (job is not null && job.Status != "Completed" && result is not null)
+{
+    <div class="alert alert-success" role="status">@Html.Icon("check")<div class="alert-body">The previous valid result (generation @result.Generation, @result.ChunkCount chunks) remains active until a new generation completes.</div></div>
+}
+
+<div class="grid grid-main">
+    <div class="stack">
+        <section class="card" aria-labelledby="result-heading">
+            <div class="card-header"><h2 id="result-heading">Active result</h2>@if (result is not null) { <span class="xsmall muted">Generation @result.Generation</span> }</div>
+            @if (result is null)
+            {
+                <partial name="_EmptyState" model="@(new EmptyStateModel("file", "No published result", job?.Status == "RequiresOcr" ? "Scanned or image-only PDFs need OCR, which is not available in this version." : "A result appears here after processing completes."))" />
+            }
+            else
+            {
+                <div class="card-body">
+                    <dl class="dl">
+                        <dt>Extraction engine</dt><dd>@result.ExtractionEngine @result.ExtractionEngineVersion</dd>
+                        <dt>Pipeline version</dt><dd><code>@result.PipelineVersion</code>@if (!result.IsCurrentPipeline) { <span class="badge badge-warning">Older pipeline</span> }</dd>
+                        @if (result.DetectedTitle is not null) { <dt>Detected title</dt><dd dir="auto">@result.DetectedTitle</dd> }
+                        @if (result.DeclaredIdentifier is not null) { <dt>Declared identifier</dt><dd dir="auto">@result.DeclaredIdentifier <span class="xsmall muted">(stated in the document)</span></dd> }
+                        @if (result.DeclaredVersion is not null) { <dt>Declared version</dt><dd>@result.DeclaredVersion <span class="xsmall muted">(stated in the document; the system version is v@s.VersionNumber)</span></dd> }
+                        <dt>Pages</dt><dd>@(result.PageCount?.ToString() ?? "Not applicable (DOCX has no fixed pages)")</dd>
+                        <dt>Extracted characters</dt><dd>@result.CharacterCount.ToString("N0")</dd>
+                        <dt>Estimated tokens</dt><dd>@result.EstimatedTokenCount.ToString("N0") <span class="xsmall muted">(estimate, not a model tokenizer count)</span></dd>
+                        <dt>Content blocks</dt><dd>@result.ContentBlockCount.ToString("N0")</dd>
+                        <dt>Chunks</dt><dd>@result.ChunkCount.ToString("N0")</dd>
+                        <dt>Published</dt><dd>@Html.Utc(result.CreatedAtUtc)</dd>
+                        @if (result.PagesRequiringOcr.Count > 0)
+                        {
+                            <dt>Pages needing OCR</dt><dd>@string.Join(", ", result.PagesRequiringOcr)</dd>
+                        }
+                    </dl>
+                    @if (result.Warnings.Count > 0)
+                    {
+                        <h3 class="mt-4 small">Extraction warnings</h3>
+                        <ul class="warning-list">@foreach (var w in result.Warnings) { <li>@w</li> }</ul>
+                    }
+                </div>
+            }
+        </section>
+
+        <section class="card" aria-labelledby="history-heading">
+            <div class="card-header"><h2 id="history-heading">Processing history</h2><span class="xsmall muted">@Model.History.Count job(s)</span></div>
+            @if (Model.History.Count == 0)
+            {
+                <partial name="_EmptyState" model="@(new EmptyStateModel("activity", "No processing jobs yet"))" />
+            }
+            else
+            {
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <caption class="visually-hidden">Processing jobs for this version, newest first</caption>
+                        <thead><tr><th scope="col">Generation</th><th scope="col">Trigger</th><th scope="col">Status</th><th scope="col">Attempts</th><th scope="col">Requested by</th><th scope="col">Created</th><th scope="col">Completed</th><th scope="col">Duration</th><th scope="col">Failure</th></tr></thead>
+                        <tbody>
+                            @foreach (var h in Model.History)
+                            {
+                                <tr>
+                                    <td>@h.Generation</td>
+                                    <td>@h.Trigger</td>
+                                    <td>@Html.Badge(h.Status)<span class="cell-sub">Stage: @h.Stage</span></td>
+                                    <td>@h.AttemptCount / @h.MaximumAttempts</td>
+                                    <td>@h.RequestedBy</td>
+                                    <td class="nowrap">@Html.Utc(h.CreatedAtUtc)</td>
+                                    <td class="nowrap">@Html.Utc(h.CompletedAtUtc)</td>
+                                    <td class="nowrap">@(h.DurationSeconds is { } d ? $"{d:0.##} s" : "—")</td>
+                                    <td class="small cell-wide">@if (h.FailureCode is not null) { <code>@h.FailureCode</code><span class="cell-sub">@h.SafeFailureMessage</span> } else { <span class="muted">—</span> }</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+
+        @if (Model.Results.Count > 1)
+        {
+            <section class="card" aria-labelledby="generations-heading">
+                <div class="card-header"><h2 id="generations-heading">Published generations</h2></div>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <caption class="visually-hidden">Published processing generations</caption>
+                        <thead><tr><th scope="col">Generation</th><th scope="col">State</th><th scope="col">Chunks</th><th scope="col">Published</th><th scope="col">Superseded</th><th scope="col" class="cell-actions"><span class="visually-hidden">Actions</span></th></tr></thead>
+                        <tbody>
+                            @foreach (var g in Model.Results)
+                            {
+                                <tr>
+                                    <td>@g.Generation</td>
+                                    <td>@Html.Badge(g.IsActive ? "Active" : "Superseded", g.IsActive ? "Active" : "Superseded")</td>
+                                    <td>@g.ChunkCount</td>
+                                    <td class="nowrap">@Html.Utc(g.CreatedAtUtc)</td>
+                                    <td class="nowrap">@Html.Utc(g.SupersededAtUtc)</td>
+                                    <td class="cell-actions"><a class="btn btn-ghost btn-sm" asp-action="Chunks" asp-route-id="@s.VersionId" asp-route-generation="@g.Generation">View chunks</a></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        }
+    </div>
+
+    <div class="stack">
+        <section class="card" aria-labelledby="actions-heading">
+            <div class="card-header"><h2 id="actions-heading">Actions</h2></div>
+            <div class="card-body">
+                @if (!s.Actions.CanSchedule && !s.Actions.CanRetry && !s.Actions.CanReprocess && !s.Actions.CanCancel)
+                {
+                    <p class="small muted mb-0">@(s.DocumentStatus == "Archived" ? "Archived documents are not processed. Restore the document first." : job?.Status == "Processing" ? "The job is running. Running jobs cannot be cancelled." : "No actions are available right now.")</p>
+                }
+                else
+                {
+                    <partial name="_ProcessingActions" model="@(new ProcessingActionsModel(s, returnUrl, Compact: false))" />
+                }
+            </div>
+        </section>
+        <section class="card" aria-labelledby="version-heading">
+            <div class="card-header"><h2 id="version-heading">Version</h2></div>
+            <div class="card-body">
+                <dl class="dl">
+                    <dt>Original file</dt><dd class="break">@Model.OriginalFileName</dd>
+                    <dt>File type</dt><dd>@s.FileType</dd>
+                    <dt>File size</dt><dd>@Html.FileSize(s.FileSizeBytes)</dd>
+                    <dt>Uploaded</dt><dd>@Html.Utc(s.UploadedAtUtc)</dd>
+                    <dt>SHA-256</dt><dd class="mono break xsmall">@Model.Sha256</dd>
+                </dl>
+            </div>
+        </section>
+        @if (job is not null)
+        {
+            <section class="card" aria-labelledby="job-heading">
+                <div class="card-header"><h2 id="job-heading">Latest job</h2></div>
+                <div class="card-body">
+                    <dl class="dl">
+                        <dt>Status</dt><dd>@Html.Badge(job.Status)</dd>
+                        <dt>Current stage</dt><dd>@job.Stage</dd>
+                        <dt>Generation</dt><dd>@job.Generation</dd>
+                        <dt>Attempts</dt><dd>@job.AttemptCount of @job.MaximumAttempts</dd>
+                        <dt>Pipeline</dt><dd><code>@job.PipelineVersion</code></dd>
+                        <dt>Created</dt><dd>@Html.Utc(job.CreatedAtUtc)</dd>
+                        <dt>Started</dt><dd>@Html.Utc(job.StartedAtUtc)</dd>
+                        <dt>Completed</dt><dd>@Html.Utc(job.CompletedAtUtc)</dd>
+                        <dt>Duration</dt><dd>@(job.DurationSeconds is { } d ? $"{d:0.##} s" : "—")</dd>
+                    </dl>
+                </div>
+            </section>
+        }
+    </div>
+</div>

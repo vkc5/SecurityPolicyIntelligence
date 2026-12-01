@@ -72,6 +72,7 @@ public partial class Program
         builder.Services.AddScoped<IRequestContext>(provider => provider.GetRequiredService<HttpCurrentUser>());
         builder.Services.AddApplication();
         builder.Services.AddInfrastructure(builder.Configuration);
+        builder.Services.AddDocumentProcessingWorker();
 
         // Identity token providers (invitation, reset, verification) are data-protected: keys must survive
         // restarts or every outstanding emailed link would break.

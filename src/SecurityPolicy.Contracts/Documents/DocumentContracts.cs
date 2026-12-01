@@ -31,7 +31,8 @@ public sealed record DocumentSummaryResponse(
     long? CurrentFileSizeBytes,
     DateTimeOffset CreatedAtUtc,
     DateTimeOffset UpdatedAtUtc,
-    string AccessLevel);
+    string AccessLevel,
+    string? ProcessingStatus = null);
 
 public sealed record DocumentVersionResponse(
     Guid Id,

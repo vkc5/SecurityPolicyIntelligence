@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Opt-in document-processing benchmark (not a test project: `dotnet test` never runs it).
+    Usage: see docs/development/document-processing-benchmark.md (options: quick mode, public folder, output folder).
+    It starts its own disposable PostgreSQL container and uses temporary storage. See docs/development/document-processing-benchmark.md.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>false</IsTestProject>
+    <!-- Same garbage-collector mode as the ASP.NET Core API host. -->
+    <ServerGarbageCollection>true</ServerGarbageCollection>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="9.0.14" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\SecurityPolicy.Api\SecurityPolicy.Api.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Fictional generated documents and the evaluator shared with the test projects. -->
+    <Compile Include="..\Shared\TestDocuments.cs" Link="Shared\TestDocuments.cs" />
+    <Compile Include="..\Shared\PolicyFixtures.cs" Link="Shared\PolicyFixtures.cs" />
+    <Compile Include="..\Shared\EnterpriseFixtures.cs" Link="Shared\EnterpriseFixtures.cs" />
+    <Compile Include="..\Shared\CorpusEvaluator.cs" Link="Shared\CorpusEvaluator.cs" />
+  </ItemGroup>
+
+</Project>

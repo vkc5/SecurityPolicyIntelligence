@@ -118,7 +118,8 @@ public sealed class VersionUploadViewModel
     public IFormFile? File { get; set; }
 }
 
-public sealed record VersionsViewModel(DocumentDetailsResponse Document, VersionUploadViewModel Upload);
+public sealed record VersionsViewModel(DocumentDetailsResponse Document, VersionUploadViewModel Upload,
+    SecurityPolicy.Contracts.Processing.DocumentProcessingOverviewResponse? Processing = null);
 
 public sealed class GrantViewModel
 {

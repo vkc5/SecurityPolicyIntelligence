@@ -25,7 +25,8 @@ public sealed record AdminDashboardResponse(
     int ArchivedDocuments,
     int Categories,
     int FailedLoginsLast24Hours,
-    IReadOnlyList<AuditLogResponse> RecentActivity);
+    IReadOnlyList<AuditLogResponse> RecentActivity,
+    SecurityPolicy.Contracts.Processing.ProcessingSummaryResponse? Processing = null);
 
 public sealed record EmployeeDashboardResponse(
     int AccessibleDocuments,

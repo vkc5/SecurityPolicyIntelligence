@@ -37,4 +37,6 @@ public static class ErrorCodes
     public const string FileTooLarge = "file_too_large";
     public const string DocumentArchived = "document_archived";
     public const string RateLimited = "rate_limited";
+    public const string ProcessingState = "processing_state_conflict";
+    public const string ProcessingNotAvailable = "processing_result_unavailable";
 }

@@ -35,6 +35,7 @@
                     <div class="nav-section"><span class="nav-label">Administration</span></div>
                     <a class="@Active("Admin", "Users")" aria-current="@Current("Admin", "Users")" asp-area="Admin" asp-controller="Users" asp-action="Index">@Html.Icon("users") <span class="nav-label">Users</span></a>
                     <a class="@Active("Admin", "Documents")" aria-current="@Current("Admin", "Documents")" asp-area="Admin" asp-controller="Documents" asp-action="Index">@Html.Icon("layers") <span class="nav-label">Document management</span></a>
+                    <a class="@Active("Admin", "Processing")" aria-current="@Current("Admin", "Processing")" asp-area="Admin" asp-controller="Processing" asp-action="Index">@Html.Icon("cpu") <span class="nav-label">Document processing</span></a>
                     <a class="@Active("Admin", "Categories")" aria-current="@Current("Admin", "Categories")" asp-area="Admin" asp-controller="Categories" asp-action="Index">@Html.Icon("folder") <span class="nav-label">Categories</span></a>
                     <a class="@Active("Admin", "Audit")" aria-current="@Current("Admin", "Audit")" asp-area="Admin" asp-controller="Audit" asp-action="Index">@Html.Icon("audit") <span class="nav-label">Audit logs</span></a>
                     <a class="@Active("Admin", "Email")" aria-current="@Current("Admin", "Email")" asp-area="Admin" asp-controller="Email" asp-action="Index">@Html.Icon("mail") <span class="nav-label">Email diagnostics</span></a>

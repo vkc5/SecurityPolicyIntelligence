@@ -166,7 +166,15 @@ public sealed class DocumentsController(PortalApiClient api) : Controller
     public async Task<IActionResult> Details(Guid id, CancellationToken cancellationToken)
     {
         ApiResult<DocumentDetailsResponse> document = await api.GetDocumentAsync(id, cancellationToken);
-        return document.Succeeded ? View(document.Value) : NotFound();
+        if (!document.Succeeded)
+        {
+            return NotFound();
+        }
+
+        // Employee-safe availability only (no diagnostics); omitted if it cannot be loaded.
+        var availability = await api.GetDocumentAvailabilityAsync(id, cancellationToken);
+        ViewData["Availability"] = availability.Succeeded ? availability.Value : null;
+        return View(document.Value);
     }
 
     /// <summary>Streams the authorized file from the API to the browser without buffering it.</summary>

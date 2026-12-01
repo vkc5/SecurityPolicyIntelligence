@@ -22,6 +22,8 @@ internal sealed class ApiFactory(bool ready = true, string environment = "Develo
         builder.UseSetting("App:PublicBaseUrl", "https://localhost:7001");
         builder.UseSetting("DataProtection:KeysPath", Path.Combine(scratch, "keys"));
         builder.UseSetting("DocumentStorage:RootPath", Path.Combine(scratch, "documents"));
+        // Phase 3: no background processing against the unreachable stub database.
+        builder.UseSetting("DocumentProcessing:Enabled", "false");
         builder.ConfigureTestServices(services =>
         {
             services.RemoveAll<IDatabaseReadiness>();

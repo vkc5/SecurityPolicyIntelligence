@@ -27,6 +27,8 @@ Failures: 401 (no or invalid session, ProblemDetails `unauthenticated`), 403 (au
 | Categories: create, edit | ✓ | — |
 | Documents: upload, edit metadata, upload versions, archive/restore, manage permissions; see archived documents | ✓ | — |
 | Audit logs | ✓ | — |
+| Document processing: dashboard, details, history, schedule/retry/reprocess/cancel, backfill, extracted-text and chunk previews | ✓ | — |
+| Search readiness of a readable document (Indexed / Processing / Not indexed, no diagnostics) | ✓ | ✓ |
 | Email diagnostics (Development only by default) | ✓ | — |
 
 Only the two system roles exist (seeded by migration with fixed identifiers). Role names supplied by clients are
@@ -64,9 +66,21 @@ the highest applicable rule wins.
   requests a download receives 403 because they already know the document exists.
 - Every denial is audited (`document.access.denied`).
 
+### Processing results (Phase 3)
+
+- `api/v1/processing/*` requires the Administrator policy; `ProcessingService` re-checks the role (defence in depth).
+- Extracted text, blocks and chunks disclose file content, so every preview additionally requires
+  `Evaluate(...) >= Download` (administrators have Manage). A failed check returns 404 and is audited
+  (`document.access.denied`, operation `processing.*`). Previews never include storage identifiers or paths.
+- Employees: `GET documents/{id}/availability` follows the normal read rule (View or higher, archived hidden → 404,
+  audited) and returns only a coarse status and the version number — no counts, failure codes or text.
+- The background worker runs as the trusted `system` actor; it never serves content to users.
+
 ### Reuse in later phases
 
 Search indexing and RAG retrieval must:
 1. resolve the subject with `IAccessSubjectResolver` (never from client input);
-2. restrict candidate documents with `DocumentAccessPolicy.FilterReadable` **before** ranking or retrieval;
+2. restrict candidate documents with `DocumentAccessPolicy.FilterReadable` **before** ranking or retrieval — Phase 3
+   provides `RetrievalQueries.RetrievableChunks`, which does this and keeps only the active result of each document's
+   current version;
 3. re-check `Evaluate(...) >= View` (or `Download` for source files) when returning citations.

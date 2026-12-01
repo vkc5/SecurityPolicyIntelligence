@@ -77,6 +77,9 @@ keyboard focus). There is deliberately no menu (hamburger) button: navigation is
 | Loading state | `<form data-loading>` + `data-loading-text` on the submit button | Sets `aria-busy`, shows a spinner, prevents double submission. |
 | Empty / error states | `_EmptyState` partial (`EmptyStateModel`), `ServiceUnavailable`, `Status`, `Error`, `AccessDenied` views | Every list has an empty state with a next action. |
 | Dropdown | `[data-dropdown]` button + `aria-controls` menu | Closes on outside click and Escape. |
+| Processing actions (Phase 3) | `_ProcessingActions` partial (`ProcessingActionsModel`) | Schedule / Retry / Reprocess / Cancel as POST forms with antiforgery and confirmation dialogs; shown only when the API says the action is valid. Used on the processing dashboard, processing details and admin document details. |
+| Untrusted text preview (Phase 3) | `<pre class="text-preview" dir="auto">`, `.chunk-list` / `.chunk-card` / `.chunk-head` / `.chunk-meta` / `.chunk-text`, `.block-text` | Extracted document text is HTML-encoded plain text (`pre-wrap`, scrollable, bounded height); `dir="auto"` lets Arabic paragraphs render right-to-left. Never use `Html.Raw` for document content. |
+| Status badges (Phase 3 values) | `.Badge(status)`, `UiHelpers.Label(value)` | Completed/Indexed → success; Pending/Processing → info; Requires OCR → warning; Failed → danger; Not scheduled/Cancelled/Not indexed → neutral. |
 
 ## 4. Accessibility and quality rules
 
@@ -95,6 +98,7 @@ keyboard focus). There is deliberately no menu (hamburger) button: navigation is
   `_AuthLayout` for anonymous pages.
 - Fetch data only through `PortalApiClient`; map API problems to the form with `ModelState.AddApiProblem`.
 - Reuse `_DocumentList`, `_VersionTable`, `_Pagination`, `_SortHeader`, `_EmptyState` before creating new partials.
+- Icons added in Phase 3: `cpu` (processing), `refresh` (retry/reprocess/refresh), `text` (extracted text).
 - Do not hide authorization decisions in the UI only: every action must be authorized by the API.
 
 ## 6. Motion

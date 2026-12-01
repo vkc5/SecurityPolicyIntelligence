@@ -1,0 +1,88 @@
+@model ProcessingChunksViewModel
+@{
+    var s = Model.Details.Summary;
+    ViewData["Title"] = $"Chunks · {s.DocumentTitle} v{s.VersionNumber}";
+    ViewData["Breadcrumbs"] = QueryUrls.Crumbs(("Dashboard", "/Dashboard"), ("Document processing", "/Admin/Processing"),
+        ($"{s.DocumentTitle} v{s.VersionNumber}", $"/Admin/Processing/Details/{s.VersionId}"), ("Chunks", null));
+    var chunks = Model.Chunks;
+}
+<header class="page-header">
+    <div>
+        <span class="eyebrow">Verification preview</span>
+        <h1>Chunks</h1>
+        <p>@s.DocumentTitle · version @s.VersionNumber@(chunks is not null ? $" · generation {chunks.Generation}{(chunks.IsActiveResult ? " (active)" : " (superseded)")}" : string.Empty). Each chunk is the exact normalized text between its offsets, with the source location it was taken from. Token counts are estimates.</p>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-outline" asp-action="Details" asp-route-id="@s.VersionId">@Html.Icon("arrow-left") Processing details</a>
+    </div>
+</header>
+
+<nav class="tab-links" aria-label="Result views">
+    <a class="btn btn-outline btn-sm" asp-action="Content" asp-route-id="@s.VersionId" asp-route-generation="@Model.Generation">@Html.Icon("text", "icon-sm") Text and blocks</a>
+    <a class="btn btn-secondary btn-sm" aria-current="page" asp-action="Chunks" asp-route-id="@s.VersionId" asp-route-generation="@Model.Generation">@Html.Icon("layers", "icon-sm") Chunks</a>
+</nav>
+
+<section class="card" aria-labelledby="chunks-heading">
+    <div class="card-header"><h2 id="chunks-heading">Chunks</h2>@if (chunks is not null) { <span class="xsmall muted">@chunks.Page.TotalCount in total</span> }</div>
+    @if (chunks is null || chunks.Page.Items.Count == 0)
+    {
+        <partial name="_EmptyState" model="@(new EmptyStateModel("layers", "No chunks", "This version has no published processing result yet."))" />
+    }
+    else
+    {
+        <ol class="chunk-list" start="@(chunks.Page.Items[0].ChunkIndex + 1)">
+            @foreach (var c in chunks.Page.Items)
+            {
+                <li class="chunk-card" aria-labelledby="chunk-@c.ChunkIndex">
+                    <div class="stack">
+                        <div class="chunk-head">
+                            <h3 id="chunk-@c.ChunkIndex">Chunk @c.ChunkIndex</h3>
+                            <span class="badge badge-info">@c.SourceReference</span>
+                        </div>
+                        <ul class="chunk-meta">
+                            <li>@c.EstimatedTokenCount est. tokens</li>
+                            <li>@c.CharacterCount.ToString("N0") characters</li>
+                            <li>Blocks @c.FirstBlockIndex–@c.LastBlockIndex</li>
+                            @if (c.StartPage is { } sp) { <li>Pages @sp–@c.EndPage</li> }
+                            @if (c.FirstParagraphIndex is { } fp) { <li>Paragraphs @fp–@c.LastParagraphIndex</li> }
+                            <li class="mono">Offsets @c.StartOffset–@c.EndOffset</li>
+                            @if (c.ContentStartOffset is { } own && own > c.StartOffset) { <li>First @(own - c.StartOffset) characters repeat the end of the previous chunk (overlap)</li> }
+                            <li>Generation @c.Generation · <code>@c.PipelineVersion</code></li>
+                            <li class="mono" title="SHA-256 of the chunk text">#@c.ContentHash[..12]</li>
+                        </ul>
+                        @if (c.Sections is { Count: > 0 } sections)
+                        {
+                            <ul class="chunk-sections" aria-label="Sections covered by chunk @c.ChunkIndex">
+                                @foreach (var part in sections)
+                                {
+                                    <li class="@(part.IsPrimary ? "is-primary" : null)">
+                                        <span class="section-path" dir="auto">@(part.IsFrontMatter ? (part.HeadingPath.Count == 0 ? "Front matter (before the title)" : "Front matter") : string.Join(" › ", part.HeadingPath))</span>
+                                        <span class="section-meta">@part.SourceReference · offsets @part.StartOffset–@part.EndOffset · @part.EstimatedTokens est. tokens@(part.IsPrimary ? " · primary section" : string.Empty)@(part.IsOverlapOnly ? " · overlap only" : string.Empty)</span>
+                                    </li>
+                                }
+                            </ul>
+                        }
+                        else
+                        {
+                            @if (c.HeadingPath.Count > 0) { <p class="xsmall muted mb-0" dir="auto">@string.Join(" › ", c.HeadingPath)</p> }
+                            <p class="xsmall muted">Covered sections are recorded from pipeline 2.0; reprocess this version to see them.</p>
+                        }
+                        @foreach (var table in c.Tables ?? [])
+                        {
+                            <p class="xsmall muted mb-0">Table @table.TableIndex, rows @table.FirstRowIndex–@table.LastRowIndex@(table.HeaderText is not null ? (table.HeaderInChunk ? " · includes the column header row" : $" · columns (header row {table.HeaderRowIndex}, earlier chunk): {table.HeaderText}") : " · no header row detected")</p>
+                        }
+                        @if (c.ContextHeader is not null)
+                        {
+                            <details class="chunk-context">
+                                <summary>Embedding context (prepended for search in Phase 4; not part of the source text)</summary>
+                                <pre dir="auto">@c.ContextHeader</pre>
+                            </details>
+                        }
+                        <pre class="chunk-text" dir="auto" tabindex="0" aria-label="Text of chunk @c.ChunkIndex">@c.Text</pre>
+                    </div>
+                </li>
+            }
+        </ol>
+        <partial name="_Pagination" model="@Context.Request.Pager(chunks.Page)" />
+    }
+</section>

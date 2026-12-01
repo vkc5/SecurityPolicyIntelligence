@@ -1,0 +1,43 @@
+@model ProcessingActionsModel
+@{
+    var r = Model.Row;
+    string size = Model.Compact ? "btn-sm" : string.Empty;
+    string quiet = Model.Compact ? "btn-ghost" : "btn-outline";
+    string label = $"{r.DocumentTitle} version {r.VersionNumber}";
+}
+<div class="actions">
+    @if (Model.Compact)
+    {
+        <a class="btn btn-ghost btn-sm" asp-area="Admin" asp-controller="Processing" asp-action="Details" asp-route-id="@r.VersionId" aria-label="Processing details for @label">Details</a>
+    }
+    @if (r.Actions.CanSchedule)
+    {
+        <form method="post" asp-area="Admin" asp-controller="Processing" asp-action="Schedule" asp-route-id="@r.VersionId">
+            <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+            <button type="submit" class="btn btn-outline @size" aria-label="Schedule processing for @label">@Html.Icon("cpu", "icon-sm") Schedule</button>
+        </form>
+    }
+    @if (r.Actions.CanRetry)
+    {
+        <form method="post" asp-area="Admin" asp-controller="Processing" asp-action="Retry" asp-route-id="@r.VersionId">
+            <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+            <button type="submit" class="btn btn-outline @size" aria-label="Retry processing for @label">@Html.Icon("refresh", "icon-sm") Retry</button>
+        </form>
+    }
+    @if (r.Actions.CanReprocess)
+    {
+        <form method="post" asp-area="Admin" asp-controller="Processing" asp-action="Reprocess" asp-route-id="@r.VersionId"
+              data-confirm="A new processing generation is created. The current result stays active until the new one succeeds." data-confirm-title="Reprocess this version?" data-confirm-action="Reprocess">
+            <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+            <button type="submit" class="btn @quiet @size" aria-label="Reprocess @label">@Html.Icon("refresh", "icon-sm") Reprocess</button>
+        </form>
+    }
+    @if (r.Actions.CanCancel && r.LatestJobId is { } jobId)
+    {
+        <form method="post" asp-area="Admin" asp-controller="Processing" asp-action="Cancel" asp-route-id="@r.VersionId" asp-route-jobId="@jobId"
+              data-confirm="The queued job is cancelled before it starts. You can retry later." data-confirm-title="Cancel pending processing?" data-confirm-action="Cancel job">
+            <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+            <button type="submit" class="btn @quiet @size" aria-label="Cancel pending processing for @label">@Html.Icon("x", "icon-sm") Cancel</button>
+        </form>
+    }
+</div>

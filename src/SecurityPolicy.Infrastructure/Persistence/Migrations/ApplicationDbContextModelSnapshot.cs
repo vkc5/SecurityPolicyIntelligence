@@ -625,6 +625,400 @@ namespace SecurityPolicy.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("SecurityPolicy.Domain.Processing.DocumentChunk", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("CharacterCount")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ChunkIndex")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ContentHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("DocumentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("DocumentVersionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("EndOffset")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("EndPage")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("EstimatedTokenCount")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("FirstBlockIndex")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("FirstParagraphIndex")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Generation")
+                        .HasColumnType("integer");
+
+                    b.PrimitiveCollection<string[]>("HeadingPath")
+                        .IsRequired()
+                        .HasColumnType("text[]");
+
+                    b.Property<int>("LastBlockIndex")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("LastParagraphIndex")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("PipelineVersion")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<Guid>("ResultId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("SectionHeading")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<int>("StartOffset")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("StartPage")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Structure")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DocumentId");
+
+                    b.HasIndex("DocumentVersionId", "Generation");
+
+                    b.HasIndex("ResultId", "ChunkIndex")
+                        .IsUnique();
+
+                    b.HasIndex("ResultId", "DocumentVersionId", "DocumentId");
+
+                    b.ToTable("DocumentChunks", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_DocumentChunks_Blocks", "\"FirstBlockIndex\" >= 0 AND \"LastBlockIndex\" >= \"FirstBlockIndex\"");
+
+                            t.HasCheckConstraint("CK_DocumentChunks_ContentHash", "\"ContentHash\" ~ '^[0-9a-f]{64}$'");
+
+                            t.HasCheckConstraint("CK_DocumentChunks_Offsets", "\"StartOffset\" >= 0 AND \"EndOffset\" > \"StartOffset\"");
+
+                            t.HasCheckConstraint("CK_DocumentChunks_Pages", "(\"StartPage\" IS NULL AND \"EndPage\" IS NULL) OR (\"StartPage\" > 0 AND \"EndPage\" >= \"StartPage\")");
+
+                            t.HasCheckConstraint("CK_DocumentChunks_Text", "\"CharacterCount\" > 0 AND length(\"Text\") = \"CharacterCount\"");
+
+                            t.HasCheckConstraint("CK_DocumentChunks_Tokens", "\"EstimatedTokenCount\" >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("SecurityPolicy.Domain.Processing.DocumentProcessingJob", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("AttemptCount")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("AvailableAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("CompletedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("DocumentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("DocumentVersionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("FailureCode")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<int>("Generation")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset?>("LastAttemptAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("LeaseExpiresAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("LeaseToken")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("MaximumAttempts")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("PipelineVersion")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<Guid?>("RequestedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("ResultId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("SafeFailureMessage")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("Stage")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTimeOffset?>("StartedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("Trigger")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTimeOffset>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("WorkerIdentifier")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DocumentId");
+
+                    b.HasIndex("DocumentVersionId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_DocumentProcessingJobs_ActivePerVersion")
+                        .HasFilter("\"Status\" IN ('Pending', 'Processing')");
+
+                    b.HasIndex("LeaseExpiresAtUtc")
+                        .HasDatabaseName("IX_DocumentProcessingJobs_Lease")
+                        .HasFilter("\"Status\" = 'Processing'");
+
+                    b.HasIndex("AvailableAtUtc", "CreatedAtUtc")
+                        .HasDatabaseName("IX_DocumentProcessingJobs_Claim")
+                        .HasFilter("\"Status\" = 'Pending'");
+
+                    b.HasIndex("DocumentVersionId", "DocumentId");
+
+                    b.HasIndex("DocumentVersionId", "Generation")
+                        .IsUnique();
+
+                    b.HasIndex("Status", "UpdatedAtUtc");
+
+                    b.ToTable("DocumentProcessingJobs", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_DocumentProcessingJobs_Attempts", "\"MaximumAttempts\" BETWEEN 1 AND 20 AND \"AttemptCount\" >= 0 AND \"AttemptCount\" <= \"MaximumAttempts\"");
+
+                            t.HasCheckConstraint("CK_DocumentProcessingJobs_CompletedHasResult", "\"Status\" <> 'Completed' OR \"ResultId\" IS NOT NULL");
+
+                            t.HasCheckConstraint("CK_DocumentProcessingJobs_Generation_Positive", "\"Generation\" > 0");
+
+                            t.HasCheckConstraint("CK_DocumentProcessingJobs_ProcessingHasLease", "\"Status\" <> 'Processing' OR (\"LeaseToken\" IS NOT NULL AND \"LeaseExpiresAtUtc\" IS NOT NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("SecurityPolicy.Domain.Processing.DocumentProcessingResult", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("CharacterCount")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ChunkCount")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ContentBlockCount")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("DeclaredIdentifier")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("DeclaredVersion")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("DetectedTitle")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<Guid>("DocumentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("DocumentVersionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("EstimatedTokenCount")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ExtractionEngine")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)");
+
+                    b.Property<string>("ExtractionEngineVersion")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)");
+
+                    b.Property<int>("Generation")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("JobId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int?>("PageCount")
+                        .HasColumnType("integer");
+
+                    b.PrimitiveCollection<int[]>("PagesRequiringOcr")
+                        .IsRequired()
+                        .HasColumnType("integer[]");
+
+                    b.Property<string>("PipelineVersion")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<DateTimeOffset?>("SupersededAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.PrimitiveCollection<string[]>("Warnings")
+                        .IsRequired()
+                        .HasColumnType("text[]");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DocumentId");
+
+                    b.HasIndex("DocumentVersionId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_DocumentProcessingResults_ActivePerVersion")
+                        .HasFilter("\"IsActive\"");
+
+                    b.HasIndex("JobId")
+                        .IsUnique();
+
+                    b.HasIndex("DocumentVersionId", "DocumentId");
+
+                    b.HasIndex("DocumentVersionId", "Generation")
+                        .IsUnique();
+
+                    b.ToTable("DocumentProcessingResults", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_DocumentProcessingResults_ActiveNotSuperseded", "NOT \"IsActive\" OR \"SupersededAtUtc\" IS NULL");
+
+                            t.HasCheckConstraint("CK_DocumentProcessingResults_Counts", "\"CharacterCount\" >= 0 AND \"EstimatedTokenCount\" >= 0 AND \"ContentBlockCount\" >= 0 AND \"ChunkCount\" >= 0 AND (\"PageCount\" IS NULL OR \"PageCount\" >= 0)");
+
+                            t.HasCheckConstraint("CK_DocumentProcessingResults_Generation_Positive", "\"Generation\" > 0");
+                        });
+                });
+
+            modelBuilder.Entity("SecurityPolicy.Domain.Processing.ExtractedContentBlock", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("BlockIndex")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("BlockType")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<int>("EndOffset")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("HeadingLevel")
+                        .HasColumnType("integer");
+
+                    b.PrimitiveCollection<string[]>("HeadingPath")
+                        .IsRequired()
+                        .HasColumnType("text[]");
+
+                    b.Property<bool>("IsTableHeader")
+                        .HasColumnType("boolean");
+
+                    b.Property<int?>("PageNumber")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("ParagraphIndex")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("ResultId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int?>("RowIndex")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("SectionHeading")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<int>("StartOffset")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("TableIndex")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ResultId", "BlockIndex")
+                        .IsUnique();
+
+                    b.ToTable("ExtractedContentBlocks", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_ExtractedContentBlocks_Indexes", "\"BlockIndex\" >= 0 AND (\"PageNumber\" IS NULL OR \"PageNumber\" > 0) AND (\"HeadingLevel\" IS NULL OR \"HeadingLevel\" BETWEEN 1 AND 9)");
+
+                            t.HasCheckConstraint("CK_ExtractedContentBlocks_Offsets", "\"StartOffset\" >= 0 AND \"EndOffset\" > \"StartOffset\"");
+
+                            t.HasCheckConstraint("CK_ExtractedContentBlocks_Text_NotEmpty", "length(\"Text\") > 0");
+                        });
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
                 {
                     b.HasOne("SecurityPolicy.Domain.Identity.ApplicationRole", null)
@@ -745,6 +1139,51 @@ namespace SecurityPolicy.Infrastructure.Persistence.Migrations
                     b.HasOne("SecurityPolicy.Domain.Identity.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("SecurityPolicy.Domain.Processing.DocumentChunk", b =>
+                {
+                    b.HasOne("SecurityPolicy.Domain.Processing.DocumentProcessingResult", null)
+                        .WithMany()
+                        .HasForeignKey("ResultId", "DocumentVersionId", "DocumentId")
+                        .HasPrincipalKey("Id", "DocumentVersionId", "DocumentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("SecurityPolicy.Domain.Processing.DocumentProcessingJob", b =>
+                {
+                    b.HasOne("SecurityPolicy.Domain.Documents.DocumentVersion", null)
+                        .WithMany()
+                        .HasForeignKey("DocumentVersionId", "DocumentId")
+                        .HasPrincipalKey("Id", "DocumentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("SecurityPolicy.Domain.Processing.DocumentProcessingResult", b =>
+                {
+                    b.HasOne("SecurityPolicy.Domain.Processing.DocumentProcessingJob", null)
+                        .WithOne()
+                        .HasForeignKey("SecurityPolicy.Domain.Processing.DocumentProcessingResult", "JobId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SecurityPolicy.Domain.Documents.DocumentVersion", null)
+                        .WithMany()
+                        .HasForeignKey("DocumentVersionId", "DocumentId")
+                        .HasPrincipalKey("Id", "DocumentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("SecurityPolicy.Domain.Processing.ExtractedContentBlock", b =>
+                {
+                    b.HasOne("SecurityPolicy.Domain.Processing.DocumentProcessingResult", null)
+                        .WithMany()
+                        .HasForeignKey("ResultId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

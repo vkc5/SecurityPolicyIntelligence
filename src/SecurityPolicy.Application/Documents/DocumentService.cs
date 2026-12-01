@@ -6,11 +6,13 @@ using Microsoft.Extensions.Options;
 using SecurityPolicy.Application.Abstractions;
 using SecurityPolicy.Application.Audit;
 using SecurityPolicy.Application.Common;
+using SecurityPolicy.Application.Processing;
 using SecurityPolicy.Contracts.Common;
 using SecurityPolicy.Contracts.Documents;
 using SecurityPolicy.Domain.Audit;
 using SecurityPolicy.Domain.Documents;
 using SecurityPolicy.Domain.Identity;
+using SecurityPolicy.Domain.Processing;
 
 namespace SecurityPolicy.Application.Documents;
 
@@ -46,6 +48,8 @@ internal sealed class DocumentService(
     IDocumentStorage storage,
     IAuditService audit,
     IOptions<DocumentOptions> options,
+    IOptions<DocumentProcessingOptions> processingOptions,
+    IProcessingSignal processingSignal,
     TimeProvider clock,
     ILogger<DocumentService> logger) : IDocumentService
 {
@@ -110,11 +114,16 @@ internal sealed class DocumentService(
         int total = await rows.CountAsync(cancellationToken);
         List<DocumentRow> items = await rows.Skip((page - 1) * pageSize).Take(pageSize).ToListAsync(cancellationToken);
         ILookup<Guid, DocumentPermission> grants = await RelevantGrantsAsync(items.Select(i => i.Document.Id).ToList(), subject, cancellationToken);
+        // Administrators see the processing state of each current version; employees never receive diagnostics.
+        Dictionary<Guid, string> processing = subject.IsAdministrator
+            ? await CurrentProcessingStatusAsync(items.Where(i => i.Document.CurrentVersionId != null).Select(i => i.Document.CurrentVersionId!.Value).ToList(), cancellationToken)
+            : [];
         return new PagedResponse<DocumentSummaryResponse>(items.Select(r => new DocumentSummaryResponse(
             r.Document.Id, r.Document.Title, r.Document.Description, r.Document.CategoryId, r.CategoryName,
             r.Document.Classification.ToString(), r.Document.Status.ToString(), r.VersionNumber, r.FileName, r.FileSize,
             r.Document.CreatedAtUtc, r.Document.UpdatedAtUtc,
-            DocumentAccessPolicy.Evaluate(r.Document, grants[r.Document.Id], subject).ToString())).ToList(),
+            DocumentAccessPolicy.Evaluate(r.Document, grants[r.Document.Id], subject).ToString(),
+            subject.IsAdministrator && r.Document.CurrentVersionId is { } current ? processing.GetValueOrDefault(current, "NotScheduled") : null)).ToList(),
             page, pageSize, total);
     }
 
@@ -176,6 +185,7 @@ internal sealed class DocumentService(
         // Document.CurrentVersionId and DocumentVersion.DocumentId reference each other, so the document row is
         // inserted first and the version (plus the current-version pointer) second, inside one transaction.
         DocumentVersion version;
+        DocumentProcessingJob? job;
         await using (var transaction = await db.Database.BeginTransactionAsync(cancellationToken))
         {
             db.Documents.Add(document);
@@ -192,6 +202,7 @@ internal sealed class DocumentService(
                 return FieldError(exception);
             }
 
+            job = ScheduleProcessing(document, version, ProcessingTrigger.Upload);
             Result persisted = await PersistWithFileAsync(staged.Value.File, cancellationToken);
             if (!persisted.Succeeded)
             {
@@ -213,6 +224,7 @@ internal sealed class DocumentService(
             new Dictionary<string, string?> { ["title"] = document.Title, ["classification"] = document.Classification.ToString() },
             cancellationToken: cancellationToken);
         await AuditVersionAsync(document, version, cancellationToken);
+        await AuditScheduledAsync(document.Id, job, cancellationToken);
         return await GetAsync(document.Id, cancellationToken);
     }
 
@@ -302,6 +314,7 @@ internal sealed class DocumentService(
         }
 
         db.DocumentVersions.Add(version);
+        DocumentProcessingJob? job = ScheduleProcessing(document, version, ProcessingTrigger.NewVersion);
         Result persisted = await PersistWithFileAsync(staged.Value.File, cancellationToken);
         if (!persisted.Succeeded)
         {
@@ -309,6 +322,7 @@ internal sealed class DocumentService(
         }
 
         await AuditVersionAsync(document, version, cancellationToken);
+        await AuditScheduledAsync(id, job, cancellationToken);
         return await GetAsync(id, cancellationToken);
     }
 
@@ -586,6 +600,41 @@ internal sealed class DocumentService(
         }
     }
 
+    /// <summary>
+    /// Adds the first processing job for a new version to the same unit of work as the version row, so an upload
+    /// that commits always has a durable Pending job (no in-memory hand-off). Extraction happens later in the worker.
+    /// </summary>
+    private DocumentProcessingJob? ScheduleProcessing(Document document, DocumentVersion version, ProcessingTrigger trigger)
+    {
+        if (!processingOptions.Value.ScheduleOnUpload)
+        {
+            return null;
+        }
+
+        DocumentProcessingJob job = ProcessingJobs.Create(document.Id, version.Id, 1, trigger, processingOptions.Value,
+            version.UploadedByUserId, clock.GetUtcNow());
+        db.ProcessingJobs.Add(job);
+        return job;
+    }
+
+    private async Task AuditScheduledAsync(Guid documentId, DocumentProcessingJob? job, CancellationToken cancellationToken)
+    {
+        if (job is null)
+        {
+            return;
+        }
+
+        processingSignal.Notify();
+        await audit.RecordAsync(AuditActions.ProcessingScheduled, AuditOutcome.Success, "Document", documentId.ToString(),
+            new Dictionary<string, string?>
+            {
+                ["versionId"] = job.DocumentVersionId.ToString(),
+                ["jobId"] = job.Id.ToString(),
+                ["generation"] = job.Generation.ToString(CultureInfo.InvariantCulture),
+                ["trigger"] = job.Trigger.ToString()
+            }, cancellationToken: cancellationToken);
+    }
+
     private Task RejectAsync(Guid? documentId, string reason, string? fileName, CancellationToken cancellationToken) =>
         audit.RecordAsync(AuditActions.DocumentUploadRejected, AuditOutcome.Failure, "Document", documentId?.ToString(),
             new Dictionary<string, string?> { ["reason"] = reason, ["fileName"] = FileNameSanitizer.Sanitize(fileName) },
@@ -622,6 +671,14 @@ internal sealed class DocumentService(
             .Include(d => d.Versions)
             .Include(d => d.Permissions)
             .SingleOrDefaultAsync(d => d.Id == id, cancellationToken);
+
+    private async Task<Dictionary<Guid, string>> CurrentProcessingStatusAsync(List<Guid> versionIds, CancellationToken cancellationToken) =>
+        versionIds.Count == 0
+            ? []
+            : (await db.ProcessingJobs.AsNoTracking().Where(j => versionIds.Contains(j.DocumentVersionId))
+                .Select(j => new { j.DocumentVersionId, j.Generation, j.Status }).ToListAsync(cancellationToken))
+                .GroupBy(j => j.DocumentVersionId)
+                .ToDictionary(g => g.Key, g => g.MaxBy(j => j.Generation)!.Status.ToString());
 
     private async Task<ILookup<Guid, DocumentPermission>> RelevantGrantsAsync(List<Guid> documentIds, AccessSubject subject,
         CancellationToken cancellationToken)
@@ -718,6 +775,7 @@ internal sealed class DashboardService(
     IApplicationDbContext db,
     IAccessSubjectResolver subjects,
     IDocumentService documents,
+    IProcessingService processing,
     TimeProvider clock) : IDashboardService
 {
     public async Task<Contracts.Administration.AdminDashboardResponse> GetAdministratorAsync(CancellationToken cancellationToken)
@@ -736,7 +794,7 @@ internal sealed class DashboardService(
         return new Contracts.Administration.AdminDashboardResponse(
             userCounts.Sum(c => c.Count), Users(AccountStatus.Active), Users(AccountStatus.PendingActivation), Users(AccountStatus.Deactivated),
             documentCounts.Sum(c => c.Count), Docs(DocumentStatus.Active), Docs(DocumentStatus.Archived), categories, failedLogins,
-            recent.Select(AuditService.ToResponse).ToList());
+            recent.Select(AuditService.ToResponse).ToList(), await processing.GetSummaryAsync(cancellationToken));
     }
 
     public async Task<Contracts.Administration.EmployeeDashboardResponse> GetEmployeeAsync(CancellationToken cancellationToken)

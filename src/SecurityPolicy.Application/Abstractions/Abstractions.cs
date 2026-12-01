@@ -5,6 +5,7 @@ using SecurityPolicy.Contracts.Administration;
 using SecurityPolicy.Domain.Audit;
 using SecurityPolicy.Domain.Documents;
 using SecurityPolicy.Domain.Identity;
+using SecurityPolicy.Domain.Processing;
 
 namespace SecurityPolicy.Application.Abstractions;
 
@@ -20,7 +21,12 @@ public interface IApplicationDbContext
     DbSet<DocumentVersion> DocumentVersions { get; }
     DbSet<DocumentPermission> DocumentPermissions { get; }
     DbSet<AuditLog> AuditLogs { get; }
+    DbSet<DocumentProcessingJob> ProcessingJobs { get; }
+    DbSet<DocumentProcessingResult> ProcessingResults { get; }
+    DbSet<ExtractedContentBlock> ContentBlocks { get; }
+    DbSet<DocumentChunk> DocumentChunks { get; }
     DatabaseFacade Database { get; }
+    Microsoft.EntityFrameworkCore.ChangeTracking.ChangeTracker ChangeTracker { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 

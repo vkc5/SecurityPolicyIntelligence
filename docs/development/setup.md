@@ -61,4 +61,4 @@ A run that prints no test results is not a pass.
 
 ## Manual acceptance checklist
 
-See [phase-2-verification.md §M](phase-2-verification.md).
+See [phase-2-verification.md §M](phase-2-verification.md) and, for document processing, [phase-3-verification.md §M](phase-3-verification.md).

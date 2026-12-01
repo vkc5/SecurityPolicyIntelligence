@@ -41,6 +41,10 @@
                 <dt>Created</dt><dd>@Html.Utc(Model.CreatedAtUtc)</dd>
                 <dt>Last updated</dt><dd>@Html.Utc(Model.UpdatedAtUtc)</dd>
                 <dt>Your access</dt><dd>@Html.Badge(Model.AccessLevel)</dd>
+                @if (ViewData["Availability"] is SecurityPolicy.Contracts.Processing.DocumentAvailabilityResponse availability)
+                {
+                    <dt>Search readiness</dt><dd>@Html.Badge(availability.Status) <span class="cell-sub">@availability.Message</span></dd>
+                }
             </dl>
         </div>
     </section>

@@ -4,6 +4,7 @@ using SecurityPolicy.Application.Audit;
 using SecurityPolicy.Application.Auth;
 using SecurityPolicy.Application.Documents;
 using SecurityPolicy.Application.Email;
+using SecurityPolicy.Application.Processing;
 using SecurityPolicy.Application.Users;
 
 namespace SecurityPolicy.Application;
@@ -25,6 +26,8 @@ public static class DependencyInjection
         services.AddScoped<ICategoryService, CategoryService>();
         services.AddScoped<IDocumentService, DocumentService>();
         services.AddScoped<IDashboardService, DashboardService>();
+        services.AddScoped<IProcessingService, ProcessingService>();
+        services.AddScoped<IDocumentProcessor, DocumentProcessor>();
         return services;
     }
 }

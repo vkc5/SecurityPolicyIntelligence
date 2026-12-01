@@ -24,4 +24,12 @@
     <ProjectReference Include="..\..\src\SecurityPolicy.Web\SecurityPolicy.Web.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Fictional PDF/DOCX builders shared with the unit tests. -->
+    <Compile Include="..\Shared\TestDocuments.cs" Link="Shared\TestDocuments.cs" />
+    <Compile Include="..\Shared\PolicyFixtures.cs" Link="Shared\PolicyFixtures.cs" />
+    <Compile Include="..\Shared\EnterpriseFixtures.cs" Link="Shared\EnterpriseFixtures.cs" />
+    <Compile Include="..\Shared\CorpusEvaluator.cs" Link="Shared\CorpusEvaluator.cs" />
+  </ItemGroup>
+
 </Project>

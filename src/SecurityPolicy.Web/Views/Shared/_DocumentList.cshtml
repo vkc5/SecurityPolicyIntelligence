@@ -77,6 +77,7 @@
                         <th scope="col"><partial name="_SortHeader" model="@Context.Request.Sort("Classification", "classification", f.Sort, f.Direction)" /></th>
                         @if (Model.ManagementView) { <th scope="col">Status</th> }
                         <th scope="col">Current version</th>
+                        @if (Model.ManagementView) { <th scope="col">Processing</th> }
                         <th scope="col"><partial name="_SortHeader" model="@Context.Request.Sort("Updated", "updated", f.Sort, f.Direction)" /></th>
                         <th scope="col" class="cell-actions"><span class="visually-hidden">Actions</span></th>
                     </tr>
@@ -93,6 +94,7 @@
                             <td>@Html.Badge(d.Classification)</td>
                             @if (Model.ManagementView) { <td>@Html.Badge(d.Status)</td> }
                             <td class="nowrap">@(d.CurrentVersionNumber is null ? "—" : $"v{d.CurrentVersionNumber}") <span class="cell-sub">@Html.FileSize(d.CurrentFileSizeBytes)</span></td>
+                            @if (Model.ManagementView) { <td>@Html.Badge(d.ProcessingStatus)</td> }
                             <td class="nowrap">@Html.UtcDate(d.UpdatedAtUtc)</td>
                             <td class="cell-actions">
                                 <div class="actions">

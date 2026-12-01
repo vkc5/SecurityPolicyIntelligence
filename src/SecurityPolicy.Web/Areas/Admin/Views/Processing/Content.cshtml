@@ -1,0 +1,72 @@
+@model ProcessingContentViewModel
+@{
+    var s = Model.Details.Summary;
+    ViewData["Title"] = $"Extracted content · {s.DocumentTitle} v{s.VersionNumber}";
+    ViewData["Breadcrumbs"] = QueryUrls.Crumbs(("Dashboard", "/Dashboard"), ("Document processing", "/Admin/Processing"),
+        ($"{s.DocumentTitle} v{s.VersionNumber}", $"/Admin/Processing/Details/{s.VersionId}"), ("Extracted content", null));
+    var blocks = Model.Blocks;
+}
+<header class="page-header">
+    <div>
+        <span class="eyebrow">Verification preview</span>
+        <h1>Extracted content</h1>
+        <p>@s.DocumentTitle · version @s.VersionNumber@(blocks is not null ? $" · generation {blocks.Generation}{(blocks.IsActiveResult ? " (active)" : " (superseded)")}" : string.Empty). Text is shown exactly as normalized, as plain text; links and markup in documents are not active.</p>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-outline" asp-action="Details" asp-route-id="@s.VersionId">@Html.Icon("arrow-left") Processing details</a>
+    </div>
+</header>
+
+<nav class="tab-links" aria-label="Result views">
+    <a class="btn btn-secondary btn-sm" aria-current="page" asp-action="Content" asp-route-id="@s.VersionId" asp-route-generation="@Model.Generation">@Html.Icon("text", "icon-sm") Text and blocks</a>
+    <a class="btn btn-outline btn-sm" asp-action="Chunks" asp-route-id="@s.VersionId" asp-route-generation="@Model.Generation">@Html.Icon("layers", "icon-sm") Chunks</a>
+</nav>
+
+@if (blocks is null)
+{
+    <section class="card"><partial name="_EmptyState" model="@(new EmptyStateModel("file", "No published result", "This version has no processing result to preview yet.", "Back to processing details", $"/Admin/Processing/Details/{s.VersionId}"))" /></section>
+}
+else
+{
+    @if (Model.Preview is { } preview)
+    {
+        <section class="card" aria-labelledby="preview-heading">
+            <div class="card-header">
+                <h2 id="preview-heading">Normalized text</h2>
+                <span class="xsmall muted">@(preview.Truncated ? $"First {preview.Text.Length:N0} of {preview.TotalCharacters:N0} characters" : $"{preview.TotalCharacters:N0} characters")</span>
+            </div>
+            <div class="card-body">
+                <pre class="text-preview" dir="auto" tabindex="0" aria-label="Extracted text preview">@preview.Text</pre>
+                @if (preview.Truncated) { <p class="xsmall muted mt-2 mb-0">The preview is limited to 20,000 characters. Every block is listed below.</p> }
+            </div>
+        </section>
+    }
+
+    <section class="card mt-6" aria-labelledby="blocks-heading">
+        <div class="card-header"><h2 id="blocks-heading">Content blocks</h2><span class="xsmall muted">Offsets are positions in the normalized text (blocks joined by a blank line)</span></div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <caption class="visually-hidden">Structured content blocks, @blocks.Page.TotalCount in total</caption>
+                <thead><tr><th scope="col">#</th><th scope="col">Type</th><th scope="col">Location</th><th scope="col">Section</th><th scope="col">Text</th></tr></thead>
+                <tbody>
+                    @foreach (var b in blocks.Page.Items)
+                    {
+                        <tr>
+                            <td>@b.BlockIndex</td>
+                            <td>@Html.Badge(b.BlockType)@if (b.HeadingLevel is { } level) { <span class="cell-sub">Level @level</span> }@if (b.IsTableHeader) { <span class="cell-sub">Column headers</span> }</td>
+                            <td class="small nowrap">
+                                @if (b.PageNumber is { } p) { <div>Page @p</div> }
+                                @if (b.ParagraphIndex is { } para) { <div>Paragraph @para</div> }
+                                @if (b.TableIndex is { } t) { <div>Table @t, row @b.RowIndex</div> }
+                                <div class="xsmall muted mono">@b.StartOffset–@b.EndOffset</div>
+                            </td>
+                            <td class="small">@(b.HeadingPath.Count == 0 ? "—" : string.Join(" › ", b.HeadingPath))</td>
+                            <td><div class="block-text small" dir="auto">@b.Text</div></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <partial name="_Pagination" model="@Context.Request.Pager(blocks.Page)" />
+    </section>
+}

@@ -204,7 +204,14 @@ public sealed class DocumentsController(PortalApiClient api) : AdminController
     public async Task<IActionResult> Details(Guid id, CancellationToken cancellationToken)
     {
         var document = await api.GetDocumentAsync(id, cancellationToken);
-        return document.Succeeded ? View(new VersionsViewModel(document.Value!, new VersionUploadViewModel())) : NotFound();
+        if (!document.Succeeded)
+        {
+            return NotFound();
+        }
+
+        // Processing status is supplementary: the page still renders if it cannot be loaded.
+        var processing = await api.GetDocumentProcessingAsync(id, cancellationToken);
+        return View(new VersionsViewModel(document.Value!, new VersionUploadViewModel(), processing.Succeeded ? processing.Value : null));
     }
 
     [HttpGet]

@@ -6,8 +6,10 @@ using SecurityPolicy.Api.Extensions;
 using SecurityPolicy.Api.Security;
 using SecurityPolicy.Application.Common;
 using SecurityPolicy.Application.Documents;
+using SecurityPolicy.Application.Processing;
 using SecurityPolicy.Contracts.Common;
 using SecurityPolicy.Contracts.Documents;
+using SecurityPolicy.Contracts.Processing;
 
 namespace SecurityPolicy.Api.Controllers;
 
@@ -63,7 +65,7 @@ public sealed class UploadVersionForm
 [ApiController]
 [Route("api/v1/documents")]
 [Produces("application/json")]
-public sealed class DocumentsController(IDocumentService documents) : ControllerBase
+public sealed class DocumentsController(IDocumentService documents, IProcessingService processing) : ControllerBase
 {
     [HttpGet]
     public Task<PagedResponse<DocumentSummaryResponse>> List([FromQuery] string? search, [FromQuery] Guid? categoryId,
@@ -81,6 +83,11 @@ public sealed class DocumentsController(IDocumentService documents) : Controller
         var result = await documents.GetAsync(id, cancellationToken);
         return result.Succeeded ? Ok(result.Value.Versions) : this.Problem(result.Error!);
     }
+
+    /// <summary>Whether the current version has been prepared for search (no diagnostics; same visibility as the document).</summary>
+    [HttpGet("{id:guid}/availability")]
+    public async Task<ActionResult<DocumentAvailabilityResponse>> Availability(Guid id, CancellationToken cancellationToken) =>
+        this.ToActionResult(await processing.GetAvailabilityAsync(id, cancellationToken));
 
     [HttpGet("{id:guid}/content")]
     [Produces("application/pdf", SupportedFileTypes.DocxContentType, "application/json")]

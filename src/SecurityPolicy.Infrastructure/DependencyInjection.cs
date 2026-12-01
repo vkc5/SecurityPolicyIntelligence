@@ -6,9 +6,11 @@ using Microsoft.Extensions.Options;
 using Npgsql;
 using SecurityPolicy.Application.Abstractions;
 using SecurityPolicy.Application.Common;
+using SecurityPolicy.Application.Processing;
 using SecurityPolicy.Domain.Identity;
 using SecurityPolicy.Infrastructure.Email;
 using SecurityPolicy.Infrastructure.Persistence;
+using SecurityPolicy.Infrastructure.Processing;
 using SecurityPolicy.Infrastructure.Services;
 
 namespace SecurityPolicy.Infrastructure;
@@ -54,6 +56,18 @@ public static class DependencyInjection
         services.AddHostedService<EmailDispatchWorker>();
         services.AddSingleton<IEmailSender, SmtpEmailSender>();
         services.AddScoped<IEmailDiagnostics, EmailDiagnostics>();
+
+        services.AddSingleton<IProcessingSignal, ProcessingSignal>();
+        services.AddScoped<IProcessingJobQueue, ProcessingJobQueue>();
+        services.AddSingleton<IDocumentTextExtractor, PdfTextExtractor>();
+        services.AddSingleton<IDocumentTextExtractor, DocxTextExtractor>();
+        return services;
+    }
+
+    /// <summary>Hosts the background document-processing worker (called by the API composition root).</summary>
+    public static IServiceCollection AddDocumentProcessingWorker(this IServiceCollection services)
+    {
+        services.AddHostedService<DocumentProcessingWorker>();
         return services;
     }
 
@@ -66,6 +80,8 @@ public static class DependencyInjection
         services.AddOptions<SessionOptions>().BindConfiguration(SessionOptions.SectionName).ValidateDataAnnotations().ValidateOnStart();
         services.AddOptions<AccountTokenOptions>().BindConfiguration(AccountTokenOptions.SectionName).ValidateDataAnnotations().ValidateOnStart();
         services.AddOptions<DocumentOptions>().BindConfiguration(DocumentOptions.SectionName).ValidateDataAnnotations().ValidateOnStart();
+        services.AddSingleton<IValidateOptions<DocumentProcessingOptions>, DocumentProcessingOptionsValidator>();
+        services.AddOptions<DocumentProcessingOptions>().BindConfiguration(DocumentProcessingOptions.SectionName).ValidateOnStart();
         services.AddOptions<DocumentStorageOptions>().BindConfiguration(DocumentStorageOptions.SectionName);
         // Email is optional: missing or invalid settings never block startup; sends report NotConfigured.
         services.AddOptions<EmailOptions>().BindConfiguration(EmailOptions.SectionName);

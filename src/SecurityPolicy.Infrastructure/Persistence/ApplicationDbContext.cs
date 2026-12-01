@@ -6,6 +6,7 @@ using SecurityPolicy.Domain.Audit;
 using SecurityPolicy.Domain.Documents;
 using SecurityPolicy.Domain.Entities;
 using SecurityPolicy.Domain.Identity;
+using SecurityPolicy.Domain.Processing;
 
 namespace SecurityPolicy.Infrastructure.Persistence;
 
@@ -22,6 +23,10 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
     public DbSet<DocumentVersion> DocumentVersions => Set<DocumentVersion>();
     public DbSet<DocumentPermission> DocumentPermissions => Set<DocumentPermission>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+    public DbSet<DocumentProcessingJob> ProcessingJobs => Set<DocumentProcessingJob>();
+    public DbSet<DocumentProcessingResult> ProcessingResults => Set<DocumentProcessingResult>();
+    public DbSet<ExtractedContentBlock> ContentBlocks => Set<ExtractedContentBlock>();
+    public DbSet<DocumentChunk> DocumentChunks => Set<DocumentChunk>();
 
     public async Task AcquireAdministratorChangeLockAsync(CancellationToken cancellationToken)
     {

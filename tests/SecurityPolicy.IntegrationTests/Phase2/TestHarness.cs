@@ -62,6 +62,7 @@ public sealed class PortalApiFactory(string connectionString, Action<IWebHostBui
     public string Scratch { get; } = Path.Combine(Path.GetTempPath(), "spi-tests", Guid.NewGuid().ToString("N"));
     public string StorageRoot => Path.Combine(Scratch, "documents");
     public CapturingEmailSender Email { get; } = new();
+    public CapturingLoggerProvider Logs { get; } = new();
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -74,11 +75,16 @@ public sealed class PortalApiFactory(string connectionString, Action<IWebHostBui
         builder.UseSetting("RateLimiting:LoginPermitsPerMinute", "1000");
         builder.UseSetting("RateLimiting:PasswordResetPermitsPer15Minutes", "1000");
         builder.UseSetting("RateLimiting:AccountTokenPermitsPer15Minutes", "1000");
+        // Phase 3: the background worker is off unless a test enables it, so earlier tests stay deterministic.
+        builder.UseSetting("DocumentProcessing:Enabled", "false");
+        builder.UseSetting("DocumentProcessing:PollIntervalSeconds", "1");
+        builder.UseSetting("DocumentProcessing:LeaseDurationSeconds", "30");
         configure?.Invoke(builder);
         builder.ConfigureTestServices(services =>
         {
             services.RemoveAll<IEmailSender>();
             services.AddSingleton<IEmailSender>(Email);
+            services.AddSingleton<Microsoft.Extensions.Logging.ILoggerProvider>(Logs);
         });
     }
 
@@ -115,6 +121,13 @@ public sealed class PortalApiFactory(string connectionString, Action<IWebHostBui
     public override async ValueTask DisposeAsync()
     {
         await base.DisposeAsync();
+        // Each test database has its own connection pool; close its idle connections so a long run does not exhaust
+        // the disposable server's connection limit (53300 "too many clients").
+        using (var connection = new Npgsql.NpgsqlConnection(connectionString))
+        {
+            Npgsql.NpgsqlConnection.ClearPool(connection);
+        }
+
         TestFolders.TryDelete(Scratch);
     }
 }
@@ -267,5 +280,30 @@ public static class SampleFiles
     {
         using var writer = new StreamWriter(zip.CreateEntry(name).Open(), new UTF8Encoding(false));
         writer.Write(content);
+    }
+}
+
+/// <summary>Captures every formatted log message so tests can prove that document text never reaches the logs.</summary>
+public sealed class CapturingLoggerProvider : Microsoft.Extensions.Logging.ILoggerProvider
+{
+    private readonly ConcurrentQueue<string> messages = new();
+
+    public IReadOnlyCollection<string> Messages => messages;
+
+    public Microsoft.Extensions.Logging.ILogger CreateLogger(string categoryName) => new Logger(categoryName, messages);
+
+    public void Dispose()
+    {
+    }
+
+    private sealed class Logger(string category, ConcurrentQueue<string> sink) : Microsoft.Extensions.Logging.ILogger
+    {
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+
+        public bool IsEnabled(Microsoft.Extensions.Logging.LogLevel logLevel) => true;
+
+        public void Log<TState>(Microsoft.Extensions.Logging.LogLevel logLevel, Microsoft.Extensions.Logging.EventId eventId, TState state,
+            Exception? exception, Func<TState, Exception?, string> formatter) =>
+            sink.Enqueue($"{logLevel} {category}: {formatter(state, exception)} {exception?.GetType().Name} {exception?.Message}");
     }
 }

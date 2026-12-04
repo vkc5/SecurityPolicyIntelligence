@@ -73,6 +73,7 @@ public partial class Program
         builder.Services.AddApplication();
         builder.Services.AddInfrastructure(builder.Configuration);
         builder.Services.AddDocumentProcessingWorker();
+        builder.Services.AddAiWorkers();
 
         // Identity token providers (invitation, reset, verification) are data-protected: keys must survive
         // restarts or every outstanding emailed link would break.
@@ -167,6 +168,7 @@ public partial class Program
         int loginPermits = limits.GetValue("LoginPermitsPerMinute", 10);
         int resetPermits = limits.GetValue("PasswordResetPermitsPer15Minutes", 5);
         int tokenPermits = limits.GetValue("AccountTokenPermitsPer15Minutes", 20);
+        int assistantPermits = builder.Configuration.GetValue("Ai:Assistant:RequestsPerMinutePerUser", 6);
 
         builder.Services.AddRateLimiter(options =>
         {
@@ -174,6 +176,10 @@ public partial class Program
             options.AddPolicy(RateLimitPolicies.Login, context => Partition(context, loginPermits, TimeSpan.FromMinutes(1)));
             options.AddPolicy(RateLimitPolicies.PasswordReset, context => Partition(context, resetPermits, TimeSpan.FromMinutes(15)));
             options.AddPolicy(RateLimitPolicies.Tokens, context => Partition(context, tokenPermits, TimeSpan.FromMinutes(15)));
+            // AI requests are expensive (GPU): limited per authenticated user (the API identity, never a client header).
+            options.AddPolicy(RateLimitPolicies.Assistant, context => RateLimitPartition.GetFixedWindowLimiter(
+                "user:" + (context.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? context.Connection.RemoteIpAddress?.ToString() ?? "unknown"),
+                _ => new FixedWindowRateLimiterOptions { PermitLimit = assistantPermits, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
             options.OnRejected = async (context, cancellationToken) =>
             {
                 if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out TimeSpan retryAfter))

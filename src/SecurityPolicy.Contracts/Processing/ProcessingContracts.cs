@@ -52,7 +52,9 @@ public sealed record ProcessingVersionRowResponse(
     string? FailureCode,
     ProcessingActions Actions,
     string? ActivePipelineVersion = null,
-    bool IsOutdated = false);
+    bool IsOutdated = false,
+    string? TextCoverage = null,
+    string? OcrStatus = null);
 
 /// <summary>Which administrator actions are valid for a version right now (the API re-checks every action).</summary>
 public sealed record ProcessingActions(bool CanSchedule, bool CanRetry, bool CanReprocess, bool CanCancel);
@@ -97,7 +99,13 @@ public sealed record ProcessingResultResponse(
     string? DetectedTitle = null,
     string? DeclaredIdentifier = null,
     string? DeclaredVersion = null,
-    bool IsCurrentPipeline = true);
+    bool IsCurrentPipeline = true,
+    string TextCoverage = "Full",
+    string OcrStatus = "NotRequired",
+    IReadOnlyList<int>? OcrPages = null,
+    double? OcrMeanConfidence = null,
+    string? OcrEngine = null,
+    int? OcrMilliseconds = null);
 
 public sealed record ProcessingVersionDetailsResponse(
     ProcessingVersionRowResponse Summary,

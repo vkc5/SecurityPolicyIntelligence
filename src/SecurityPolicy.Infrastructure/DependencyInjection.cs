@@ -1,11 +1,16 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Npgsql;
 using SecurityPolicy.Application.Abstractions;
+using SecurityPolicy.Application.Ai;
 using SecurityPolicy.Application.Common;
+using SecurityPolicy.Application.Indexing;
+using SecurityPolicy.Application.Retrieval;
+using SecurityPolicy.Infrastructure.Ai;
 using SecurityPolicy.Application.Processing;
 using SecurityPolicy.Domain.Identity;
 using SecurityPolicy.Infrastructure.Email;
@@ -39,9 +44,22 @@ public static class DependencyInjection
             throw new InvalidOperationException("ConnectionStrings:Database requires a valid host, database, username and password.");
         }
 
-        // A scoped factory gives audit writes their own context while request services share one.
-        services.AddDbContextFactory<ApplicationDbContext>(options =>
-            options.UseNpgsql(connectionString, provider => provider.CommandTimeout(10)), ServiceLifetime.Scoped);
+        // One data source per host for EF Core and the raw-SQL search primitives, with the pgvector type registered
+        // (Phase 4). It is disposed with the host, which closes its pooled connections.
+        services.AddSingleton(_ =>
+        {
+            var builder = new NpgsqlDataSourceBuilder(connectionString);
+            builder.UseVector();
+            return builder.Build();
+        });
+
+        // A scoped factory gives audit writes their own context while request services share one. EF Core builds one
+        // internal service provider per data source: one per process in production. Only test runs that start many
+        // hosts exceed EF's threshold of twenty, so that diagnostic is logged rather than thrown.
+        services.AddDbContextFactory<ApplicationDbContext>((provider, options) => options
+                .UseNpgsql(provider.GetRequiredService<NpgsqlDataSource>(), npgsql => npgsql.CommandTimeout(10).UseVector())
+                .ConfigureWarnings(warnings => warnings.Log(CoreEventId.ManyServiceProvidersCreatedWarning)),
+            ServiceLifetime.Scoped);
         services.AddScoped(provider => provider.GetRequiredService<IDbContextFactory<ApplicationDbContext>>().CreateDbContext());
         services.AddScoped<IApplicationDbContext>(provider => provider.GetRequiredService<ApplicationDbContext>());
         services.AddScoped<IDatabaseReadiness, DatabaseReadiness>();
@@ -61,6 +79,66 @@ public static class DependencyInjection
         services.AddScoped<IProcessingJobQueue, ProcessingJobQueue>();
         services.AddSingleton<IDocumentTextExtractor, PdfTextExtractor>();
         services.AddSingleton<IDocumentTextExtractor, DocxTextExtractor>();
+        services.AddSingleton<IOcrEngine, LocalOcrEngine>();
+        AddAi(services, configuration);
+        return services;
+    }
+
+    /// <summary>
+    /// Phase 4 AI services. Providers are chosen from configuration: Ollama (local runtime, default) or the
+    /// deterministic test providers (automated tests only, rejected by validation unless explicitly allowed).
+    /// The HTTP handler ignores system proxies and redirects, so prompts go only to the configured endpoint.
+    /// </summary>
+    private static void AddAi(IServiceCollection services, IConfiguration configuration)
+    {
+        AiOptions ai = configuration.GetSection(AiOptions.SectionName).Get<AiOptions>() ?? new AiOptions();
+        services.AddHttpClient<OllamaClient>(http =>
+            {
+                http.BaseAddress = new Uri(ai.Ollama.BaseUrl.TrimEnd('/') + "/");
+                http.Timeout = Timeout.InfiniteTimeSpan; // per-request timeouts are applied by the client
+            })
+            .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { UseProxy = false, AllowAutoRedirect = false })
+            .SetHandlerLifetime(TimeSpan.FromMinutes(10));
+
+        if (ai.Embedding.Provider == AiOptions.TestProvider)
+        {
+            services.AddSingleton<TestEmbeddingProvider>();
+            services.AddSingleton<IEmbeddingProvider>(provider => provider.GetRequiredService<TestEmbeddingProvider>());
+        }
+        else
+        {
+            services.AddScoped<IEmbeddingProvider, OllamaEmbeddingProvider>();
+        }
+
+        if (ai.Generation.Provider == AiOptions.TestProvider)
+        {
+            services.AddSingleton<TestChatProvider>();
+            services.AddSingleton<IChatCompletionProvider>(provider => provider.GetRequiredService<TestChatProvider>());
+        }
+        else
+        {
+            services.AddScoped<IChatCompletionProvider, OllamaChatProvider>();
+        }
+
+        if (ai.Embedding.Provider == AiOptions.TestProvider && ai.Generation.Provider == AiOptions.TestProvider)
+        {
+            services.AddSingleton<IAiHealthProbe, TestHealthProbe>();
+        }
+        else
+        {
+            services.AddScoped<IAiHealthProbe, OllamaHealthProbe>();
+        }
+
+        services.AddSingleton<ISearchIndex, PostgresSearchIndex>();
+        services.AddScoped<IEmbeddingJobQueue, EmbeddingJobQueue>();
+        services.AddSingleton<IEmbeddingSignal, EmbeddingSignal>();
+    }
+
+    /// <summary>Hosts the Phase 4 background workers (embedding indexing and conversation retention).</summary>
+    public static IServiceCollection AddAiWorkers(this IServiceCollection services)
+    {
+        services.AddHostedService<EmbeddingIndexingWorker>();
+        services.AddHostedService<ConversationRetentionWorker>();
         return services;
     }
 
@@ -83,6 +161,8 @@ public static class DependencyInjection
         services.AddSingleton<IValidateOptions<DocumentProcessingOptions>, DocumentProcessingOptionsValidator>();
         services.AddOptions<DocumentProcessingOptions>().BindConfiguration(DocumentProcessingOptions.SectionName).ValidateOnStart();
         services.AddOptions<DocumentStorageOptions>().BindConfiguration(DocumentStorageOptions.SectionName);
+        services.AddSingleton<IValidateOptions<AiOptions>, AiOptionsValidator>();
+        services.AddOptions<AiOptions>().BindConfiguration(AiOptions.SectionName).ValidateOnStart();
         // Email is optional: missing or invalid settings never block startup; sends report NotConfigured.
         services.AddOptions<EmailOptions>().BindConfiguration(EmailOptions.SectionName);
     }

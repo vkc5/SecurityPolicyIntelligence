@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using SecurityPolicy.Contracts.Administration;
+using SecurityPolicy.Domain.Ai;
 using SecurityPolicy.Domain.Audit;
 using SecurityPolicy.Domain.Documents;
 using SecurityPolicy.Domain.Identity;
@@ -25,6 +26,11 @@ public interface IApplicationDbContext
     DbSet<DocumentProcessingResult> ProcessingResults { get; }
     DbSet<ExtractedContentBlock> ContentBlocks { get; }
     DbSet<DocumentChunk> DocumentChunks { get; }
+    DbSet<EmbeddingJob> EmbeddingJobs { get; }
+    DbSet<ChunkEmbedding> ChunkEmbeddings { get; }
+    DbSet<Conversation> Conversations { get; }
+    DbSet<ConversationMessage> ConversationMessages { get; }
+    DbSet<MessageCitation> MessageCitations { get; }
     DatabaseFacade Database { get; }
     Microsoft.EntityFrameworkCore.ChangeTracking.ChangeTracker ChangeTracker { get; }
 

@@ -23,7 +23,8 @@ public sealed record DocumentQuery(
 public sealed record DocumentUpload(Stream Content, string? FileName, string? ContentType);
 
 public sealed record CreateDocumentCommand(
-    string Title, string? Description, Guid CategoryId, string Classification, string? ChangeNote, DocumentUpload File);
+    string Title, string? Description, Guid CategoryId, string Classification, string? ChangeNote, DocumentUpload File,
+    string? PublicationIdentifier = null, IReadOnlyList<string>? AlternativeIdentifiers = null);
 
 public sealed record DocumentDownload(Stream Content, string ContentType, string FileName, long Length, string Sha256);
 
@@ -73,6 +74,8 @@ internal sealed class DocumentService(
         {
             documents = documents.Where(d => d.Title.ToUpper().Contains(term) ||
                 (d.Description != null && d.Description.ToUpper().Contains(term)) ||
+                (d.PublicationIdentifier != null && d.PublicationIdentifier.ToUpper().Contains(term)) ||
+                d.AlternativeIdentifiers.Any(a => a.ToUpper().Contains(term)) ||
                 d.Category!.Name.ToUpper().Contains(term) ||
                 (d.CurrentVersion != null && d.CurrentVersion.OriginalFileName.ToUpper().Contains(term)));
         }
@@ -123,7 +126,8 @@ internal sealed class DocumentService(
             r.Document.Classification.ToString(), r.Document.Status.ToString(), r.VersionNumber, r.FileName, r.FileSize,
             r.Document.CreatedAtUtc, r.Document.UpdatedAtUtc,
             DocumentAccessPolicy.Evaluate(r.Document, grants[r.Document.Id], subject).ToString(),
-            subject.IsAdministrator && r.Document.CurrentVersionId is { } current ? processing.GetValueOrDefault(current, "NotScheduled") : null)).ToList(),
+            subject.IsAdministrator && r.Document.CurrentVersionId is { } current ? processing.GetValueOrDefault(current, "NotScheduled") : null,
+            r.Document.PublicationIdentifier)).ToList(),
             page, pageSize, total);
     }
 
@@ -170,6 +174,7 @@ internal sealed class DocumentService(
         try
         {
             document = new Document(command.Title, command.Description, command.CategoryId, subject.UserId, classification, clock.GetUtcNow());
+            document.SetPublicationIdentifiers(command.PublicationIdentifier, command.AlternativeIdentifiers, clock.GetUtcNow());
         }
         catch (ArgumentException exception)
         {
@@ -252,10 +257,19 @@ internal sealed class DocumentService(
             return Errors.Validation("Choose an existing category.", "CategoryId");
         }
 
-        var before = new { document.Title, document.CategoryId, document.Classification, document.Description };
+        var before = new
+        {
+            document.Title,
+            document.CategoryId,
+            document.Classification,
+            document.Description,
+            document.PublicationIdentifier,
+            Alternatives = string.Join("\n", document.AlternativeIdentifiers)
+        };
         try
         {
             document.UpdateMetadata(request.Title, request.Description, request.CategoryId, classification, clock.GetUtcNow());
+            document.SetPublicationIdentifiers(request.PublicationIdentifier, request.AlternativeIdentifiers, clock.GetUtcNow());
         }
         catch (ArgumentException exception)
         {
@@ -268,6 +282,8 @@ internal sealed class DocumentService(
         if (before.Description != document.Description) { changed.Add("description"); }
         if (before.CategoryId != document.CategoryId) { changed.Add("category"); }
         if (before.Classification != document.Classification) { changed.Add("classification"); }
+        if (before.PublicationIdentifier != document.PublicationIdentifier) { changed.Add("publicationIdentifier"); }
+        if (before.Alternatives != string.Join("\n", document.AlternativeIdentifiers)) { changed.Add("alternativeIdentifiers"); }
         await audit.RecordAsync(AuditActions.DocumentUpdated, AuditOutcome.Success, "Document", id.ToString(),
             new Dictionary<string, string?>
             {
@@ -711,7 +727,7 @@ internal sealed class DocumentService(
             document.OwnerUserId, names.GetValueOrDefault(document.OwnerUserId, "Unknown user"),
             document.CreatedAtUtc, document.UpdatedAtUtc, document.ArchivedAtUtc, level.ToString(),
             level >= DocumentAccessLevel.Download, level == DocumentAccessLevel.Manage,
-            versions.FirstOrDefault(v => v.IsCurrent), versions);
+            versions.FirstOrDefault(v => v.IsCurrent), versions, document.PublicationIdentifier, document.AlternativeIdentifiers);
     }
 
     private async Task<DocumentPermissionsResponse> ToPermissionsAsync(Document document, CancellationToken cancellationToken)
@@ -755,6 +771,8 @@ internal sealed class DocumentService(
             "categoryId" => "CategoryId",
             "classification" => "Classification",
             "changeNote" => "ChangeNote",
+            "identifier" => "PublicationIdentifier",
+            "alternatives" => "AlternativeIdentifiers",
             _ => "File"
         };
         return Errors.Validation(exception.Message.Split(" (Parameter")[0], field);

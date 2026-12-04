@@ -25,9 +25,20 @@ public static class DependencyInjection
         services.AddScoped<IAccessSubjectResolver, AccessSubjectResolver>();
         services.AddScoped<ICategoryService, CategoryService>();
         services.AddScoped<IDocumentService, DocumentService>();
+        services.AddScoped<IDocumentDeletionService, DocumentDeletionService>();
         services.AddScoped<IDashboardService, DashboardService>();
         services.AddScoped<IProcessingService, ProcessingService>();
         services.AddScoped<IDocumentProcessor, DocumentProcessor>();
+
+        // Phase 4: indexing, hybrid retrieval, grounded answers.
+        services.AddScoped<Indexing.IEmbeddingIndexer, Indexing.EmbeddingIndexer>();
+        services.AddScoped<Indexing.IIndexingService, Indexing.IndexingService>();
+        services.AddScoped<Retrieval.IRetrievalScopeResolver, Retrieval.RetrievalScopeResolver>();
+        services.AddScoped<Retrieval.IRetrievalService, Retrieval.RetrievalService>();
+        services.AddScoped<Assistant.IAssistantService, Assistant.AssistantService>();
+        services.AddScoped<Assistant.IQueryUnderstandingService, Assistant.QueryUnderstandingService>();
+        services.AddScoped<Ai.IAiStatusService, Ai.AiStatusService>();
+        services.AddSingleton<Assistant.GenerationGate>();
         return services;
     }
 }

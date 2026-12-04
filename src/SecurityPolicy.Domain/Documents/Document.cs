@@ -70,6 +70,8 @@ public sealed class Document
 {
     public const int TitleMaxLength = 200;
     public const int DescriptionMaxLength = 2000;
+    public const int PublicationIdentifierMaxLength = 100;
+    public const int MaximumAlternativeIdentifiers = 10;
 
     private readonly List<DocumentVersion> versions = [];
     private readonly List<DocumentPermission> permissions = [];
@@ -100,6 +102,16 @@ public sealed class Document
     public DateTimeOffset UpdatedAtUtc { get; private set; }
     public DateTimeOffset? ArchivedAtUtc { get; private set; }
 
+    /// <summary>
+    /// The identifier the publication itself uses (e.g. "NIST SP 800-61 Rev. 3", "RFC 9325", "ECC-2:2024"), set by an
+    /// administrator. Distinct from control identifiers inside the document, from <see cref="DocumentVersion.VersionNumber"/>
+    /// (the system's version) and from identifiers detected in the text. Used to recognize the publication in questions.
+    /// </summary>
+    public string? PublicationIdentifier { get; private set; }
+
+    /// <summary>Other names of the same publication (abbreviations, revision spellings), e.g. "SP 800-61r3", "CSF 2.0".</summary>
+    public string[] AlternativeIdentifiers { get; private set; } = [];
+
     public IReadOnlyCollection<DocumentVersion> Versions => versions;
     public IReadOnlyCollection<DocumentPermission> Permissions => permissions;
 
@@ -123,6 +135,39 @@ public sealed class Document
         UpdatedAtUtc = now;
     }
 
+    /// <summary>
+    /// Sets the publication identifier and its alternatives (trimmed; blanks and case-insensitive duplicates removed;
+    /// each at most <see cref="PublicationIdentifierMaxLength"/> characters, at most <see cref="MaximumAlternativeIdentifiers"/>).
+    /// </summary>
+    public void SetPublicationIdentifiers(string? identifier, IEnumerable<string>? alternatives, DateTimeOffset now)
+    {
+        string? primary = Text.Optional(identifier, PublicationIdentifierMaxLength, nameof(identifier));
+        var unique = new List<string>();
+        foreach (string? value in alternatives ?? [])
+        {
+            string? alternative = Text.Optional(value, PublicationIdentifierMaxLength, nameof(alternatives));
+            if (alternative is not null && !string.Equals(alternative, primary, StringComparison.OrdinalIgnoreCase) &&
+                !unique.Contains(alternative, StringComparer.OrdinalIgnoreCase))
+            {
+                unique.Add(alternative);
+            }
+        }
+
+        if (unique.Count > MaximumAlternativeIdentifiers)
+        {
+            throw new ArgumentOutOfRangeException(nameof(alternatives), $"At most {MaximumAlternativeIdentifiers} alternative identifiers are allowed.");
+        }
+
+        if (primary is null && unique.Count > 0)
+        {
+            throw new ArgumentException("Enter the publication identifier before alternative identifiers.", nameof(identifier));
+        }
+
+        PublicationIdentifier = primary;
+        AlternativeIdentifiers = [.. unique];
+        UpdatedAtUtc = now;
+    }
+
     /// <summary>Version numbers are assigned by the caller from the database maximum plus one.</summary>
     public DocumentVersion AddVersion(int versionNumber, string originalFileName, string storedFileIdentifier,
         string contentType, long fileSizeBytes, string sha256, Guid uploadedByUserId, string? changeNote, DateTimeOffset now)
@@ -143,6 +188,9 @@ public sealed class Document
         ArchivedAtUtc = now;
         UpdatedAtUtc = now;
     }
+
+    /// <summary>Permanent deletion is allowed only for archived documents (archive first, then delete).</summary>
+    public bool CanBeDeleted => Status == DocumentStatus.Archived;
 
     public void Restore(DateTimeOffset now)
     {

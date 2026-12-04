@@ -1,0 +1,13 @@
+# Optional NVIDIA GPU acceleration for the local AI runtime. Use together with docker-compose.yml:
+#   docker compose -f docker-compose.yml -f docker-compose.gpu.yml --profile ai up -d ollama
+# Requires an NVIDIA driver with Docker GPU support (Docker Desktop + WSL2 on Windows, or the NVIDIA Container
+# Toolkit on Linux). Without it, omit this file: Ollama then runs on the CPU (much slower generation).
+services:
+  ollama:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]

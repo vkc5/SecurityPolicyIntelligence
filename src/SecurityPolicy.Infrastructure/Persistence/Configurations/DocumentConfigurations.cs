@@ -28,11 +28,19 @@ public sealed class DocumentConfiguration : IEntityTypeConfiguration<Document>
     public void Configure(EntityTypeBuilder<Document> builder)
     {
         builder.ToTable("Documents", table =>
-            table.HasCheckConstraint("CK_Documents_Title_NotBlank", "length(btrim(\"Title\")) > 0"));
+        {
+            table.HasCheckConstraint("CK_Documents_Title_NotBlank", "length(btrim(\"Title\")) > 0");
+            table.HasCheckConstraint("CK_Documents_PublicationIdentifier_NotBlank",
+                "\"PublicationIdentifier\" IS NULL OR length(btrim(\"PublicationIdentifier\")) > 0");
+            table.HasCheckConstraint("CK_Documents_AlternativeIdentifiers",
+                $"cardinality(\"AlternativeIdentifiers\") <= {Document.MaximumAlternativeIdentifiers} AND (\"PublicationIdentifier\" IS NOT NULL OR cardinality(\"AlternativeIdentifiers\") = 0)");
+        });
         builder.HasKey(d => d.Id);
         builder.Property(d => d.Id).ValueGeneratedNever();
         builder.Property(d => d.Title).HasMaxLength(Document.TitleMaxLength).IsRequired();
         builder.Property(d => d.Description).HasMaxLength(Document.DescriptionMaxLength);
+        builder.Property(d => d.PublicationIdentifier).HasMaxLength(Document.PublicationIdentifierMaxLength);
+        builder.Property(d => d.AlternativeIdentifiers).HasColumnType("text[]").HasDefaultValueSql("'{}'::text[]").IsRequired();
         builder.Property(d => d.Classification).HasConversion<string>().HasMaxLength(20).IsRequired();
         builder.Property(d => d.Status).HasConversion<string>().HasMaxLength(20).IsRequired();
 

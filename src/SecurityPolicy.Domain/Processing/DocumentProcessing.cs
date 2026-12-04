@@ -24,7 +24,33 @@ public enum ProcessingStage
     Normalizing = 3,
     Chunking = 4,
     Persisting = 5,
-    Completed = 6
+    Completed = 6,
+    RecognizingText = 7
+}
+
+/// <summary>Outcome of optical character recognition for a processing result.</summary>
+public enum OcrStatus
+{
+    /// <summary>No page needed OCR (or the file is not a PDF).</summary>
+    NotRequired = 0,
+
+    /// <summary>Every page that needed OCR was recognized.</summary>
+    Completed = 1,
+
+    /// <summary>Some pages were recognized; others failed, exceeded a limit or produced no usable text.</summary>
+    Partial = 2,
+
+    /// <summary>OCR could not recognize the pages (engine error, timeout or memory limit).</summary>
+    Failed = 3,
+
+    /// <summary>Pages need OCR but OCR is disabled in the configuration.</summary>
+    Disabled = 4,
+
+    /// <summary>Pages need OCR but the OCR engine or its language data is not installed.</summary>
+    Unavailable = 5,
+
+    /// <summary>OCR ran without errors but the image pages contain no recognizable text (photos, diagrams, decoration).</summary>
+    NoTextFound = 6
 }
 
 /// <summary>Why a job was created.</summary>
@@ -295,7 +321,7 @@ public sealed class DocumentProcessingResult
     public DocumentProcessingResult(Guid documentId, Guid documentVersionId, Guid jobId, int generation, string pipelineVersion,
         string extractionEngine, string extractionEngineVersion, int? pageCount, int characterCount, int estimatedTokenCount,
         int contentBlockCount, int chunkCount, string[] warnings, int[] pagesRequiringOcr, DateTimeOffset now,
-        DetectedDocumentMetadata? metadata = null)
+        DetectedDocumentMetadata? metadata = null, OcrSummary? ocr = null)
     {
         Id = Guid.NewGuid();
         DocumentId = documentId;
@@ -315,6 +341,11 @@ public sealed class DocumentProcessingResult
         DetectedTitle = Truncate(metadata?.Title, DetectedDocumentMetadata.TitleMaxLength);
         DeclaredIdentifier = Truncate(metadata?.DeclaredIdentifier, DetectedDocumentMetadata.IdentifierMaxLength);
         DeclaredVersion = Truncate(metadata?.DeclaredVersion, DetectedDocumentMetadata.VersionMaxLength);
+        OcrStatus = ocr?.Status ?? OcrStatus.NotRequired;
+        OcrPages = ocr?.Pages ?? [];
+        OcrMeanConfidence = ocr?.MeanConfidence;
+        OcrEngine = Truncate(ocr?.Engine, OcrSummary.EngineMaxLength);
+        OcrMilliseconds = ocr?.Milliseconds;
         IsActive = true;
         CreatedAtUtc = now;
     }
@@ -333,7 +364,20 @@ public sealed class DocumentProcessingResult
     public int ContentBlockCount { get; private set; }
     public int ChunkCount { get; private set; }
     public string[] Warnings { get; private set; } = [];
+    /// <summary>Pages detected as images or images of text (pipeline 2.3+), whether or not OCR later recognized them.</summary>
     public int[] PagesRequiringOcr { get; private set; } = [];
+
+    /// <summary>OCR outcome (pipeline 3.0+); NotRequired for earlier results.</summary>
+    public OcrStatus OcrStatus { get; private set; }
+
+    /// <summary>Pages whose text in this result comes (partly) from OCR.</summary>
+    public int[] OcrPages { get; private set; } = [];
+
+    /// <summary>Mean word confidence (0–100) of the OCR text that was kept; an indicator, not a guarantee of correctness.</summary>
+    public double? OcrMeanConfidence { get; private set; }
+
+    public string? OcrEngine { get; private set; }
+    public int? OcrMilliseconds { get; private set; }
 
     /// <summary>Title detected in the document text (Title style or title typography); null when not detected and for pipeline 1.0 results.</summary>
     public string? DetectedTitle { get; private set; }
@@ -361,6 +405,14 @@ public sealed class DocumentProcessingResult
         string.IsNullOrWhiteSpace(value) ? null : value.Length <= max ? value : value[..max];
 }
 
+/// <summary>OCR facts recorded on a processing result.</summary>
+public sealed record OcrSummary(OcrStatus Status, int[] Pages, double? MeanConfidence, string? Engine, int? Milliseconds)
+{
+    public const int EngineMaxLength = 100;
+
+    public static OcrSummary NotRequired { get; } = new(OcrStatus.NotRequired, [], null, null, null);
+}
+
 /// <summary>Document-level facts found in the extracted text. Every value is optional and only set when detected reliably.</summary>
 public sealed record DetectedDocumentMetadata(string? Title, string? DeclaredIdentifier, string? DeclaredVersion)
 {
@@ -381,11 +433,12 @@ public sealed class ExtractedContentBlock
 
     public ExtractedContentBlock(Guid resultId, int blockIndex, ContentBlockType blockType, string text, int? pageNumber,
         int? headingLevel, string? sectionHeading, string[] headingPath, int? paragraphIndex, int? tableIndex, int? rowIndex,
-        int startOffset, int endOffset, bool isTableHeader = false)
+        int startOffset, int endOffset, bool isTableHeader = false, double? ocrConfidence = null)
     {
         Id = Guid.NewGuid();
         ResultId = resultId;
         BlockIndex = blockIndex;
+        OcrConfidence = ocrConfidence;
         IsTableHeader = isTableHeader;
         BlockType = blockType;
         Text = text;
@@ -416,6 +469,9 @@ public sealed class ExtractedContentBlock
     /// <summary>True for a table row holding column headers (Word's "repeat header row" flag, otherwise the first row).</summary>
     public bool IsTableHeader { get; private set; }
 
+    /// <summary>Mean OCR word confidence (0–100) when the block was recognized by OCR; null for text read from the file.</summary>
+    public double? OcrConfidence { get; private set; }
+
     public int StartOffset { get; private set; }
     public int EndOffset { get; private set; }
 }
@@ -433,8 +489,9 @@ public sealed class DocumentChunk
         int estimatedTokenCount, string? sectionHeading, string[] headingPath, int? startPage, int? endPage,
         int firstBlockIndex, int lastBlockIndex, int? firstParagraphIndex, int? lastParagraphIndex,
         int startOffset, int endOffset, string contentHash, string pipelineVersion, DateTimeOffset now,
-        ChunkStructure? structure = null)
+        ChunkStructure? structure = null, double? ocrConfidence = null)
     {
+        OcrConfidence = ocrConfidence;
         Id = Guid.NewGuid();
         ResultId = resultId;
         DocumentId = documentId;
@@ -443,7 +500,10 @@ public sealed class DocumentChunk
         Generation = generation;
         ChunkIndex = chunkIndex;
         Text = text;
-        CharacterCount = text.Length;
+        // Unicode code points, the unit PostgreSQL's length() uses in CK_DocumentChunks_Text. string.Length counts
+        // UTF-16 units and would count a supplementary-plane character (e.g. mathematical italic letters in formulae)
+        // twice, so such chunks were rejected. Offsets (StartOffset/EndOffset) stay UTF-16 indexes into the text.
+        CharacterCount = text.EnumerateRunes().Count();
         EstimatedTokenCount = estimatedTokenCount;
         SectionHeading = sectionHeading;
         HeadingPath = headingPath;
@@ -481,6 +541,14 @@ public sealed class DocumentChunk
     public int EndOffset { get; private set; }
     public string ContentHash { get; private set; } = string.Empty;
     public string PipelineVersion { get; private set; } = string.Empty;
+
+    /// <summary>
+    /// Lowest OCR confidence (0–100) of the OCR-recognized blocks the chunk contains; null when all its text was read
+    /// from the file. OCR text may contain recognition errors, so citations of such chunks are labelled.
+    /// </summary>
+    public double? OcrConfidence { get; private set; }
+
+    public bool IsOcrDerived => OcrConfidence is not null;
 
     /// <summary>
     /// Every section and table the chunk covers, with exact offsets (pipeline 2.0 and later). Null for chunks

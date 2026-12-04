@@ -10,7 +10,7 @@
             <label class="form-label" for="search">Search</label>
             <div class="search-input">
                 @Html.Icon("search", "icon-sm")
-                <input class="form-control" id="search" name="search" type="search" value="@f.Search" placeholder="Title, description, category or file name" />
+                <input class="form-control" id="search" name="search" type="search" value="@f.Search" placeholder="Title, identifier, description, category or file name" />
             </div>
         </div>
         <div class="form-field">
@@ -88,6 +88,7 @@
                         <tr>
                             <td>
                                 <a class="cell-primary" asp-area="@detailsArea" asp-controller="Documents" asp-action="Details" asp-route-id="@d.Id">@d.Title</a>
+                                @if (!string.IsNullOrWhiteSpace(d.PublicationIdentifier)) { <span class="cell-sub" dir="auto">@d.PublicationIdentifier</span> }
                                 @if (!string.IsNullOrWhiteSpace(d.Description)) { <span class="cell-sub">@(d.Description.Length > 90 ? d.Description[..90] + "…" : d.Description)</span> }
                             </td>
                             <td>@d.CategoryName</td>

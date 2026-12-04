@@ -1,0 +1,91 @@
+@model DiagnosticsViewModel
+@{
+    ViewData["Title"] = "Retrieval diagnostics";
+    ViewData["Breadcrumbs"] = QueryUrls.Crumbs(("Dashboard", "/Dashboard"), ("AI and indexing", "/Admin/Ai"), ("Retrieval diagnostics", null));
+    var r = Model.Result;
+}
+<header class="page-header">
+    <div>
+        <span class="eyebrow">Administration</span>
+        <h1>Retrieval diagnostics</h1>
+        <p>See which evidence the assistant would retrieve for a question, and why. No answer is generated. The search runs with your administrator access (all active documents); employees only ever retrieve documents they can read.</p>
+    </div>
+    <div class="page-actions"><a class="btn btn-outline" asp-action="Index">@Html.Icon("arrow-left") AI and indexing</a></div>
+</header>
+
+<section class="card" aria-labelledby="question-heading">
+    <div class="card-header"><h2 id="question-heading">Question</h2></div>
+    <div class="card-body">
+        <form method="post" asp-action="Diagnostics" data-loading class="stack">
+            <label class="form-label" asp-for="Form.Question">Question</label>
+            <textarea class="form-control" asp-for="Form.Question" rows="2" maxlength="1000" dir="auto" required></textarea>
+            <span class="field-error" asp-validation-for="Form.Question"></span>
+            <label class="check">
+                <input type="checkbox" asp-for="Form.UseQueryUnderstanding" />
+                <span>Interpret the question with the local model first, as the assistant does (resolves wording, language and named documents; takes about a second)</span>
+            </label>
+            <div><button type="submit" class="btn btn-primary" data-loading-text="Searching…">@Html.Icon("search") Run retrieval</button></div>
+        </form>
+    </div>
+</section>
+
+@if (r is not null)
+{
+    <section class="card mt-6" aria-labelledby="summary-heading">
+        <div class="card-header"><h2 id="summary-heading">Summary</h2><span class="xsmall muted">@r.TotalMilliseconds ms total</span></div>
+        <div class="card-body">
+            <dl class="dl">
+                @if (r.Interpretation is { } i)
+                {
+                    <dt>Interpreted as</dt><dd dir="auto">@i.StandaloneQuestion <span class="xsmall muted">(@i.Intent@(i.Task == "None" ? "" : " / " + i.Task)@(i.Broad ? ", broad" : "")@(i.AsksForMetadata ? ", document details" : "")@(i.UsedModel ? "" : ", deterministic fallback") · @i.Milliseconds ms)</span></dd>
+                    <dt>Additional searches</dt><dd dir="auto">@(i.SearchQueries.Count == 0 ? "None" : string.Join(" · ", i.SearchQueries))</dd>
+                    <dt>Answer language</dt><dd>@(i.AnswerLanguage == "ar" ? "Arabic" : "English")</dd>
+                }
+                <dt>Documents named</dt><dd>@(r.FocusDocuments is { Count: > 0 } focus ? string.Join(", ", focus) + " (ranked first; at most a few passages from other documents)" : "None")</dd>
+                <dt>Identifiers detected</dt><dd>@(r.DetectedIdentifiers.Count == 0 ? "None" : string.Join(", ", r.DetectedIdentifiers))</dd>
+                <dt>Language</dt><dd>@(r.DetectedLanguage == "ar" ? "Arabic" : "English / other")</dd>
+                <dt>Authorized scope</dt><dd>@r.AuthorizedDocuments document(s), @r.AuthorizedChunks chunk(s), @r.EmbeddedAuthorizedChunks with vectors in <code>@r.EmbeddingSpace</code></dd>
+                <dt>Semantic search</dt><dd>@(r.SemanticSearchUsed ? r.SemanticStrategy : "Not used")@(r.SemanticUnavailableReason is null ? "" : " — " + r.SemanticUnavailableReason)</dd>
+                <dt>Timings</dt><dd>question embedding @r.EmbeddingMilliseconds ms · semantic @r.SemanticMilliseconds ms · keyword @r.LexicalMilliseconds ms · identifier @r.IdentifierMilliseconds ms</dd>
+                <dt>Context budget</dt><dd>@r.SelectedEstimatedTokens of @r.ContextTokenBudget estimated tokens selected for generation</dd>
+            </dl>
+            <details class="mt-4">
+                <summary>How to read the scores</summary>
+                <ul class="small">
+                    <li><strong>Semantic</strong>: cosine similarity between the question and the chunk vectors (0–1). It ranks meaning, it is not a probability that the answer is correct.</li>
+                    <li><strong>Keyword</strong>: PostgreSQL full-text rank (English and Arabic stemming). Only comparable within one question.</li>
+                    <li><strong>Identifier</strong>: exact control, framework or section identifier match (section of the identifier, or a mention in the text).</li>
+                    <li><strong>Fused</strong>: weighted reciprocal-rank fusion of the three rankings, multiplied by the noise factor for contents pages, front matter and reference lists. Definitive identifier matches are listed first.</li>
+                    <li>None of these numbers is a confidence percentage for an answer.</li>
+                </ul>
+            </details>
+        </div>
+    </section>
+
+    <section class="card mt-6" aria-labelledby="candidates-heading">
+        <div class="card-header"><h2 id="candidates-heading">Candidates</h2><span class="xsmall muted">@r.Candidates.Count shown</span></div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead><tr><th scope="col">#</th><th scope="col">Source</th><th scope="col">Semantic</th><th scope="col">Keyword</th><th scope="col">Identifier</th><th scope="col">Fused</th><th scope="col">Selected</th></tr></thead>
+                <tbody>
+                    @foreach (var c in r.Candidates)
+                    {
+                        <tr>
+                            <td>@(c.FinalRank == 0 ? "+" : c.FinalRank.ToString())</td>
+                            <td dir="auto">
+                                <strong>@c.DocumentTitle</strong> <span class="xsmall muted">v@(c.VersionNumber) · chunk @c.ChunkIndex</span>
+                                <span class="cell-sub">@c.SourceReference</span>
+                                <details><summary class="xsmall">Excerpt</summary><p class="small evidence-excerpt">@c.Excerpt</p></details>
+                            </td>
+                            <td>@(c.SemanticRank is null ? "—" : $"#{c.SemanticRank} · {c.SemanticSimilarity:0.000}")</td>
+                            <td>@(c.LexicalRank is null ? "—" : $"#{c.LexicalRank} · {c.LexicalScore:0.000}")</td>
+                            <td>@(c.IdentifierRank is null ? "—" : $"#{c.IdentifierRank}")<span class="cell-sub">@c.IdentifierMatch</span></td>
+                            <td>@c.FusedScore.ToString("0.00000")@if (c.NoiseReason is not null) { <span class="cell-sub">× @c.NoiseMultiplier (@c.NoiseReason)</span> }</td>
+                            <td>@if (c.Selected) { @Html.Badge("Passed", "Evidence") }<span class="cell-sub">@c.SelectionReason</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}

@@ -6,9 +6,40 @@ Start with `docs/development/project-handover.md` for the current state.
 
 ## Current phase
 
-Phases 1–3 implemented, plus the Phase 3 refinement (pipeline `spi-pipeline-2.1`: structure-aware extraction,
-section-aware chunking, per-chunk section/table citation metadata), awaiting owner acceptance. Phase 4 (search, embeddings,
-RAG, AI answers, OCR) not started — do not build it unless asked.
+Phases 1–3 implemented (pipeline `spi-pipeline-3.0` since 2026-12-03, includes local OCR). Phase 4 implemented 2026-12-01, awaiting owner acceptance:
+fully **local** AI (Ollama in Docker: `bge-m3` embeddings, `gemma4:e4b-it-qat` answers), pgvector, embedding jobs,
+hybrid retrieval, validated citations, conversations, AI Assistant + Administration → AI and indexing. Start with
+`docs/development/phase-4-handover.md`. Phase 4 refinement (2026-12-02, awaiting owner acceptance): query understanding,
+conversational follow-ups, document-aware retrieval, structured answers, chat UI — see
+`docs/development/phase-4-refinement-report.md`. Phase 4 final (2026-12-03, awaiting owner acceptance): publication identifiers,
+local OCR (Tesseract out of process), attribution and requested-publication handling — see
+`docs/development/phase-4-final-handover.md`. Arabic retrieval/answer optimization is deferred (keep Arabic support).
+
+## Phase 4 rules
+
+- Local AI only (owner decision): no external/paid AI providers, no automatic external fallback, endpoint loopback-only,
+  no cloud model names. Never send real company documents anywhere; evaluate only with fictional + public NIST documents.
+- Every retrieval path is restricted to the scope from `RetrievalScopeResolver` (`FilterReadable`, active documents,
+  current version, active result) inside the SQL; re-authorize citations on every display; unreadable → hidden/404.
+- Model output is untrusted: only server-issued evidence labels, server-resolved locations, `AnswerValidator`; render as
+  encoded text. Never log or audit questions, answers or chunk text.
+- Vectors are compared only within one embedding space (`provider/model/dimensions`). Retrieval changes must be
+  re-measured with `tests/SecurityPolicy.Evaluation` (tune on the tuning split only; never edit labels to raise scores).
+- Test providers only with `Ai:AllowTestProviders` (tests). Integration tests use `pgvector/pgvector:pg17-trixie`.
+- Query understanding output (`QueryPlan`) is untrusted and may only steer ranking inside the scope: titles map to
+  scope entries only when the conversation refers to them; never let a plan, history or carried chunk widen the scope.
+  Conversation context = visible answers only; an answer that used a hidden answer as context is hidden too.
+- Answers render only through `AnswerRenderer` (encoded text, fixed tags, `**bold**` only). Small talk/help replies are
+  fixed texts (`ConversationalReplies`), never model text. Do not copy held-out evaluation phrasings into prompts.
+- Publication identifiers are administrator metadata (`Documents.PublicationIdentifier`, `AlternativeIdentifiers`); recognition
+  (`PublicationIdentifiers`) is generic and limited to the caller's scope — never add publication-specific rules. Keep them
+  distinct from control identifiers, system version numbers and requirement values; the validator may only set aside the
+  identifiers of *cited* documents. An unavailable/unreadable named publication gets the fixed reply, never a substitute.
+- OCR runs only in `SecurityPolicy.OcrWorker` (separate process: time/memory limits, cancellation kills it); never parse
+  untrusted PDFs with native code in the API process. OCR text keeps provenance (`OcrConfidence` on blocks/chunks) and is
+  labelled in citations; confidence is an indicator, not a guarantee. Never use an external OCR service.
+- Evaluate with `tests/SecurityPolicy.Evaluation` (`questions.json` and `conversations.json`); `chat`/`explain` accept
+  `--connection` only for restored copies (port 5433 and the dev databases are refused).
 
 ## Architecture (Clean Architecture, acyclic)
 
@@ -33,6 +64,9 @@ dotnet ef database update --project src/SecurityPolicy.Infrastructure --startup-
 dotnet run --project src/SecurityPolicy.Api --launch-profile https   # https://localhost:7002
 dotnet run --project src/SecurityPolicy.Web --launch-profile https   # https://localhost:7001
 dotnet format whitespace --verify-no-changes
+powershell -File scripts\Initialize-LocalAi.ps1                    # Ollama + models (GPU if available)
+powershell -File scripts\Initialize-Ocr.ps1                        # Tesseract language data + OCR worker self-test
+dotnet run --project tests/SecurityPolicy.Evaluation -- setup|retrieval|rag|teardown --out C:\temp\spi-eval
 ```
 
 ## Database conventions
@@ -40,7 +74,10 @@ dotnet format whitespace --verify-no-changes
 Application DB `securitypolicy_app_db` (container `securitypolicy-postgres`, port 5433). Never touch `securitypolicy_db`,
 never reset databases or delete volumes. Additive migrations only, never applied at startup; convert new migration
 files to file-scoped namespaces. UTC `timestamptz`, enums as strings, explicit FKs/checks/indexes, documents and
-versions are never deleted (archive instead).
+versions are archived, not deleted — except through the administrator-only permanent deletion of an **archived**
+document (`DocumentDeletionService`: typed title confirmation, one transaction, derived answers removed, files deleted
+after commit, audited). Category deletion (`CategoryService.DeleteAsync`, typed name) is allowed only when every
+document in it is archived and deletes them through `DocumentDeletionService`. Never add another delete path.
 
 ## Security requirements
 
@@ -75,10 +112,15 @@ Leave changes unstaged. Reference repos (VirtuThinko portals) are read-only.
 
 `README.md` · `docs/development/{project-handover,setup,phase-2-verification,phase-3-verification,phase-3-refinement,phase-3-production-readiness,document-processing-benchmark,document-processing-configuration}.md` ·
 `docs/architecture/{architecture,authorization-model,authentication-flow,document-processing-pipeline,processing-job-queue,document-chunking}.md` ·
-`docs/database/schema.md` · `docs/security/security-design.md` · `docs/design/design-system.md`
+`docs/database/schema.md` · `docs/security/security-design.md` · `docs/design/design-system.md` ·
+Phase 4: `docs/development/{phase-4-plan,phase-4-progress,phase-4-handover,phase-4-verification,phase-4-retrieval-evaluation,phase-4-refinement-report,phase-4-real-world-dataset-report,phase-4-final-handover,phase-4-manual-acceptance-tests,ai-configuration}.md` ·
+`docs/architecture/{ai-provider-architecture,embedding-indexing,hybrid-retrieval,rag-pipeline,ocr,publication-identifiers}.md` · `docs/security/ai-security.md`
 
 ## Known production limitations
 
-.NET 9 out of support; no malware scanning; in-process document parsers (isolate in production); no OCR; in-memory MVC
+.NET 9 out of support; no malware scanning; in-process document parsers (isolate in production); in-memory MVC
 ticket store and email queue; no MFA; development secrets in User Secrets; database TLS, least-privilege roles,
-backups, monitoring and dependency reviews outstanding. Do not claim production readiness.
+backups, monitoring and dependency reviews outstanding; OCR worker is process-isolated, not sandboxed; OCR text can be wrong
+(Arabic-Indic numbers especially); Phase 4: small local models can answer wrongly, prompt-injection
+defences are not complete, Ollama runs on the API host, HNSW recall at scale unmeasured, query understanding adds ~1–1.5 s per message.
+Do not claim production readiness.

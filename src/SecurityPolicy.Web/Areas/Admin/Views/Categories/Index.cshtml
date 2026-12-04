@@ -30,7 +30,10 @@
                                 <td><span class="cell-primary">@c.Name</span>@if (!string.IsNullOrWhiteSpace(c.Description)) { <span class="cell-sub">@c.Description</span> }</td>
                                 <td><a asp-controller="Documents" asp-action="Index" asp-route-categoryId="@c.Id">@c.DocumentCount</a></td>
                                 <td class="nowrap">@Html.UtcDate(c.UpdatedAtUtc)</td>
-                                <td class="cell-actions"><a class="btn btn-outline btn-sm" asp-action="Edit" asp-route-id="@c.Id">@Html.Icon("pencil", "icon-sm") Edit</a></td>
+                                <td class="cell-actions">
+                                    <a class="btn btn-outline btn-sm" asp-action="Edit" asp-route-id="@c.Id">@Html.Icon("pencil", "icon-sm") Edit</a>
+                                    <a class="btn btn-danger btn-sm" asp-action="Delete" asp-route-id="@c.Id" aria-label="Delete category @c.Name">@Html.Icon("trash", "icon-sm") Delete</a>
+                                </td>
                             </tr>
                         }
                     </tbody>

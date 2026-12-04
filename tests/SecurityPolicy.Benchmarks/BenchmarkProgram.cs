@@ -48,6 +48,17 @@ public static class BenchmarkProgram
 
         System.Environment.SetEnvironmentVariable("ASPNETCORE_TEST_CONTENTROOT_SECURITYPOLICY_API",
             Path.Combine(root ?? throw new InvalidOperationException("Run the benchmark from the repository."), "src", "SecurityPolicy.Api"));
+        if (Argument(args, "--ocr-eval") is { } ocrFolder)
+        {
+            return OcrEvaluation.Run(ocrFolder, Argument(args, "--reference")!, Argument(args, "--worker")!,
+                Argument(args, "--out") ?? Path.Combine(Path.GetTempPath(), "spi-ocr-eval.md"));
+        }
+
+        if (Argument(args, "--profile") is { } profileFolder)
+        {
+            return Profile(profileFolder, Argument(args, "--out") ?? Path.Combine(Path.GetTempPath(), "spi-profile.csv"));
+        }
+
         bool quick = args.Contains("--quick");
         string output = Argument(args, "--out") ?? Path.Combine(Path.GetTempPath(), "spi-benchmark", DateTime.UtcNow.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture));
         string? publicFolder = Argument(args, "--public");
@@ -65,6 +76,108 @@ public static class BenchmarkProgram
         report.Save();
         Console.WriteLine($"Report: {Path.Combine(output, "benchmark.md")}");
         return 0;
+    }
+
+    /// <summary>
+    /// Size profile of real documents (no database): runs the application's extractor, assembler and chunker on every
+    /// PDF in a folder with measurement limits far above the configured ones, and reports the true page, block,
+    /// character and chunk counts against the configured limits, plus time, allocations and a right-to-left check
+    /// (frequent Arabic words found in reading order versus reversed).
+    /// </summary>
+    private static int Profile(string folder, string output)
+    {
+        var configured = new DocumentProcessingOptions();
+        var measuring = new ExtractionLimits(10_000, 200_000, 20_000_000, 10_000, 1024L * 1024 * 1024);
+        string[] arabicWords = ["السيبراني", "الأمن", "ضوابط", "المعلومات", "الأمني"];
+        var csv = new StringBuilder("file,bytes,pages,rawBlocks,blocks,characters,chunks,extractMs,totalMs,allocatedMiB,arabicForward,arabicReversed,exceedsConfigured\n");
+        foreach (string file in Directory.GetFiles(folder, "*.pdf").Order())
+        {
+            byte[] content = File.ReadAllBytes(file);
+            GC.Collect();
+            long allocatedBefore = GC.GetTotalAllocatedBytes(true);
+            var watch = Stopwatch.StartNew();
+            string line;
+            try
+            {
+                RawExtraction raw = new PdfTextExtractor().Extract(content, measuring, CancellationToken.None);
+                double extractMs = watch.Elapsed.TotalMilliseconds;
+                NormalizedContent normalized = ContentAssembler.Assemble(raw.Blocks, measuring);
+                IReadOnlyList<ChunkDraft> chunks = DocumentChunker.Chunk(normalized, configured.Chunking);
+                double totalMs = watch.Elapsed.TotalMilliseconds;
+                if (Environment.GetEnvironmentVariable("SPI_PROFILE_HASHES") is { Length: > 0 } hashFolder)
+                {
+                    // Per-chunk SHA-256 list, comparable with DocumentChunks.ContentHash (equivalence checks of stored results).
+                    File.WriteAllLines(Path.Combine(hashFolder, Path.GetFileNameWithoutExtension(file) + ".hashes"), chunks.Select(c => c.ContentHash.ToLowerInvariant()));
+                    File.WriteAllText(Path.Combine(hashFolder, Path.GetFileNameWithoutExtension(file) + ".text.txt"), normalized.Text);
+                    File.WriteAllText(Path.Combine(hashFolder, Path.GetFileNameWithoutExtension(file) + ".ocr"),
+                        $"{raw.PageCount},{raw.PagesWithoutText.Count},{TextCoverage.Classify(raw.PageCount, raw.PagesWithoutText.Count)},{string.Join(' ', raw.PagesWithoutText)}");
+                    File.WriteAllText(Path.Combine(hashFolder, Path.GetFileNameWithoutExtension(file) + ".chunks.txt"),
+                        string.Join("\n", chunks.Select(c => $"===== {c.ChunkIndex} p{c.StartPage}-{c.EndPage} {c.SectionHeading}\n{c.Text}")));
+                }
+
+                double allocated = (GC.GetTotalAllocatedBytes(true) - allocatedBefore) / 1024.0 / 1024.0;
+                if (Environment.GetEnvironmentVariable("SPI_PROFILE_PAGES") is { Length: > 0 } pagesFile)
+                {
+                    // Per page: body characters kept after page-furniture removal, images and image coverage of the page.
+                    using var pdf = UglyToad.PdfPig.PdfDocument.Open(content, new UglyToad.PdfPig.ParsingOptions { UseLenientParsing = true, SkipMissingFonts = true });
+                    var body = raw.Blocks.Where(b => b.PageNumber is not null).GroupBy(b => b.PageNumber!.Value).ToDictionary(g => g.Key, g => g.Sum(b => b.Text.Length));
+                    var rows = new StringBuilder();
+                    for (int p = 1; p <= pdf.NumberOfPages; p++)
+                    {
+                        var page = pdf.GetPage(p);
+                        var images = page.GetImages().ToList();
+                        double area = Math.Max(1, page.Width * page.Height);
+                        double covered = Math.Min(1, images.Sum(i => Math.Max(0, i.BoundingBox.Width) * Math.Max(0, i.BoundingBox.Height)) / area);
+                        rows.Append(CultureInfo.InvariantCulture, $"{Path.GetFileNameWithoutExtension(file)},{p},{body.GetValueOrDefault(p)},{page.Letters.Count},{images.Count},{covered:F2}\n");
+                    }
+
+                    File.AppendAllText(pagesFile, rows.ToString());
+                }
+
+                int forward = arabicWords.Sum(w => Count(normalized.Text, w));
+                int reversed = arabicWords.Sum(w => Count(normalized.Text, new string(w.Reverse().ToArray())));
+                var exceeded = new List<string>();
+                if (raw.PageCount > configured.MaximumPdfPages) { exceeded.Add("pages"); }
+                if (raw.Blocks.Count > configured.MaximumContentBlocks || normalized.Blocks.Count > configured.MaximumContentBlocks) { exceeded.Add("blocks"); }
+                if (normalized.Text.Length > configured.MaximumExtractedCharacters) { exceeded.Add("characters"); }
+                if (extractMs > configured.ExtractionTimeoutSeconds * 1000.0) { exceeded.Add("timeout"); }
+                line = string.Join(',', Path.GetFileName(file), content.Length, raw.PageCount, raw.Blocks.Count, normalized.Blocks.Count, normalized.Text.Length,
+                    chunks.Count, extractMs.ToString("F0", CultureInfo.InvariantCulture), totalMs.ToString("F0", CultureInfo.InvariantCulture),
+                    allocated.ToString("F0", CultureInfo.InvariantCulture), forward, reversed, string.Join('+', exceeded), PdfLetters(content), normalized.Text.EnumerateRunes().Count(r => r.Value > 0xFFFF),
+                    Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes(string.Join('\n', chunks.Select(c => c.Text))))));
+            }
+            catch (DocumentExtractionException exception)
+            {
+                line = string.Join(',', Path.GetFileName(file), content.Length, "", "", "", "", "", "", "", "", "", "", exception.Code.ToString());
+            }
+
+            csv.AppendLine(line);
+            Console.WriteLine(line);
+        }
+
+        Console.WriteLine($"Peak working set of the profiling process: {Process.GetCurrentProcess().PeakWorkingSet64 / 1024.0 / 1024:F0} MiB");
+        File.WriteAllText(output, csv.ToString());
+        Console.WriteLine($"Profile: {output}");
+        return 0;
+
+        static int PdfLetters(byte[] pdf)
+        {
+            using var document = UglyToad.PdfPig.PdfDocument.Open(pdf, new UglyToad.PdfPig.ParsingOptions { UseLenientParsing = true, SkipMissingFonts = true });
+            var pages = document.GetPages().ToList();
+            Console.Error.WriteLine($"  images={pages.Sum(p => p.GetImages().Count())} pathOps={pages.Sum(p => p.Paths.Count)} lettersOnPage5={(pages.Count > 4 ? pages[4].Letters.Count : 0)}");
+            return pages.Sum(p => p.Letters.Count(l => !string.IsNullOrWhiteSpace(l.Value)));
+        }
+
+        static int Count(string text, string word)
+        {
+            int count = 0;
+            for (int i = text.IndexOf(word, StringComparison.Ordinal); i >= 0; i = text.IndexOf(word, i + word.Length, StringComparison.Ordinal))
+            {
+                count++;
+            }
+
+            return count;
+        }
     }
 
     private static string? Argument(string[] args, string name)
@@ -698,7 +811,7 @@ public static class BenchmarkProgram
             var server = new DisposablePostgres();
             string password = "Bench" + Guid.NewGuid().ToString("N");
             Docker("run", "-d", "--name", server.Name, "-e", "POSTGRES_USER=bench", "-e", $"POSTGRES_PASSWORD={password}", "-e", "POSTGRES_DB=bench",
-                "-p", "127.0.0.1::5432", "postgres:17");
+                "-p", "127.0.0.1::5432", "pgvector/pgvector:pg17-trixie");
             string port = Docker("port", server.Name, "5432/tcp").Trim().Split('\n')[0].Split(':')[^1];
             server.ConnectionString = $"Host=127.0.0.1;Port={port};Database=bench;Username=bench;Password={password};Include Error Detail=false";
             for (int i = 0; i < 120; i++)

@@ -250,6 +250,23 @@ a.stat-card--accent:hover { color: #fff; }
 .list-plain { list-style: none; margin: 0; padding: 0; }
 .list-plain > li { display: flex; gap: var(--space-3); align-items: flex-start; padding: var(--space-3) 0; border-bottom: 1px solid var(--vt-border); }
 .list-plain > li:last-child { border-bottom: 0; }
+
+/* Recently added documents (employee dashboard): whole row clickable, vertically centred, one-line title. */
+.recent-list { list-style: none; margin: 0; padding: var(--space-2) 0; }
+.recent-list > li + li { border-top: 1px solid var(--vt-border); }
+.recent-item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-4);
+    padding: var(--space-3) var(--space-5); color: inherit; text-decoration: none; transition: background-color var(--dur-fast); }
+.recent-item:hover { background: var(--vt-surface-2); text-decoration: none; }
+.recent-item:focus-visible { outline: none; box-shadow: inset var(--focus-ring); }
+.recent-icon { width: 2.25rem; height: 2.25rem; display: grid; place-items: center; border-radius: var(--radius-sm); background: var(--vt-red-tint); color: var(--vt-red); }
+.recent-main { display: flex; flex-direction: column; gap: .125rem; min-width: 0; }
+.recent-title { font-weight: 600; color: var(--vt-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.recent-item:hover .recent-title { color: var(--vt-red); }
+.recent-meta { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); font-size: var(--text-xs); color: var(--vt-muted); }
+.recent-side { display: flex; align-items: center; gap: var(--space-3); }
+.recent-chevron { color: var(--vt-subtle); transition: transform var(--dur-fast), color var(--dur-fast); }
+.recent-item:hover .recent-chevron { color: var(--vt-red); transform: translateX(2px); }
+@media (max-width: 480px) { .recent-item { grid-template-columns: auto minmax(0, 1fr); } .recent-side { grid-column: 2; } .recent-chevron { display: none; } }
 .quick-links { display: grid; gap: var(--space-2); grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
 .quick-link { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); border: 1px solid var(--vt-border); border-radius: var(--radius); background: var(--vt-surface); color: var(--vt-ink-2); font-weight: 500; font-size: var(--text-sm); }
 .quick-link:hover { border-color: var(--vt-red-soft); background: var(--vt-red-tint); color: var(--vt-red-dark); text-decoration: none; }
@@ -580,3 +597,124 @@ tr:hover .badge { transform: scale(1.04); }
 .chunk-context { margin: 0 0 var(--space-3); font-size: var(--text-xs); }
 .chunk-context summary { cursor: pointer; color: var(--vt-muted); }
 .chunk-context pre { margin: var(--space-2) 0 0; padding: var(--space-3); white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--font-sans); background: var(--vt-surface-2); border: 1px dashed var(--vt-border); border-radius: var(--radius); }
+
+/* ===== Phase 4: AI Assistant (refined: chat layout, structured answers, inline citations) ===== */
+.inline-form { display: inline-flex; gap: var(--space-1); align-items: center; margin: 0; }
+.btn.is-danger { color: var(--vt-danger); }
+.btn.is-selected { background: var(--vt-red-tint); color: var(--vt-red-dark); }
+.btn-xs { min-height: 1.9rem; padding: .25rem .6rem; font-size: var(--text-xs); gap: .3rem; }
+.form-control-sm { min-height: 2.25rem; padding: .35rem .75rem; font-size: var(--text-sm); }
+
+.assistant { display: grid; grid-template-columns: minmax(14rem, 17rem) minmax(0, 1fr); gap: var(--space-5); align-items: stretch; scroll-margin-top: calc(var(--topbar-height) + var(--space-4)); }
+/* With a conversation open, the assistant fills the viewport: the thread scrolls inside the card and the composer
+   stays visible at the bottom (nothing is hidden behind the top bar or the composer). */
+.assistant.has-thread { height: calc(100dvh - var(--topbar-height) - 6.25rem); min-height: 30rem; }
+.assistant-sidebar { padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); min-height: 0; overflow: hidden; }
+.assistant:not(.has-thread) .assistant-sidebar { max-height: 36rem; }
+.conversation-nav { display: flex; flex-direction: column; min-height: 0; }
+.conversation-nav[open] { flex: 1; }
+.conversation-nav > summary { cursor: pointer; font-size: var(--text-xs); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--vt-muted); padding: var(--space-1) 0; list-style: none; }
+.conversation-nav > summary::-webkit-details-marker { display: none; }
+.conversation-nav nav { overflow-y: auto; min-height: 0; margin: 0 calc(-1 * var(--space-2)); padding: 0 var(--space-2); }
+.conversation-list { list-style: none; margin: var(--space-2) 0 0; padding: 0; display: grid; gap: 2px; }
+.conversation-link { display: grid; gap: .1rem; padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); color: var(--vt-ink-2); text-decoration: none; }
+.conversation-link:hover { background: var(--vt-surface-2); text-decoration: none; }
+.conversation-link.is-active { background: var(--vt-red-tint); color: var(--vt-red-dark); }
+.conversation-title { font-weight: 600; font-size: var(--text-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.assistant-main { display: flex; flex-direction: column; min-height: 30rem; min-width: 0; overflow: hidden; }
+.assistant.has-thread .assistant-main { min-height: 0; }
+.assistant-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-4); border-bottom: 1px solid var(--vt-border); }
+.rename-form { display: flex; gap: var(--space-2); flex: 1 1 16rem; max-width: 30rem; }
+.chat-thread { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--space-5) var(--space-5) var(--space-6); scroll-padding-top: var(--space-4); outline: none; }
+.chat-column { max-width: 50rem; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-5); }
+.assistant-intro { text-align: center; margin: var(--space-8) auto; max-width: 36rem; }
+.assistant-intro .state-icon { margin: 0 auto var(--space-3); }
+.example-list { list-style: none; padding: 0; margin: var(--space-4) 0 0; display: flex; flex-wrap: wrap; gap: var(--space-2); justify-content: center; }
+.example-chip { border: 1px solid var(--vt-border-strong); background: var(--vt-surface); border-radius: var(--radius-pill); padding: var(--space-2) var(--space-3); font: inherit; font-size: var(--text-sm); cursor: pointer; color: var(--vt-ink-2); }
+.example-chip:hover, .example-chip:focus-visible { border-color: var(--vt-red); color: var(--vt-red-dark); outline: none; box-shadow: var(--focus-ring); }
+
+/* Messages: user bubbles on the end side, assistant answers as readable text with an avatar. */
+.msg { min-width: 0; }
+.msg-user { align-self: flex-end; max-width: min(85%, 40rem); }
+.msg-user .msg-bubble { background: var(--vt-red-tint); color: var(--vt-ink); border-radius: var(--radius-lg) var(--radius-lg) var(--radius-sm) var(--radius-lg); padding: var(--space-2) var(--space-4); line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+.msg-assistant { display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: var(--space-3); align-items: start; scroll-margin-top: var(--space-4); }
+.msg-avatar { display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--vt-red); color: #fff; }
+.msg-assistant.is-error .msg-avatar { background: var(--vt-subtle); }
+.msg-content { min-width: 0; padding-top: .2rem; }
+.msg-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-bottom: var(--space-2); }
+.msg-hidden { color: var(--vt-muted); font-style: italic; margin: 0; }
+
+/* Answer text: normal white-space (no inherited indentation or line breaks), start-aligned in either direction. */
+.answer { color: var(--vt-ink); font-size: var(--text-base); line-height: 1.65; overflow-wrap: anywhere; white-space: normal; }
+.answer > :first-child { margin-top: 0; }
+.answer > :last-child { margin-bottom: 0; }
+.answer p { margin: 0 0 var(--space-3); text-align: start; }
+.answer-heading { margin: var(--space-4) 0 var(--space-2); font-size: var(--text-base); font-weight: 700; line-height: 1.35; color: var(--vt-ink); }
+.answer-list { margin: 0 0 var(--space-3); padding-inline-start: 1.4rem; }
+.answer-list li { margin: 0 0 var(--space-1); padding-inline-start: .15rem; }
+.answer-list li::marker { color: var(--vt-subtle); }
+.answer strong { font-weight: 700; }
+.answer-table-wrap { margin: 0 0 var(--space-2); overflow-x: auto; border: 1px solid var(--vt-border); border-radius: var(--radius-sm); }
+.answer-table { width: 100%; min-width: 28rem; border-collapse: collapse; font-size: var(--text-sm); }
+.answer-table th, .answer-table td { padding: .45rem .7rem; text-align: start; vertical-align: top; border-bottom: 1px solid var(--vt-border); }
+.answer-table th { background: var(--vt-surface-2); font-weight: 600; color: var(--vt-ink-2); }
+.answer-table tr:last-child td { border-bottom: 0; }
+.answer-table-sources { margin: 0 0 var(--space-3); font-size: var(--text-xs); color: var(--vt-muted); }
+
+/* Citation chips sit on the line of the statement they support; several stay together. */
+.citations { white-space: nowrap; margin-inline-start: .3rem; }
+.citation-chip { display: inline-flex; align-items: center; justify-content: center; min-width: 1.6rem; height: 1.15rem; padding: 0 .35rem; margin-inline-end: .2rem; border-radius: var(--radius-pill); background: var(--vt-red-tint); color: var(--vt-red-dark); font-size: .6875rem; font-weight: 700; line-height: 1; text-decoration: none; vertical-align: .12em; unicode-bidi: isolate; }
+.citations .citation-chip:last-child { margin-inline-end: 0; }
+a.citation-chip:hover, a.citation-chip:focus-visible { background: var(--vt-red-soft); text-decoration: none; outline: none; box-shadow: var(--focus-ring); }
+.citation-chip.is-unavailable { background: var(--vt-neutral-bg); color: var(--vt-subtle); text-decoration: line-through; }
+
+.sources { margin-top: var(--space-3); font-size: var(--text-sm); border-top: 1px solid var(--vt-border); padding-top: var(--space-2); }
+.sources summary { display: inline-flex; align-items: center; gap: var(--space-1); cursor: pointer; color: var(--vt-muted); font-size: var(--text-xs); font-weight: 600; }
+.sources summary:hover { color: var(--vt-ink-2); }
+.source-list { list-style: none; margin: var(--space-2) 0 0; padding: 0; display: grid; gap: var(--space-2); }
+.source-list li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-2); align-items: baseline; }
+.source-text { display: grid; gap: .05rem; min-width: 0; }
+.source-text a { font-weight: 600; overflow-wrap: anywhere; }
+.msg-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); margin-top: var(--space-2); }
+.msg-actions > .xsmall { margin-inline-end: var(--space-2); }
+
+/* Pending answer shown by site.js while the page waits for the server (the form still posts normally). */
+.msg-pending .msg-content { display: flex; align-items: center; gap: var(--space-3); color: var(--vt-muted); font-size: var(--text-sm); min-height: 2rem; }
+.typing { display: inline-flex; gap: .25rem; }
+.typing span { width: .45rem; height: .45rem; border-radius: 50%; background: var(--vt-subtle); animation: typing 1.2s infinite ease-in-out; }
+.typing span:nth-child(2) { animation-delay: .15s; }
+.typing span:nth-child(3) { animation-delay: .3s; }
+@keyframes typing { 0%, 80%, 100% { opacity: .3; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-.15rem); } }
+
+/* Composer: auto-growing input with the send button inside one box. */
+.composer { flex: none; border-top: 1px solid var(--vt-border); padding: var(--space-3) var(--space-4) var(--space-2); background: var(--vt-surface); }
+.composer-box { max-width: 50rem; margin: 0 auto; display: flex; align-items: flex-end; gap: var(--space-2); padding: .35rem .35rem .35rem var(--space-4); border: 1px solid var(--vt-border-strong); border-radius: var(--radius-lg); background: var(--vt-surface); transition: border-color .15s, box-shadow .15s; }
+.composer-box:focus-within { border-color: var(--vt-red); box-shadow: var(--focus-ring); }
+.composer-input { flex: 1; min-width: 0; min-height: 2.5rem; max-height: 12rem; padding: .55rem 0; border: 0; outline: none; resize: none; background: transparent; font: inherit; line-height: 1.5; color: var(--vt-ink); }
+.composer-input:disabled { cursor: not-allowed; }
+/* The focus ring belongs to the outer box only (.composer-box:focus-within); no second ring on the text field. */
+.composer-input:focus, .composer-input:focus-visible { outline: none; box-shadow: none; border-radius: 0; }
+.composer-send { min-height: 2.5rem; padding: .5rem 1rem; }
+.composer-hint { max-width: 50rem; margin: var(--space-1) auto 0; text-align: center; }
+.evidence-excerpt { margin: 0; padding: var(--space-4); background: var(--vt-surface-2); border-inline-start: 3px solid var(--vt-red); border-radius: var(--radius-sm); white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; }
+
+@media (max-width: 1023.98px) {
+    .assistant, .assistant.has-thread { grid-template-columns: minmax(0, 1fr); height: auto; min-height: 0; }
+    .assistant-sidebar, .assistant:not(.has-thread) .assistant-sidebar { max-height: none; padding: var(--space-3); }
+    .conversation-nav nav { max-height: 14rem; }
+    .assistant.has-thread .assistant-main { overflow: visible; }
+    .chat-thread { overflow: visible; padding: var(--space-4) var(--space-4) var(--space-5); }
+    /* The composer stays reachable at the bottom of the screen while the page scrolls. */
+    .composer { position: sticky; bottom: 0; z-index: 5; border-radius: 0 0 var(--radius-lg) var(--radius-lg); box-shadow: 0 -8px 16px -12px rgba(15, 20, 25, .25); }
+}
+@media (max-width: 639px) {
+    .chat-thread { padding: var(--space-3) var(--space-3) var(--space-4); }
+    .msg-assistant { grid-template-columns: minmax(0, 1fr); gap: var(--space-1); }
+    .msg-avatar { width: 1.5rem; height: 1.5rem; }
+    .msg-user { max-width: 92%; }
+    .rename-form { flex-basis: 100%; max-width: none; }
+    .composer { padding: var(--space-2) var(--space-2) var(--space-1); }
+    .composer-send-label { display: none; }
+    .composer-hint { display: none; }
+}

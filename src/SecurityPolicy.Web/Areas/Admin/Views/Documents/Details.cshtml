@@ -9,6 +9,10 @@
     <div>
         <div class="row-flex mb-4">@Html.Badge(d.Classification) @Html.Badge(d.Status) <span class="xsmall muted">@d.CategoryName</span></div>
         <h1>@d.Title</h1>
+        @if (!string.IsNullOrWhiteSpace(d.PublicationIdentifier))
+        {
+            <p class="small"><span class="muted">Publication identifier:</span> <span dir="auto">@d.PublicationIdentifier</span>@if (d.AlternativeIdentifiers is { Count: > 0 } alternatives) { <span class="muted"> · also: </span><span dir="auto">@string.Join("; ", alternatives)</span> }</p>
+        }
         @if (!string.IsNullOrWhiteSpace(d.Description)) { <p>@d.Description</p> }
     </div>
     <div class="page-actions">
@@ -111,6 +115,8 @@
                     <form method="post" asp-action="Restore" asp-route-id="@d.Id" data-confirm="The document becomes visible again to everyone its classification and grants allow." data-confirm-title="Restore document?" data-confirm-action="Restore">
                         <button type="submit" class="btn btn-outline btn-block">@Html.Icon("restore") Restore document</button>
                     </form>
+                    <p class="small muted mt-4">Deleting permanently removes the document, its versions and files, and the assistant answers based on it. It cannot be undone.</p>
+                    <a class="btn btn-danger btn-block" asp-action="Delete" asp-route-id="@d.Id">@Html.Icon("x") Delete permanently…</a>
                 }
                 else
                 {

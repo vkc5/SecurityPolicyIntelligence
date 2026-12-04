@@ -77,6 +77,7 @@ public static class AuditActions
 
     public const string CategoryCreated = "category.created";
     public const string CategoryUpdated = "category.updated";
+    public const string CategoryDeleted = "category.deleted";
 
     public const string DocumentCreated = "document.created";
     public const string DocumentUpdated = "document.metadata.updated";
@@ -84,6 +85,7 @@ public static class AuditActions
     public const string DocumentDownloaded = "document.downloaded";
     public const string DocumentAccessDenied = "document.access.denied";
     public const string DocumentArchived = "document.archived";
+    public const string DocumentDeleted = "document.deleted";
     public const string DocumentRestored = "document.restored";
     public const string DocumentUploadRejected = "document.upload.rejected";
     public const string PermissionGranted = "document.permission.granted";
@@ -99,6 +101,20 @@ public static class AuditActions
     public const string ProcessingCancelled = "processing.cancelled";
     public const string ProcessingBackfillScheduled = "processing.backfill_scheduled";
     public const string ProcessingRecovered = "processing.recovered";
+
+    // Phase 4 (metadata only — never questions, answers, chunk text or provider payloads).
+    public const string IndexingRequested = "ai.indexing.requested";
+    public const string IndexingCompleted = "ai.indexing.completed";
+    public const string IndexingFailed = "ai.indexing.failed";
+    public const string IndexingCancelled = "ai.indexing.cancelled";
+    public const string IndexingBatchScheduled = "ai.indexing.batch_scheduled";
+    public const string IndexingRecovered = "ai.indexing.recovered";
+    public const string AssistantAnswered = "ai.assistant.answered";
+    public const string AssistantFailed = "ai.assistant.failed";
+    public const string AssistantRateLimited = "ai.assistant.rate_limited";
+    public const string ConversationDeleted = "ai.conversation.deleted";
+    public const string ConversationAccessDenied = "ai.conversation.access_denied";
+    public const string RetrievalDiagnosticsRun = "ai.retrieval.diagnostics";
 
     public const string EmailDispatched = "email.dispatch";
     public const string EmailDiagnosticsRun = "email.diagnostics.run";

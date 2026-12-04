@@ -1,0 +1,74 @@
+@model EvidencePageViewModel
+@{
+    var e = Model.Evidence;
+    ViewData["Title"] = "Source " + e.Label;
+    string back = Model.ConversationId is { } cid ? Url.Action("Index", "Assistant", new { id = cid })! : "/Assistant";
+    ViewData["Breadcrumbs"] = QueryUrls.Crumbs(("Dashboard", "/Dashboard"), ("AI Assistant", back), ("Source " + e.Label, null));
+}
+<header class="page-header">
+    <div>
+        <span class="eyebrow">Cited source [@e.Label]</span>
+        <h1 dir="auto">@e.DocumentTitle</h1>
+        <div class="row-flex">
+            @Html.Badge(e.IsCurrentVersion ? "Current" : "Superseded", e.IsCurrentVersion ? "Current version" : "Not the current version")
+            <span class="xsmall muted">@e.CategoryName</span>
+        </div>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-outline" href="@back">@Html.Icon("arrow-left") Back to the conversation</a>
+        @if (e.CanDownload)
+        {
+            <a class="btn btn-primary" asp-area="" asp-controller="Documents" asp-action="Download" asp-route-id="@e.DocumentId" asp-route-versionId="@e.DocumentVersionId">@Html.Icon("download") Original document</a>
+        }
+    </div>
+</header>
+
+<div class="grid grid-main">
+    <section class="card" aria-labelledby="excerpt-heading">
+        <div class="card-header"><h2 id="excerpt-heading">Exact text cited</h2>
+            @if (e.ExcerptVerified) { @Html.Badge("Passed", "Verified against the stored text") } else { @Html.Badge("Failed", "Could not be verified") }
+        </div>
+        <div class="card-body">
+            @if (e.ExcerptVerified)
+            {
+                @if (e.IsOcrDerived)
+                {
+                    <p class="small">@Html.Badge("OcrPartial", "OCR text") Part of this text was recognized by OCR from an image of the page@(e.OcrConfidence is double conf ? $" (lowest confidence {conf:0} / 100)" : "")
+                        and may contain recognition errors. Confidence is an indicator, not a guarantee: check values and identifiers against the original page@(e.StartPage is null ? "" : $" (PDF page {e.StartPage})").</p>
+                }
+                <blockquote class="evidence-excerpt" dir="auto">@e.Excerpt</blockquote>
+            }
+            else
+            {
+                <p class="small">The stored text no longer matches what the answer cited, so it is not shown. Open the original document instead.</p>
+            }
+        </div>
+    </section>
+    <section class="card" aria-labelledby="location-heading">
+        <div class="card-header"><h2 id="location-heading">Location</h2></div>
+        <div class="card-body">
+            <dl class="dl">
+                <dt>Document</dt><dd dir="auto">@e.DocumentTitle</dd>
+                @if (e.PublicationIdentifier is not null) { <dt>Publication</dt><dd dir="auto">@e.PublicationIdentifier</dd> }
+                @if (e.DeclaredIdentifier is not null) { <dt>Identifier</dt><dd>@e.DeclaredIdentifier</dd> }
+                @if (e.IsOcrDerived) { <dt>Text source</dt><dd>OCR (image of the page)</dd> }
+                <dt>Version</dt><dd>@e.VersionNumber@(e.DeclaredVersion is null ? "" : $" (the document states version {e.DeclaredVersion})")</dd>
+                @if (e.SectionPath is not null) { <dt>Section</dt><dd dir="auto">@e.SectionPath</dd> }
+                <dt>Reference</dt><dd>@e.SourceReference</dd>
+                @if (e.StartPage is not null)
+                {
+                    <dt>PDF page</dt><dd>@(e.EndPage is { } ep && ep != e.StartPage ? $"{e.StartPage}–{ep}" : e.StartPage.ToString()) <span class="cell-sub">Physical page in the file, which may differ from the printed page number.</span></dd>
+                }
+                else if (e.FirstParagraph is not null)
+                {
+                    <dt>Paragraphs</dt><dd>@(e.LastParagraph is { } lp && lp != e.FirstParagraph ? $"{e.FirstParagraph}–{lp}" : e.FirstParagraph.ToString()) <span class="cell-sub">Word documents have no fixed pages; paragraphs are counted in the file.</span></dd>
+                }
+                <dt>File type</dt><dd>@e.FileType</dd>
+            </dl>
+            @if (!e.CanDownload)
+            {
+                <p class="xsmall muted mt-4">Your access is view-only, so the original file cannot be downloaded.</p>
+            }
+        </div>
+    </section>
+</div>

@@ -190,7 +190,8 @@ public sealed class DocumentsController(PortalApiClient api) : AdminController
 
         await using Stream stream = model.File!.OpenReadStream();
         var created = await api.CreateDocumentAsync(model.Title, model.Description, model.CategoryId!.Value, model.Classification,
-            model.ChangeNote, new FileUpload(stream, model.File.FileName, model.File.ContentType), cancellationToken);
+            model.ChangeNote, new FileUpload(stream, model.File.FileName, model.File.ContentType), cancellationToken,
+            model.PublicationIdentifier, model.AlternativeIdentifiers);
         if (!created.Succeeded)
         {
             ModelState.AddApiProblem(created.Problem!);
@@ -231,6 +232,8 @@ public sealed class DocumentsController(PortalApiClient api) : AdminController
             Description = d.Description,
             CategoryId = d.CategoryId,
             Classification = d.Classification,
+            PublicationIdentifier = d.PublicationIdentifier,
+            AlternativeIdentifiers = string.Join("\n", d.AlternativeIdentifiers ?? []),
             Categories = await CategoriesAsync(cancellationToken)
         });
     }
@@ -246,7 +249,8 @@ public sealed class DocumentsController(PortalApiClient api) : AdminController
             return View(model);
         }
 
-        var updated = await api.UpdateDocumentAsync(id, new UpdateDocumentRequest(model.Title, model.Description, model.CategoryId!.Value, model.Classification), cancellationToken);
+        var updated = await api.UpdateDocumentAsync(id, new UpdateDocumentRequest(model.Title, model.Description, model.CategoryId!.Value, model.Classification,
+            model.PublicationIdentifier, DocumentValues.SplitIdentifiers(model.AlternativeIdentifiers)), cancellationToken);
         if (!updated.Succeeded)
         {
             ModelState.AddApiProblem(updated.Problem!);
@@ -286,6 +290,35 @@ public sealed class DocumentsController(PortalApiClient api) : AdminController
         if (!result.Succeeded) { return Failed(result.Problem!, nameof(Details), new { id }); }
         this.Success("The document was archived. Employees can no longer see or download it.");
         return RedirectToAction(nameof(Details), new { id });
+    }
+
+    /// <summary>Confirmation page for permanently deleting an archived document (shows what will be removed).</summary>
+    [HttpGet]
+    public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
+    {
+        var impact = await api.GetDeletionImpactAsync(id, cancellationToken);
+        if (!impact.Succeeded) { return Failed(impact.Problem!, nameof(Details), new { id }); }
+        return View(new DeleteDocumentViewModel(impact.Value!, new DeleteDocumentFormModel()));
+    }
+
+    [HttpPost]
+    [ActionName("Delete")]
+    public async Task<IActionResult> DeleteConfirmed(Guid id, [Bind(Prefix = "Form")] DeleteDocumentFormModel form, CancellationToken cancellationToken)
+    {
+        var result = await api.DeleteDocumentAsync(id, form.ConfirmTitle ?? string.Empty, cancellationToken);
+        if (!result.Succeeded)
+        {
+            var impact = await api.GetDeletionImpactAsync(id, cancellationToken);
+            if (!impact.Succeeded) { return Failed(result.Problem!, nameof(Index)); }
+            ModelState.AddModelError("Form.ConfirmTitle", result.Problem!.Title);
+            return View(new DeleteDocumentViewModel(impact.Value!, form));
+        }
+
+        DocumentDeletedResponse deleted = result.Value!;
+        this.Success(deleted.FilesNotDeleted == 0
+            ? $"The document was permanently deleted ({deleted.VersionsDeleted} version(s), {deleted.AnswersRemoved} assistant answer(s) removed)."
+            : $"The document was permanently deleted, but {deleted.FilesNotDeleted} stored file(s) could not be removed from disk. Their identifiers are in the API log.");
+        return RedirectToAction(nameof(Index));
     }
 
     [HttpPost]
@@ -403,6 +436,35 @@ public sealed class CategoriesController(PortalApiClient api) : AdminController
         }
 
         this.Success("Category saved.");
+        return RedirectToAction(nameof(Index));
+    }
+
+    /// <summary>Confirmation page: what deleting the category removes; allowed only when all its documents are archived.</summary>
+    [HttpGet]
+    public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
+    {
+        var impact = await api.GetCategoryDeletionImpactAsync(id, cancellationToken);
+        if (!impact.Succeeded) { return Failed(impact.Problem!, nameof(Index)); }
+        return View(new DeleteCategoryViewModel(impact.Value!, new DeleteCategoryFormModel()));
+    }
+
+    [HttpPost]
+    [ActionName("Delete")]
+    public async Task<IActionResult> DeleteConfirmed(Guid id, [Bind(Prefix = "Form")] DeleteCategoryFormModel form, CancellationToken cancellationToken)
+    {
+        var result = await api.DeleteCategoryAsync(id, form.ConfirmName ?? string.Empty, cancellationToken);
+        if (!result.Succeeded)
+        {
+            var impact = await api.GetCategoryDeletionImpactAsync(id, cancellationToken);
+            if (!impact.Succeeded) { return Failed(result.Problem!, nameof(Index)); }
+            ModelState.AddModelError("Form.ConfirmName", result.Problem!.Title);
+            return View(new DeleteCategoryViewModel(impact.Value!, form));
+        }
+
+        CategoryDeletedResponse deleted = result.Value!;
+        this.Success(deleted.FilesNotDeleted == 0
+            ? $"The category was deleted together with {deleted.DocumentsDeleted} archived document(s) ({deleted.AnswersRemoved} assistant answer(s) removed)."
+            : $"The category and {deleted.DocumentsDeleted} archived document(s) were deleted, but {deleted.FilesNotDeleted} stored file(s) could not be removed from disk. Their identifiers are in the API log.");
         return RedirectToAction(nameof(Index));
     }
 }

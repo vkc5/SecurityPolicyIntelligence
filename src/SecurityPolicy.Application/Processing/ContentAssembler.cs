@@ -20,7 +20,8 @@ public sealed record NormalizedBlock(
     int EndOffset,
     bool IsTableHeader = false,
     int[]? HeadingBlockPath = null,
-    int? SectionBlockIndex = null);
+    int? SectionBlockIndex = null,
+    double? OcrConfidence = null);
 
 /// <summary>
 /// The normalized content of one document version. <see cref="Text"/> is the coordinate system for every offset:
@@ -128,7 +129,7 @@ public static class ContentAssembler
             int[] blockPath = headings.Select(h => h.BlockIndex).ToArray();
             blocks.Add(new NormalizedBlock(blocks.Count, type, normalized, raw.PageNumber, level,
                 path.Length == 0 ? null : path[^1], path, raw.ParagraphIndex, raw.TableIndex, raw.RowIndex, start, text.Length,
-                raw.IsTableHeader && type == ContentBlockType.TableRow, blockPath, blockPath.Length == 0 ? null : blockPath[^1]));
+                raw.IsTableHeader && type == ContentBlockType.TableRow, blockPath, blockPath.Length == 0 ? null : blockPath[^1], raw.OcrConfidence));
         }
 
         return new NormalizedContent(text.ToString(), blocks)

@@ -13,6 +13,8 @@
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
     <PackageReference Include="xunit" Version="2.9.2" />
     <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+    <!-- Renders fictional pages to images to simulate scanned PDFs for the real OCR test. -->
+    <PackageReference Include="PDFtoImage" Version="5.4.0" />
   </ItemGroup>
 
   <ItemGroup>
@@ -22,6 +24,8 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\SecurityPolicy.Api\SecurityPolicy.Api.csproj" />
     <ProjectReference Include="..\..\src\SecurityPolicy.Web\SecurityPolicy.Web.csproj" />
+    <!-- Built before the tests (the real OCR test runs it as a separate process). -->
+    <ProjectReference Include="..\..\src\SecurityPolicy.OcrWorker\SecurityPolicy.OcrWorker.csproj" ReferenceOutputAssembly="false" Private="false" />
   </ItemGroup>
 
   <ItemGroup>

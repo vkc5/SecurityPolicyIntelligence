@@ -139,4 +139,122 @@
             alert.addEventListener("animationend", function () { alert.remove(); }, { once: true });
         });
     });
+
+    // ===== AI Assistant (progressive enhancement: without JavaScript the forms post and the page reloads as usual) =====
+    const thread = document.getElementById("chat-thread");
+    const composer = document.getElementById("question");
+    const wide = window.matchMedia("(min-width: 1024px)");
+
+    // Example questions fill the composer (never submit on their own).
+    document.querySelectorAll("[data-example]").forEach(function (button) {
+        button.addEventListener("click", function () {
+            if (!composer || composer.disabled) { return; }
+            composer.value = button.getAttribute("data-example");
+            grow();
+            composer.focus();
+        });
+    });
+
+    // The composer grows with its content (up to the CSS max-height).
+    function grow() {
+        if (!composer) { return; }
+        composer.style.height = "auto";
+        composer.style.height = composer.scrollHeight + "px";
+    }
+    if (composer) {
+        composer.addEventListener("input", grow);
+        grow();
+        // Enter sends; Shift+Enter adds a line; Ctrl/Cmd+Enter also sends. IME composition is never interrupted.
+        composer.addEventListener("keydown", function (event) {
+            if (event.key !== "Enter" || event.isComposing || event.shiftKey) { return; }
+            event.preventDefault();
+            if (composer.form && composer.value.trim().length > 0 && !composer.readOnly) { composer.form.requestSubmit(); }
+        });
+    }
+
+    // Open a conversation at its latest exchange: the question and the start of the answer.
+    function showLatest() {
+        const latest = document.getElementById("latest");
+        const target = latest && latest.previousElementSibling && latest.previousElementSibling.classList.contains("msg-user")
+            ? latest.previousElementSibling : latest;
+        const assistant = document.querySelector(".assistant.has-thread");
+        if (!assistant) { return; }
+        if (wide.matches && thread) {
+            // The page itself stays at the top unless something (an alert) pushed the assistant below the fold.
+            const box = assistant.getBoundingClientRect();
+            if (box.bottom > window.innerHeight + 1) { assistant.scrollIntoView({ block: "start" }); } else { window.scrollTo(0, 0); }
+            if (target) { thread.scrollTop += target.getBoundingClientRect().top - thread.getBoundingClientRect().top - 16; }
+        } else if (target) {
+            target.scrollIntoView({ block: "start" });
+        }
+    }
+    if (document.querySelector(".assistant.has-thread")) {
+        if (!wide.matches) {
+            const nav = document.querySelector(".conversation-nav");
+            if (nav) { nav.removeAttribute("open"); }
+        }
+        // The "#latest" fragment is only the no-JavaScript fallback: drop it so the browser does not scroll the page.
+        if (window.location.hash === "#latest" && window.history.replaceState) {
+            window.history.replaceState(null, "", window.location.pathname + window.location.search);
+        }
+        // Run after layout (fonts, icons) so offsets are final, and again after load (late fragment scrolling).
+        window.requestAnimationFrame(function () { window.requestAnimationFrame(showLatest); });
+        window.addEventListener("load", function () { window.setTimeout(showLatest, 0); }, { once: true });
+    }
+
+    // While the server prepares an answer: show the question and a progress indicator in the thread.
+    function showPending(question) {
+        const column = document.querySelector("[data-thread]");
+        if (!column) { return; }
+        const intro = column.querySelector(".assistant-intro");
+        if (intro) { intro.remove(); }
+        const user = document.createElement("div");
+        user.className = "msg msg-user";
+        const bubble = document.createElement("div");
+        bubble.className = "msg-bubble";
+        bubble.dir = "auto";
+        bubble.textContent = question; // text only, never HTML
+        user.appendChild(bubble);
+        const answer = document.createElement("div");
+        answer.className = "msg msg-assistant msg-pending";
+        answer.setAttribute("role", "status");
+        answer.innerHTML = '<span class="msg-avatar" aria-hidden="true"></span><div class="msg-content"><span class="typing" aria-hidden="true"><span></span><span></span><span></span></span><span>Reading your documents and preparing an answer…</span></div>';
+        column.appendChild(user);
+        column.appendChild(answer);
+        if (wide.matches && thread) { thread.scrollTop = thread.scrollHeight; } else { answer.scrollIntoView({ block: "end" }); }
+    }
+    document.querySelectorAll("form[data-ask]").forEach(function (form) {
+        form.addEventListener("submit", function (event) {
+            if (event.defaultPrevented || form.dataset.submitting === "true") { if (form.dataset.submitting === "true") { event.preventDefault(); } return; }
+            const field = form.querySelector("[name='Form.Question']");
+            const question = field ? field.value.trim() : "";
+            if (!question) { return; }
+            form.dataset.submitting = "true"; // a second Enter does not send the question twice
+            showPending(question);
+            if (composer && form.contains(composer)) {
+                window.setTimeout(function () { composer.readOnly = true; }, 0); // read-only fields are still submitted
+            }
+        });
+    });
+    // Back/forward cache: never leave a stale progress indicator behind.
+    window.addEventListener("pageshow", function (event) {
+        if (!event.persisted) { return; }
+        document.querySelectorAll(".msg-pending").forEach(function (node) { node.remove(); });
+        document.querySelectorAll("form[data-ask]").forEach(function (form) { delete form.dataset.submitting; });
+        if (composer) { composer.readOnly = false; }
+    });
+
+    // Copy an answer's visible text (innerText: never HTML).
+    document.querySelectorAll("[data-copy-target]").forEach(function (button) {
+        button.addEventListener("click", function () {
+            const source = document.getElementById(button.getAttribute("data-copy-target"));
+            if (!source || !navigator.clipboard) { return; }
+            navigator.clipboard.writeText(source.innerText.trim()).then(function () {
+                const label = button.lastChild;
+                const original = label.textContent;
+                label.textContent = " Copied";
+                window.setTimeout(function () { label.textContent = original; }, 1500);
+            });
+        });
+    });
 })();

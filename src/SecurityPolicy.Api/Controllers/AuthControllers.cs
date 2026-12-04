@@ -116,4 +116,5 @@ public static class RateLimitPolicies
     public const string Login = "login";
     public const string PasswordReset = "password-reset";
     public const string Tokens = "account-tokens";
+    public const string Assistant = "ai-assistant";
 }

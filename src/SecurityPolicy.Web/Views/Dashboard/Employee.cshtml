@@ -36,16 +36,25 @@
         }
         else
         {
-            <ul class="list-plain card-body">
+            <ul class="recent-list">
                 @foreach (var doc in Model.RecentDocuments)
                 {
                     <li>
-                        <span class="stat-icon">@Html.Icon("file")</span>
-                        <div class="spacer">
-                            <a class="cell-primary" asp-controller="Documents" asp-action="Details" asp-route-id="@doc.Id">@doc.Title</a>
-                            <div class="xsmall muted">@doc.CategoryName · added @Html.UtcDate(doc.CreatedAtUtc)</div>
-                        </div>
-                        @Html.Badge(doc.Classification)
+                        <a class="recent-item" asp-controller="Documents" asp-action="Details" asp-route-id="@doc.Id">
+                            <span class="recent-icon">@Html.Icon("file")</span>
+                            <span class="recent-main">
+                                <span class="recent-title" title="@doc.Title">@doc.Title</span>
+                                <span class="recent-meta">
+                                    <span>@doc.CategoryName</span>
+                                    <span aria-hidden="true">·</span>
+                                    <span>Added @Html.UtcDate(doc.CreatedAtUtc)</span>
+                                </span>
+                            </span>
+                            <span class="recent-side">
+                                @Html.Badge(doc.Classification)
+                                @Html.Icon("chevron-right", "icon-sm recent-chevron")
+                            </span>
+                        </a>
                     </li>
                 }
             </ul>

@@ -1,0 +1,57 @@
+@model DeleteDocumentViewModel
+@{
+    var i = Model.Impact;
+    ViewData["Title"] = "Delete " + i.Title;
+    ViewData["Breadcrumbs"] = QueryUrls.Crumbs(("Dashboard", "/Dashboard"), ("Document management", "/Admin/Documents"),
+        (i.Title, "/Admin/Documents/Details/" + i.DocumentId), ("Delete permanently", null));
+}
+<header class="page-header">
+    <div>
+        <span class="eyebrow">Administration</span>
+        <h1>Delete document permanently</h1>
+        <p dir="auto">@i.Title</p>
+    </div>
+    <div class="page-actions"><a class="btn btn-outline" asp-action="Details" asp-route-id="@i.DocumentId">@Html.Icon("arrow-left") Back to the document</a></div>
+</header>
+
+@if (!i.CanDelete)
+{
+    <div class="alert alert-warning" role="status">@Html.Icon("alert")<div class="alert-body">@i.BlockedReason</div></div>
+}
+else
+{
+    <div class="alert alert-danger" role="alert">@Html.Icon("alert")<div class="alert-body"><strong>This cannot be undone.</strong> The document, all its versions and their files are removed from the system. Unlike archiving, it cannot be restored.</div></div>
+}
+
+<div class="grid grid-main">
+    <section class="card" aria-labelledby="impact-heading">
+        <div class="card-header"><h2 id="impact-heading">What will be removed</h2></div>
+        <div class="card-body">
+            <dl class="dl">
+                <dt>Versions and stored files</dt><dd>@i.Versions</dd>
+                <dt>Processed text chunks</dt><dd>@i.Chunks</dd>
+                <dt>AI search vectors</dt><dd>@i.Vectors</dd>
+                <dt>Permission grants</dt><dd>@i.Permissions</dd>
+                <dt>AI assistant answers</dt><dd>@i.AnswersRemoved answer(s) in @i.ConversationsAffected conversation(s) that relied on this document are replaced by a notice. The conversations themselves are kept.</dd>
+            </dl>
+            <p class="small muted mt-4">The audit log keeps a record of the deletion (who, when, document id and title, counts). Earlier audit entries about this document remain.</p>
+        </div>
+    </section>
+
+    @if (i.CanDelete)
+    {
+        <section class="card" aria-labelledby="confirm-heading">
+            <div class="card-header"><h2 id="confirm-heading">Confirm</h2></div>
+            <div class="card-body">
+                <form method="post" asp-action="Delete" asp-route-id="@i.DocumentId" class="stack" data-loading>
+                    <div asp-validation-summary="ModelOnly" class="validation-summary-errors" role="alert"></div>
+                    <label class="form-label" asp-for="Form.ConfirmTitle"></label>
+                    <p class="xsmall muted" dir="auto">Type <strong>@i.Title</strong> exactly.</p>
+                    <input class="form-control" asp-for="Form.ConfirmTitle" autocomplete="off" spellcheck="false" dir="auto" required />
+                    <span class="field-error" asp-validation-for="Form.ConfirmTitle"></span>
+                    <div><button type="submit" class="btn btn-danger" data-loading-text="Deleting…">@Html.Icon("x") Delete permanently</button></div>
+                </form>
+            </div>
+        </section>
+    }
+</div>

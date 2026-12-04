@@ -19,10 +19,10 @@ public static class UiHelpers
     {
         string tone = value switch
         {
-            "Active" or "Success" or "Passed" or "Download" or "Sent" or "Completed" or "Indexed" => "success",
-            "PendingActivation" or "Denied" or "Confidential" or "View" or "Queued" or "Skipped" or "RequiresOcr" => "warning",
-            "Deactivated" or "Failure" or "Failed" or "Restricted" or "NotConfigured" => "danger",
-            "Public" or "Administrator" or "Manage" or "Pending" or "Processing" => "info",
+            "Active" or "Success" or "Passed" or "Download" or "Sent" or "Completed" or "Indexed" or "Answered" or "Ready" or "Available" => "success",
+            "OcrPartial" or "OcrDisabled" or "OcrUnavailable" or "OcrNoTextFound" or "Partial" or "PendingActivation" or "Denied" or "Confidential" or "View" or "Queued" or "Skipped" or "RequiresOcr" or "InsufficientEvidence" or "Conflict" or "Outdated" or "ModelMissing" => "warning",
+            "OcrFailed" or "ImageBased" or "Deactivated" or "Failure" or "Failed" or "Restricted" or "NotConfigured" or "Unavailable" or "Unreachable" => "danger",
+            "OcrCompleted" or "Public" or "Administrator" or "Manage" or "Pending" or "Processing" or "Running" or "ClarificationNeeded" or "Test" => "info",
             _ => "neutral"
         };
         string text = label ?? Label(value);
@@ -35,8 +35,17 @@ public static class UiHelpers
         "PendingActivation" => "Pending activation",
         "NotConfigured" => "Not configured",
         "RequiresOcr" => "Requires OCR",
+        "RecognizingText" => "Recognizing text (OCR)",
+        "Full" => "Fully searchable",
+        "Partial" => "Partially searchable",
+        "ImageBased" => "Mostly images — needs OCR",
         "NotScheduled" => "Not scheduled",
         "NotIndexed" => "Not indexed",
+        "NotProcessed" => "Not processed",
+        "InsufficientEvidence" => "Insufficient evidence",
+        "ClarificationNeeded" => "Clarification needed",
+        "ModelMissing" => "Model not installed",
+        "Test" => "Test provider",
         "TableRow" => "Table row",
         "ListItem" => "List item",
         null or "" => "—",

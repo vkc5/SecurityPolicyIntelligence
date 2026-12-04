@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
+using Pgvector;
 using SecurityPolicy.Infrastructure.Persistence;
 
 #nullable disable
@@ -20,6 +21,8 @@ namespace SecurityPolicy.Infrastructure.Persistence.Migrations
                 .HasAnnotation("ProductVersion", "9.0.14")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
+            NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "pg_trgm");
+            NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "vector");
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
@@ -125,6 +128,384 @@ namespace SecurityPolicy.Infrastructure.Persistence.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("SecurityPolicy.Domain.Ai.ChunkEmbedding", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ChunkId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ContentHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<string>("ContextHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Dimensions")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("DocumentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("DocumentVersionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("EmbeddingSpace")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<int>("Generation")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("InputHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<int?>("InputTokenCount")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("JobId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ResultId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Vector>("Vector")
+                        .IsRequired()
+                        .HasColumnType("vector");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("JobId");
+
+                    b.HasIndex("ChunkId", "EmbeddingSpace")
+                        .IsUnique();
+
+                    b.HasIndex("EmbeddingSpace", "InputHash");
+
+                    b.HasIndex("ResultId", "EmbeddingSpace");
+
+                    b.HasIndex("ResultId", "DocumentVersionId", "DocumentId");
+
+                    b.ToTable("ChunkEmbeddings", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_ChunkEmbeddings_Dimensions", "\"Dimensions\" > 0 AND vector_dims(\"Vector\") = \"Dimensions\"");
+
+                            t.HasCheckConstraint("CK_ChunkEmbeddings_Hashes", "\"ContentHash\" ~ '^[0-9a-f]{64}$' AND \"ContextHash\" ~ '^[0-9a-f]{64}$' AND \"InputHash\" ~ '^[0-9a-f]{64}$'");
+
+                            t.HasCheckConstraint("CK_ChunkEmbeddings_Tokens", "\"InputTokenCount\" IS NULL OR \"InputTokenCount\" > 0");
+                        });
+                });
+
+            modelBuilder.Entity("SecurityPolicy.Domain.Ai.Conversation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("LastActivityAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("MessageCount")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("OwnerUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LastActivityAtUtc");
+
+                    b.HasIndex("OwnerUserId", "LastActivityAtUtc");
+
+                    b.ToTable("Conversations", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Conversations_Title", "length(\"Title\") > 0");
+                        });
+                });
+
+            modelBuilder.Entity("SecurityPolicy.Domain.Ai.ConversationMessage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<int?>("CompletionTokens")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("ConversationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("EmbeddingSpace")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<string>("Feedback")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<int?>("GenerationMilliseconds")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("GenerationModel")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<string>("PartsJson")
+                        .HasColumnType("jsonb");
+
+                    b.Property<int?>("PromptTokens")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("RetrievalMilliseconds")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<int>("Sequence")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Status")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<int?>("ValidationAttempts")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ConversationId", "Sequence")
+                        .IsUnique();
+
+                    b.ToTable("ConversationMessages", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_ConversationMessages_Sequence", "\"Sequence\" > 0");
+
+                            t.HasCheckConstraint("CK_ConversationMessages_StatusForAnswers", "(\"Role\" = 'User' AND \"Status\" IS NULL) OR (\"Role\" = 'Assistant' AND \"Status\" IS NOT NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("SecurityPolicy.Domain.Ai.EmbeddingJob", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("AttemptCount")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("AvailableAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("ChunkCount")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset?>("CompletedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ContextFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("DocumentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("DocumentVersionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("EmbeddedCount")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("EmbeddingSpace")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<string>("FailureCode")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<int>("Generation")
+                        .HasColumnType("integer");
+
+                    b.Property<long>("InputTokenCount")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset?>("LeaseExpiresAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("LeaseToken")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("MaximumAttempts")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid?>("RequestedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ResultId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("ReusedCount")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("SafeFailureMessage")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<DateTimeOffset?>("StartedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("Trigger")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTimeOffset>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("WorkerIdentifier")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DocumentId");
+
+                    b.HasIndex("LeaseExpiresAtUtc")
+                        .HasDatabaseName("IX_EmbeddingJobs_Lease")
+                        .HasFilter("\"Status\" = 'Running'");
+
+                    b.HasIndex("AvailableAtUtc", "CreatedAtUtc")
+                        .HasDatabaseName("IX_EmbeddingJobs_Claim")
+                        .HasFilter("\"Status\" = 'Pending'");
+
+                    b.HasIndex("ResultId", "EmbeddingSpace")
+                        .IsUnique()
+                        .HasDatabaseName("IX_EmbeddingJobs_ActivePerResult")
+                        .HasFilter("\"Status\" IN ('Pending', 'Running')");
+
+                    b.HasIndex("Status", "CreatedAtUtc");
+
+                    b.HasIndex("ResultId", "DocumentVersionId", "DocumentId");
+
+                    b.HasIndex("ResultId", "EmbeddingSpace", "CreatedAtUtc");
+
+                    b.ToTable("EmbeddingJobs", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_EmbeddingJobs_Attempts", "\"MaximumAttempts\" BETWEEN 1 AND 20 AND \"AttemptCount\" >= 0 AND \"AttemptCount\" <= \"MaximumAttempts\"");
+
+                            t.HasCheckConstraint("CK_EmbeddingJobs_CompletedIsComplete", "\"Status\" <> 'Completed' OR (\"EmbeddedCount\" = \"ChunkCount\" AND \"ContextFingerprint\" ~ '^[0-9a-f]{64}$')");
+
+                            t.HasCheckConstraint("CK_EmbeddingJobs_Counts", "\"ChunkCount\" >= 0 AND \"EmbeddedCount\" >= 0 AND \"EmbeddedCount\" <= \"ChunkCount\" AND \"ReusedCount\" >= 0 AND \"InputTokenCount\" >= 0");
+
+                            t.HasCheckConstraint("CK_EmbeddingJobs_RunningHasLease", "\"Status\" <> 'Running' OR (\"LeaseToken\" IS NOT NULL AND \"LeaseExpiresAtUtc\" IS NOT NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("SecurityPolicy.Domain.Ai.MessageCitation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ChunkId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ContentHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<Guid>("DocumentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("DocumentVersionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("EndOffset")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Generation")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Label")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)");
+
+                    b.Property<Guid>("MessageId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Ordinal")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("ResultId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("StartOffset")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("SupportVerified")
+                        .HasColumnType("boolean");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ChunkId");
+
+                    b.HasIndex("DocumentId");
+
+                    b.HasIndex("MessageId", "Label")
+                        .IsUnique();
+
+                    b.ToTable("MessageCitations", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_MessageCitations_ContentHash", "\"ContentHash\" ~ '^[0-9a-f]{64}$'");
+
+                            t.HasCheckConstraint("CK_MessageCitations_Label", "\"Label\" ~ '^S[0-9]{1,3}$'");
+
+                            t.HasCheckConstraint("CK_MessageCitations_Offsets", "\"StartOffset\" >= 0 AND \"EndOffset\" > \"StartOffset\"");
+                        });
+                });
+
             modelBuilder.Entity("SecurityPolicy.Domain.Audit.AuditLog", b =>
                 {
                     b.Property<long>("Id")
@@ -190,6 +571,12 @@ namespace SecurityPolicy.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid");
 
+                    b.PrimitiveCollection<string[]>("AlternativeIdentifiers")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text[]")
+                        .HasDefaultValueSql("'{}'::text[]");
+
                     b.Property<DateTimeOffset?>("ArchivedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
@@ -213,6 +600,10 @@ namespace SecurityPolicy.Infrastructure.Persistence.Migrations
 
                     b.Property<Guid>("OwnerUserId")
                         .HasColumnType("uuid");
+
+                    b.Property<string>("PublicationIdentifier")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
 
                     b.Property<string>("Status")
                         .IsRequired()
@@ -242,6 +633,10 @@ namespace SecurityPolicy.Infrastructure.Persistence.Migrations
 
                     b.ToTable("Documents", null, t =>
                         {
+                            t.HasCheckConstraint("CK_Documents_AlternativeIdentifiers", "cardinality(\"AlternativeIdentifiers\") <= 10 AND (\"PublicationIdentifier\" IS NOT NULL OR cardinality(\"AlternativeIdentifiers\") = 0)");
+
+                            t.HasCheckConstraint("CK_Documents_PublicationIdentifier_NotBlank", "\"PublicationIdentifier\" IS NULL OR length(btrim(\"PublicationIdentifier\")) > 0");
+
                             t.HasCheckConstraint("CK_Documents_Title_NotBlank", "length(btrim(\"Title\")) > 0");
                         });
                 });
@@ -679,6 +1074,9 @@ namespace SecurityPolicy.Infrastructure.Persistence.Migrations
                     b.Property<int?>("LastParagraphIndex")
                         .HasColumnType("integer");
 
+                    b.Property<double?>("OcrConfidence")
+                        .HasColumnType("double precision");
+
                     b.Property<string>("PipelineVersion")
                         .IsRequired()
                         .HasMaxLength(40)
@@ -720,6 +1118,8 @@ namespace SecurityPolicy.Infrastructure.Persistence.Migrations
                             t.HasCheckConstraint("CK_DocumentChunks_Blocks", "\"FirstBlockIndex\" >= 0 AND \"LastBlockIndex\" >= \"FirstBlockIndex\"");
 
                             t.HasCheckConstraint("CK_DocumentChunks_ContentHash", "\"ContentHash\" ~ '^[0-9a-f]{64}$'");
+
+                            t.HasCheckConstraint("CK_DocumentChunks_OcrConfidence", "\"OcrConfidence\" IS NULL OR \"OcrConfidence\" BETWEEN 0 AND 100");
 
                             t.HasCheckConstraint("CK_DocumentChunks_Offsets", "\"StartOffset\" >= 0 AND \"EndOffset\" > \"StartOffset\"");
 
@@ -906,6 +1306,29 @@ namespace SecurityPolicy.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("JobId")
                         .HasColumnType("uuid");
 
+                    b.Property<string>("OcrEngine")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<double?>("OcrMeanConfidence")
+                        .HasColumnType("double precision");
+
+                    b.Property<int?>("OcrMilliseconds")
+                        .HasColumnType("integer");
+
+                    b.PrimitiveCollection<int[]>("OcrPages")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer[]")
+                        .HasDefaultValueSql("'{}'::integer[]");
+
+                    b.Property<string>("OcrStatus")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasDefaultValue("NotRequired");
+
                     b.Property<int?>("PageCount")
                         .HasColumnType("integer");
 
@@ -949,6 +1372,8 @@ namespace SecurityPolicy.Infrastructure.Persistence.Migrations
                             t.HasCheckConstraint("CK_DocumentProcessingResults_Counts", "\"CharacterCount\" >= 0 AND \"EstimatedTokenCount\" >= 0 AND \"ContentBlockCount\" >= 0 AND \"ChunkCount\" >= 0 AND (\"PageCount\" IS NULL OR \"PageCount\" >= 0)");
 
                             t.HasCheckConstraint("CK_DocumentProcessingResults_Generation_Positive", "\"Generation\" > 0");
+
+                            t.HasCheckConstraint("CK_DocumentProcessingResults_OcrConfidence", "\"OcrMeanConfidence\" IS NULL OR \"OcrMeanConfidence\" BETWEEN 0 AND 100");
                         });
                 });
 
@@ -977,6 +1402,9 @@ namespace SecurityPolicy.Infrastructure.Persistence.Migrations
 
                     b.Property<bool>("IsTableHeader")
                         .HasColumnType("boolean");
+
+                    b.Property<double?>("OcrConfidence")
+                        .HasColumnType("double precision");
 
                     b.Property<int?>("PageNumber")
                         .HasColumnType("integer");
@@ -1012,6 +1440,8 @@ namespace SecurityPolicy.Infrastructure.Persistence.Migrations
                     b.ToTable("ExtractedContentBlocks", null, t =>
                         {
                             t.HasCheckConstraint("CK_ExtractedContentBlocks_Indexes", "\"BlockIndex\" >= 0 AND (\"PageNumber\" IS NULL OR \"PageNumber\" > 0) AND (\"HeadingLevel\" IS NULL OR \"HeadingLevel\" BETWEEN 1 AND 9)");
+
+                            t.HasCheckConstraint("CK_ExtractedContentBlocks_OcrConfidence", "\"OcrConfidence\" IS NULL OR \"OcrConfidence\" BETWEEN 0 AND 100");
 
                             t.HasCheckConstraint("CK_ExtractedContentBlocks_Offsets", "\"StartOffset\" >= 0 AND \"EndOffset\" > \"StartOffset\"");
 
@@ -1066,6 +1496,71 @@ namespace SecurityPolicy.Infrastructure.Persistence.Migrations
                     b.HasOne("SecurityPolicy.Domain.Identity.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("SecurityPolicy.Domain.Ai.ChunkEmbedding", b =>
+                {
+                    b.HasOne("SecurityPolicy.Domain.Processing.DocumentChunk", null)
+                        .WithMany()
+                        .HasForeignKey("ChunkId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SecurityPolicy.Domain.Ai.EmbeddingJob", null)
+                        .WithMany()
+                        .HasForeignKey("JobId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SecurityPolicy.Domain.Processing.DocumentProcessingResult", null)
+                        .WithMany()
+                        .HasForeignKey("ResultId", "DocumentVersionId", "DocumentId")
+                        .HasPrincipalKey("Id", "DocumentVersionId", "DocumentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("SecurityPolicy.Domain.Ai.Conversation", b =>
+                {
+                    b.HasOne("SecurityPolicy.Domain.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("OwnerUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("SecurityPolicy.Domain.Ai.ConversationMessage", b =>
+                {
+                    b.HasOne("SecurityPolicy.Domain.Ai.Conversation", null)
+                        .WithMany()
+                        .HasForeignKey("ConversationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("SecurityPolicy.Domain.Ai.EmbeddingJob", b =>
+                {
+                    b.HasOne("SecurityPolicy.Domain.Processing.DocumentProcessingResult", null)
+                        .WithMany()
+                        .HasForeignKey("ResultId", "DocumentVersionId", "DocumentId")
+                        .HasPrincipalKey("Id", "DocumentVersionId", "DocumentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("SecurityPolicy.Domain.Ai.MessageCitation", b =>
+                {
+                    b.HasOne("SecurityPolicy.Domain.Processing.DocumentChunk", null)
+                        .WithMany()
+                        .HasForeignKey("ChunkId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SecurityPolicy.Domain.Ai.ConversationMessage", null)
+                        .WithMany()
+                        .HasForeignKey("MessageId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

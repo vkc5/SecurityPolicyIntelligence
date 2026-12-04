@@ -37,6 +37,9 @@ public sealed class DocumentProcessingOptions
     public int ChunkMinimumTokens { get; set; } = 12;
     public int BackfillMaximumBatchSize { get; set; } = 500;
 
+    /// <summary>Local OCR of image pages (section "DocumentProcessing:Ocr").</summary>
+    public OcrOptions Ocr { get; set; } = new();
+
     /// <summary>Identifies the extraction/normalization/chunking algorithm; stored on every job, result and chunk.</summary>
     public string PipelineVersion { get; set; } = CurrentPipelineVersion;
 
@@ -45,8 +48,15 @@ public sealed class DocumentProcessingOptions
     /// table headers, footnotes), section-aware chunking and per-chunk section/table citation metadata.
     /// 2.1: end-of-document markers with identifiers ("End of Policy — POL-1") are text, not headings; several
     /// metadata fields on one line ("Policy ID: X Version: 1.0") and consecutive PDF "Label: value" lines are recognised.
+    /// 2.2: PDF words drawn right to left by the generator (URLs, references, italic titles in RFC PDFs) are put back in
+    /// visual order instead of being stored reversed.
+    /// 2.3: PDF pages whose content is images of text (little body text after headers/footers are removed, substantial
+    /// image coverage or many image fragments) are recorded as requiring OCR, so results report partial text coverage.
+    /// (2.3 was never used to publish results: it was superseded by 3.0 before the dataset was reprocessed.)
+    /// 3.0: local OCR (Tesseract, out-of-process) of pages that need it, merged next to the file text with OCR provenance
+    /// and confidence on blocks and chunks; 2.3's image-page detection and margin page labels are included.
     /// </summary>
-    public const string CurrentPipelineVersion = "spi-pipeline-2.1";
+    public const string CurrentPipelineVersion = "spi-pipeline-3.0";
 
     public TimeSpan PollInterval => TimeSpan.FromSeconds(PollIntervalSeconds);
     public TimeSpan LeaseDuration => TimeSpan.FromSeconds(LeaseDurationSeconds);
@@ -112,6 +122,8 @@ public sealed class DocumentProcessingOptionsValidator : IValidateOptions<Docume
         {
             errors.Add("DocumentProcessing:LeaseDurationSeconds must be at least 15 seconds and at least PollIntervalSeconds.");
         }
+
+        o.Ocr.Validate(errors);
 
         if (string.IsNullOrWhiteSpace(o.PipelineVersion) || o.PipelineVersion.Length > 40)
         {

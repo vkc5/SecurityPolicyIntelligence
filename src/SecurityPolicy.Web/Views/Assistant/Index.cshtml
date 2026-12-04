@@ -1,0 +1,201 @@
+@model AssistantPageViewModel
+@{
+    ViewData["Title"] = Model.Current?.Title ?? "AI Assistant";
+    ViewData["Breadcrumbs"] = QueryUrls.Crumbs(("Dashboard", "/Dashboard"), ("AI Assistant", Model.Current is null ? null : "/Assistant"),
+        (Model.Current?.Title ?? string.Empty, null));
+    var availability = Model.Availability;
+    var current = Model.Current;
+    bool canAsk = availability.AssistantAvailable;
+    bool hasMessages = current is { Messages.Count: > 0 };
+    string? lastAnswerId = current?.Messages.LastOrDefault(m => m.Role == "Assistant")?.Id.ToString("N");
+}
+@if (!hasMessages)
+{
+    <header class="page-header">
+        <div>
+            <span class="eyebrow">Workspace</span>
+            <h1>AI Assistant</h1>
+            <p>Ask questions about the security policies, procedures and frameworks you are allowed to read. Every answer cites its sources so you can check them.</p>
+        </div>
+    </header>
+}
+else
+{
+    <h1 class="visually-hidden">AI Assistant</h1>
+}
+
+@if (!availability.Enabled || !availability.AssistantAvailable)
+{
+    <div class="alert alert-warning" role="status">@Html.Icon("alert")<div class="alert-body">@availability.Message</div></div>
+}
+else if (availability.UsesTestProviders)
+{
+    <div class="alert alert-info" role="status">@Html.Icon("info")<div class="alert-body">@availability.Message</div></div>
+}
+
+<div class="assistant@(hasMessages ? " has-thread" : string.Empty)">
+    <aside class="assistant-sidebar card" aria-label="Conversations">
+        <form method="post" asp-action="New">
+            <button type="submit" class="btn btn-primary btn-block">@Html.Icon("plus") New conversation</button>
+        </form>
+        @if (Model.Conversations.Count == 0)
+        {
+            <p class="xsmall muted mt-4">Your conversations appear here. They are private to you.</p>
+        }
+        else
+        {
+            <details class="conversation-nav" open>
+                <summary>Your conversations (@Model.Conversations.Count)</summary>
+                <nav aria-label="Your conversations">
+                    <ul class="conversation-list">
+                        @foreach (var c in Model.Conversations)
+                        {
+                            bool active = current?.Id == c.Id;
+                            <li>
+                                <a class="conversation-link@(active ? " is-active" : string.Empty)" aria-current="@(active ? "page" : null)" asp-action="Index" asp-route-id="@c.Id">
+                                    <span class="conversation-title" dir="auto">@c.Title</span>
+                                    <span class="xsmall muted">@Html.Utc(c.LastActivityAtUtc)</span>
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                </nav>
+            </details>
+        }
+    </aside>
+
+    <section class="assistant-main card" aria-label="Conversation">
+        @if (current is not null)
+        {
+            <div class="assistant-toolbar">
+                <form method="post" asp-action="Rename" asp-route-id="@current.Id" class="rename-form">
+                    <label class="visually-hidden" for="rename-title">Conversation title</label>
+                    <input class="form-control form-control-sm" id="rename-title" name="title" value="@current.Title" maxlength="120" dir="auto" />
+                    <button type="submit" class="btn btn-ghost btn-sm">@Html.Icon("pencil", "icon-sm") Rename</button>
+                </form>
+                <form method="post" asp-action="Delete" asp-route-id="@current.Id"
+                      data-confirm="The conversation and its answers are permanently deleted. Documents are not affected." data-confirm-title="Delete this conversation?" data-confirm-action="Delete">
+                    <button type="submit" class="btn btn-ghost btn-sm is-danger">@Html.Icon("x", "icon-sm") Delete</button>
+                </form>
+            </div>
+        }
+
+        <div class="chat-thread" id="chat-thread" tabindex="-1">
+            <div class="chat-column" aria-live="polite" data-thread>
+            @if (!hasMessages)
+            {
+                <div class="assistant-intro">
+                    <div class="state-icon">@Html.Icon("chat", "icon-lg")</div>
+                    <h2>How can I help?</h2>
+                    <p class="small muted">Answers come only from documents you can access. When the documents do not answer a question, the assistant says so instead of guessing. You can ask follow-up questions in English or Arabic.</p>
+                    <ul class="example-list" aria-label="Example questions">
+                        @foreach (string example in AssistantPageViewModel.Examples)
+                        {
+                            <li><button type="button" class="example-chip" data-example="@example" dir="auto">@example</button></li>
+                        }
+                    </ul>
+                </div>
+            }
+            else
+            {
+                foreach (var m in current!.Messages)
+                {
+                    string anchor = "m-" + m.Id.ToString("N");
+                    bool latest = m.Id.ToString("N") == lastAnswerId;
+                    if (m.Role == "User")
+                    {
+                        <div class="msg msg-user" id="@anchor">
+                            <div class="msg-bubble" dir="auto">@m.Content</div>
+                        </div>
+                    }
+                    else
+                    {
+                        bool showStatus = m.Status is "InsufficientEvidence" or "ClarificationNeeded" or "Conflict" or "Unavailable";
+                        <article class="msg msg-assistant@(m.Status is "Unavailable" ? " is-error" : string.Empty)" id="@(latest ? "latest" : anchor)" aria-label="Assistant answer">
+                            <span class="msg-avatar" aria-hidden="true">@Html.Icon("shield", "icon-sm")</span>
+                            <div class="msg-content">
+                                @if (showStatus || m.FromTestProvider)
+                                {
+                                    <div class="msg-head">
+                                        @if (showStatus) { @Html.Badge(m.Status) }
+                                        @if (m.FromTestProvider) { @Html.Badge("Test") }
+                                    </div>
+                                }
+                                @if (m.Hidden)
+                                {
+                                    <p class="msg-hidden">@Html.Icon("lock", "icon-sm") @m.HiddenReason</p>
+                                }
+                                else
+                                {
+                                    <div class="answer" id="answer-@m.Id.ToString("N")">@AnswerRenderer.Render(m, c => Url.Action("Source", new { id = c.Id, conversationId = current.Id })!)</div>
+                                    @if (m.Citations.Count > 0)
+                                    {
+                                        <details class="sources" open="@(latest ? "open" : null)">
+                                            <summary>@Html.Icon("file", "icon-sm") Sources (@m.Citations.Count)</summary>
+                                            <ol class="source-list">
+                                                @foreach (var c in m.Citations)
+                                                {
+                                                    <li>
+                                                        <span class="citation-chip" dir="ltr">@c.Label</span>
+                                                        @if (c.Available)
+                                                        {
+                                                            <span class="source-text"><a asp-action="Source" asp-route-id="@c.Id" asp-route-conversationId="@current.Id" dir="auto">@c.DocumentTitle</a>
+                                                            <span class="cell-sub">@(c.PublicationIdentifier is null ? "" : c.PublicationIdentifier + " · ")Version @c.VersionNumber@(c.DeclaredVersion is null ? "" : $" (document states {c.DeclaredVersion})") · @c.SourceReference@(c.IsCurrentVersion ? "" : " · Not the current version")</span>
+                                                            @if (c.IsOcrDerived) { <span class="cell-sub">@Html.Badge("OcrPartial", "OCR text") Recognized from an image of the page: verify against the original page.</span> }</span>
+                                                        }
+                                                        else
+                                                        {
+                                                            <span class="muted">@c.UnavailableReason</span>
+                                                        }
+                                                    </li>
+                                                }
+                                            </ol>
+                                        </details>
+                                    }
+                                    <div class="msg-actions">
+                                        <span class="xsmall muted">@Html.Utc(m.CreatedAtUtc)</span>
+                                        <button type="button" class="btn btn-ghost btn-xs" data-copy-target="answer-@m.Id.ToString("N")">@Html.Icon("copy", "icon-sm") Copy</button>
+                                        @if (m.Status is not ("Unavailable" or "Conversational"))
+                                        {
+                                            <form method="post" asp-action="Feedback" class="inline-form">
+                                                <input type="hidden" name="messageId" value="@m.Id" />
+                                                <input type="hidden" name="conversationId" value="@current.Id" />
+                                                <button type="submit" name="feedback" value="Helpful" class="btn btn-ghost btn-xs@(m.Feedback == "Helpful" ? " is-selected" : "")" aria-pressed="@(m.Feedback == "Helpful" ? "true" : "false")">@Html.Icon("thumb-up", "icon-sm")<span class="visually-hidden">Helpful</span></button>
+                                                <button type="submit" name="feedback" value="NotHelpful" class="btn btn-ghost btn-xs@(m.Feedback == "NotHelpful" ? " is-selected" : "")" aria-pressed="@(m.Feedback == "NotHelpful" ? "true" : "false")">@Html.Icon("thumb-down", "icon-sm")<span class="visually-hidden">Not helpful</span></button>
+                                            </form>
+                                        }
+                                        @if (m.Status is "Unavailable")
+                                        {
+                                            string? question = current.Messages.LastOrDefault(q => q.Role == "User" && q.Sequence < m.Sequence)?.Content;
+                                            if (question is not null && canAsk)
+                                            {
+                                                <form method="post" asp-action="Ask" class="inline-form" data-loading data-ask>
+                                                    <input type="hidden" name="Form.ConversationId" value="@current.Id" />
+                                                    <input type="hidden" name="Form.Question" value="@question" />
+                                                    <button type="submit" class="btn btn-outline btn-xs" data-loading-text="Retrying…">@Html.Icon("refresh", "icon-sm") Retry</button>
+                                                </form>
+                                            }
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        </article>
+                    }
+                }
+            }
+            </div>
+        </div>
+
+        <form method="post" asp-action="Ask" class="composer" data-loading data-ask>
+            <input type="hidden" name="Form.ConversationId" value="@Model.Form.ConversationId" />
+            <label class="visually-hidden" for="question">Your question</label>
+            <div class="composer-box">
+                <textarea class="composer-input" id="question" name="Form.Question" rows="1" maxlength="1000" dir="auto" required
+                          placeholder="@(canAsk ? "Ask about a policy, procedure or control…" : "The assistant is not available right now.")"
+                          disabled="@(canAsk ? null : "disabled")" aria-describedby="composer-hint">@Model.Form.Question</textarea>
+                <button type="submit" class="btn btn-primary composer-send" data-loading-text="Answering…" disabled="@(canAsk ? null : "disabled")">@Html.Icon("send")<span class="composer-send-label"> Ask</span></button>
+            </div>
+            <p class="composer-hint xsmall muted" id="composer-hint">Enter to send, Shift+Enter for a new line. Answers come only from documents you can access. Do not include passwords or personal data.</p>
+        </form>
+    </section>
+</div>

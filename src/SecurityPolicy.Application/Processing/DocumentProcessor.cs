@@ -38,7 +38,10 @@ internal sealed class DocumentProcessor(
     IAuditService audit,
     IOptions<DocumentProcessingOptions> options,
     TimeProvider clock,
-    ILogger<DocumentProcessor> logger) : IDocumentProcessor
+    ILogger<DocumentProcessor> logger,
+    IOptions<Ai.AiOptions> aiOptions,
+    Indexing.IEmbeddingSignal embeddingSignal,
+    IOcrEngine ocr) : IDocumentProcessor
 {
     private static readonly AuditActor System = new(null, "system");
     private static readonly TimeSpan TimeoutGrace = TimeSpan.FromSeconds(5);
@@ -82,31 +85,48 @@ internal sealed class DocumentProcessor(
 
             await StageAsync(job, ProcessingStage.Extracting, cancellationToken);
             RawExtraction raw = await ExtractAsync(extractor, content, settings, cancellationToken);
+            (raw, OcrSummary ocrSummary, List<string> ocrWarnings) = await RecognizeAsync(job, raw, content, settings.Ocr, cancellationToken);
 
             await StageAsync(job, ProcessingStage.Normalizing, cancellationToken);
             NormalizedContent normalized = ContentAssembler.Assemble(raw.Blocks, settings.ExtractionLimits);
             if (normalized.Blocks.Count == 0)
             {
-                bool ocr = raw.PageCount is not null || raw.HasImagesWithoutText;
+                bool needsOcr = raw.PageCount is not null || raw.HasImagesWithoutText;
                 throw new DocumentExtractionException(
-                    ocr ? ProcessingFailureCode.RequiresOcr : ProcessingFailureCode.NoExtractableText,
-                    ocr
-                        ? "The PDF contains no extractable text (it appears to be scanned or image-only). OCR is required; OCR is not available in this version."
-                        : "The document contains no extractable text.");
+                    needsOcr ? ProcessingFailureCode.RequiresOcr : ProcessingFailureCode.NoExtractableText,
+                    !needsOcr ? "The document contains no extractable text."
+                    : ocrSummary.Status switch
+                    {
+                        OcrStatus.Disabled => "The PDF contains no extractable text (it appears to be scanned or image-only). OCR is required but disabled in the configuration.",
+                        OcrStatus.Unavailable => "The PDF contains no extractable text (it appears to be scanned or image-only). OCR is required but the OCR engine or its language data is not installed.",
+                        _ => "The PDF contains no extractable text and OCR did not produce usable text (the scan may be unreadable or below the confidence threshold)."
+                    });
             }
 
             await StageAsync(job, ProcessingStage.Chunking, cancellationToken);
             IReadOnlyList<ChunkDraft> chunks = DocumentChunker.Chunk(normalized, settings.Chunking);
 
             await StageAsync(job, ProcessingStage.Persisting, cancellationToken);
-            List<string> warnings = [.. raw.Warnings];
-            if (raw.PagesWithoutText.Count > 0)
+            List<string> warnings = [.. raw.Warnings, .. ocrWarnings];
+            List<int> uncovered = [.. raw.PagesWithoutText.Except(ocrSummary.Pages)];
+            if (uncovered.Count > 0)
             {
-                warnings.Add($"{raw.PagesWithoutText.Count} page(s) contain images but no extractable text and may require OCR: " +
-                    string.Join(", ", raw.PagesWithoutText.Take(50)) + (raw.PagesWithoutText.Count > 50 ? ", " + Chars.Ellipsis : "") + ".");
+                string reason = ocrSummary.Status switch
+                {
+                    OcrStatus.Disabled => "OCR is disabled in the configuration",
+                    OcrStatus.Unavailable => "the OCR engine or its language data is not installed",
+                    _ => "OCR did not recognize them"
+                };
+                warnings.Add($"{uncovered.Count} page(s) are images or images of text with little or no extractable text and are not searchable ({reason}): " +
+                    string.Join(", ", uncovered.Take(50)) + (uncovered.Count > 50 ? ", " + Chars.Ellipsis : "") + ".");
+                if (TextCoverage.Classify(raw.PageCount, uncovered.Count) == TextCoverage.ImageBased)
+                {
+                    warnings.Add("Most pages are images of text: only the remaining text (often titles, headers or footers) can be " +
+                        "searched or cited by the AI assistant. Prefer a text-based edition of this document.");
+                }
             }
 
-            Guid? resultId = await PublishAsync(job, info, raw, normalized, chunks, warnings, settings);
+            Guid? resultId = await PublishAsync(job, info, raw, normalized, chunks, warnings, settings, ocrSummary);
             if (resultId is null)
             {
                 return ProcessingOutcome.LeaseLost;
@@ -119,7 +139,9 @@ internal sealed class DocumentProcessor(
                 ["blocks"] = normalized.Blocks.Count.ToString(CultureInfo.InvariantCulture),
                 ["chunks"] = chunks.Count.ToString(CultureInfo.InvariantCulture),
                 ["characters"] = normalized.Text.Length.ToString(CultureInfo.InvariantCulture),
-                ["pagesRequiringOcr"] = raw.PagesWithoutText.Count.ToString(CultureInfo.InvariantCulture)
+                ["pagesRequiringOcr"] = raw.PagesWithoutText.Count.ToString(CultureInfo.InvariantCulture),
+                ["ocrStatus"] = ocrSummary.Status.ToString(),
+                ["ocrPages"] = ocrSummary.Pages.Length.ToString(CultureInfo.InvariantCulture)
             });
             logger.LogInformation("Processing job {ProcessingJobId} completed: {BlockCount} blocks, {ChunkCount} chunks.",
                 job.JobId, normalized.Blocks.Count, chunks.Count);
@@ -215,6 +237,53 @@ internal sealed class DocumentProcessor(
         }
     }
 
+    /// <summary>Lowest OCR confidence of the OCR blocks a chunk covers; null when all its text was read from the file.</summary>
+    private static double? ChunkOcrConfidence(NormalizedContent content, ChunkDraft chunk)
+    {
+        double? lowest = null;
+        for (int i = chunk.FirstBlockIndex; i <= chunk.LastBlockIndex && i < content.Blocks.Count; i++)
+        {
+            if (content.Blocks[i].OcrConfidence is double confidence)
+            {
+                lowest = lowest is null ? confidence : Math.Min(lowest.Value, confidence);
+            }
+        }
+
+        return lowest;
+    }
+
+    /// <summary>
+    /// OCR of the pages the extractor flagged (PDF only). Never fails the job: when OCR is disabled, not installed,
+    /// times out or fails, the pages stay reported as needing OCR and the file text is published as before.
+    /// </summary>
+    private async Task<(RawExtraction Raw, OcrSummary Summary, List<string> Warnings)> RecognizeAsync(ClaimedJob job, RawExtraction raw,
+        byte[] content, OcrOptions settings, CancellationToken cancellationToken)
+    {
+        if (raw.PageCount is null || raw.PagesWithoutText.Count == 0)
+        {
+            return (raw, OcrSummary.NotRequired, []);
+        }
+
+        if (!settings.Enabled)
+        {
+            return (raw, OcrMerge.NotRun(OcrStatus.Disabled), []);
+        }
+
+        (bool available, string? reason) = ocr.CheckAvailability();
+        if (!available)
+        {
+            logger.LogWarning("OCR is enabled but not available: {Reason}", reason);
+            return (raw, OcrMerge.NotRun(OcrStatus.Unavailable), [$"OCR is not available: {reason}"]);
+        }
+
+        await StageAsync(job, ProcessingStage.RecognizingText, cancellationToken);
+        List<int> pages = [.. raw.PagesWithoutText.Order().Take(settings.MaximumPages)];
+        OcrEngineResult result = await ocr.RecognizeAsync(content, pages, cancellationToken);
+        logger.LogInformation("OCR of {PageCount} page(s) finished in {Milliseconds} ms ({Failure}).", pages.Count, result.Milliseconds, result.Failure);
+        OcrMerge.Outcome merged = OcrMerge.Merge(raw, pages, result, settings);
+        return (merged.Extraction, merged.Summary, [.. merged.Warnings]);
+    }
+
     private async Task StageAsync(ClaimedJob job, ProcessingStage stage, CancellationToken cancellationToken)
     {
         if (!await queue.SetStageAsync(job.JobId, job.LeaseToken, stage, cancellationToken))
@@ -229,7 +298,7 @@ internal sealed class DocumentProcessor(
     /// worker (lease expired or job reclaimed) publishes nothing. Returns null when the lease was lost.
     /// </summary>
     private async Task<Guid?> PublishAsync(ClaimedJob job, JobInfo info, RawExtraction raw, NormalizedContent content,
-        IReadOnlyList<ChunkDraft> chunks, List<string> warnings, DocumentProcessingOptions settings)
+        IReadOnlyList<ChunkDraft> chunks, List<string> warnings, DocumentProcessingOptions settings, OcrSummary ocrSummary)
     {
         // Publication must not be abandoned half-way by shutdown: it is short and transactional.
         CancellationToken none = CancellationToken.None;
@@ -253,18 +322,33 @@ internal sealed class DocumentProcessor(
 
         var result = new DocumentProcessingResult(info.DocumentId, info.DocumentVersionId, job.JobId, info.Generation, info.PipelineVersion,
             raw.Engine, raw.EngineVersion, raw.PageCount, content.Text.Length, TokenEstimator.Estimate(content.Text),
-            content.Blocks.Count, chunks.Count, [.. warnings.Take(50)], [.. raw.PagesWithoutText], now, content.Metadata);
+            content.Blocks.Count, chunks.Count, [.. warnings.Take(50)], [.. raw.PagesWithoutText], now, content.Metadata, ocrSummary);
         db.ProcessingResults.Add(result);
         db.ContentBlocks.AddRange(content.Blocks.Select(b => new ExtractedContentBlock(result.Id, b.BlockIndex, b.Type, b.Text,
             b.PageNumber, b.HeadingLevel, b.SectionHeading, b.HeadingPath, b.ParagraphIndex, b.TableIndex, b.RowIndex,
-            b.StartOffset, b.EndOffset, b.IsTableHeader)));
+            b.StartOffset, b.EndOffset, b.IsTableHeader, b.OcrConfidence)));
         db.DocumentChunks.AddRange(chunks.Select(c => new DocumentChunk(result.Id, info.DocumentId, info.DocumentVersionId,
             info.Generation, c.ChunkIndex, c.Text, c.EstimatedTokenCount, c.SectionHeading, c.HeadingPath, c.StartPage, c.EndPage,
             c.FirstBlockIndex, c.LastBlockIndex, c.FirstParagraphIndex, c.LastParagraphIndex, c.StartOffset, c.EndOffset,
-            c.ContentHash, settings.PipelineVersion, now, c.Structure)));
+            c.ContentHash, settings.PipelineVersion, now, c.Structure, ChunkOcrConfidence(content, c))));
         tracked.Complete(result.Id, job.LeaseToken, now);
+        // Phase 4: the embedding job is created atomically with the publication, so a published result is never
+        // left without indexing work (also after a crash right after commit).
+        Ai.AiOptions ai = aiOptions.Value;
+        bool scheduleIndexing = ai.Enabled && ai.Indexing.AutoIndexPublishedResults && chunks.Count > 0;
+        if (scheduleIndexing)
+        {
+            db.EmbeddingJobs.Add(Indexing.EmbeddingJobs.Create(info.DocumentId, info.DocumentVersionId, result.Id, info.Generation, chunks.Count,
+                ai.Embedding.Space, Domain.Ai.EmbeddingJobTrigger.Published, ai.Indexing, null, now));
+        }
+
         await db.SaveChangesAsync(none);
         await transaction.CommitAsync(none);
+        if (scheduleIndexing)
+        {
+            embeddingSignal.Notify();
+        }
+
         return result.Id;
     }
 

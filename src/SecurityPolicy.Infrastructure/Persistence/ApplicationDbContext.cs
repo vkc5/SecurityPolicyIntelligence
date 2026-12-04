@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using SecurityPolicy.Application.Abstractions;
+using SecurityPolicy.Domain.Ai;
 using SecurityPolicy.Domain.Audit;
 using SecurityPolicy.Domain.Documents;
 using SecurityPolicy.Domain.Entities;
@@ -27,6 +28,11 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
     public DbSet<DocumentProcessingResult> ProcessingResults => Set<DocumentProcessingResult>();
     public DbSet<ExtractedContentBlock> ContentBlocks => Set<ExtractedContentBlock>();
     public DbSet<DocumentChunk> DocumentChunks => Set<DocumentChunk>();
+    public DbSet<EmbeddingJob> EmbeddingJobs => Set<EmbeddingJob>();
+    public DbSet<ChunkEmbedding> ChunkEmbeddings => Set<ChunkEmbedding>();
+    public DbSet<Conversation> Conversations => Set<Conversation>();
+    public DbSet<ConversationMessage> ConversationMessages => Set<ConversationMessage>();
+    public DbSet<MessageCitation> MessageCitations => Set<MessageCitation>();
 
     public async Task AcquireAdministratorChangeLockAsync(CancellationToken cancellationToken)
     {
@@ -45,6 +51,9 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+        // Phase 4: vector similarity (pgvector) and trigram-accelerated identifier matching.
+        modelBuilder.HasPostgresExtension("vector");
+        modelBuilder.HasPostgresExtension("pg_trgm");
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);
     }
 }

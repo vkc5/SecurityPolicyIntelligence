@@ -86,6 +86,48 @@ public static class TestDocuments
         return builder.Build();
     }
 
+    /// <summary>
+    /// A publication whose body is printed as images: page 1 is text with a small logo; the following pages carry only a
+    /// running header and footer as text, and their body is one large image (page 2) or many image fragments (page 3).
+    /// Page 4 is ordinary text. (Real-world pattern: NCA Arabic publications.)
+    /// </summary>
+    public static byte[] ImageBodyPdf()
+    {
+        var builder = new PdfDocumentBuilder();
+        PdfDocumentBuilder.AddedFont regular = builder.AddStandard14Font(Standard14Font.Helvetica);
+        const string body = "Fictional Agency staff must lock their screens when away. Removable media must be encrypted. " +
+                            "Visitors must be escorted at all times inside the operations centre and sign the visitor register.";
+        void Text(PdfPageBuilder page, int number, params string[] lines)
+        {
+            page.AddText("Fictional Agency Cybersecurity Controls", 9, new PdfPoint(60, 815), regular);
+            for (int i = 0; i < lines.Length; i++)
+            {
+                page.AddText(lines[i], 11, new PdfPoint(60, 760 - (i * 16)), regular);
+            }
+
+            page.AddText(number.ToString(CultureInfo.InvariantCulture), 9, new PdfPoint(290, 20), regular);
+        }
+
+        PdfPageBuilder first = builder.AddPage(PageSize.A4);
+        first.AddPng(Png, new PdfRectangle(480, 770, 530, 800)); // small logo
+        Text(first, 1, body[..96], body[96..]);
+
+        PdfPageBuilder scanned = builder.AddPage(PageSize.A4);
+        scanned.AddPng(Png, new PdfRectangle(50, 100, 545, 740)); // the body as one picture
+        Text(scanned, 2);
+
+        PdfPageBuilder fragments = builder.AddPage(PageSize.A4);
+        for (int i = 0; i < 30; i++)
+        {
+            fragments.AddPng(Png, new PdfRectangle(60 + (i % 10 * 45), 600 - (i / 10 * 30), 100 + (i % 10 * 45), 620 - (i / 10 * 30)));
+        }
+
+        Text(fragments, 3);
+
+        Text(builder.AddPage(PageSize.A4), 4, body[..96], body[96..]);
+        return builder.Build();
+    }
+
     /// <summary>Page 1 has text, page 2 only an image: a mixed document.</summary>
     public static byte[] MixedPdf(string text)
     {

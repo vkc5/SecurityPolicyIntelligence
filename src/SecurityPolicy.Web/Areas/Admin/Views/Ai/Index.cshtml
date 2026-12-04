@@ -1,0 +1,217 @@
+@model AiAdminViewModel
+@{
+    ViewData["Title"] = "AI and indexing";
+    ViewData["Breadcrumbs"] = QueryUrls.Crumbs(("Dashboard", "/Dashboard"), ("AI and indexing", null));
+    var st = Model.Status;
+    var s = Model.Summary;
+    string returnUrl = Context.Request.Path + Context.Request.QueryString;
+}
+<header class="page-header">
+    <div>
+        <span class="eyebrow">Administration</span>
+        <h1>AI and indexing</h1>
+        <p>Local AI providers, semantic index coverage and indexing jobs. Embeddings are computed on this organization's own AI runtime; no document text is sent to external services.</p>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-outline" href="@returnUrl">@Html.Icon("refresh") Refresh</a>
+        <a class="btn btn-outline" asp-action="Diagnostics">@Html.Icon("search") Retrieval diagnostics</a>
+    </div>
+</header>
+
+@if (!st.Enabled)
+{
+    <div class="alert alert-warning" role="status">@Html.Icon("alert")<div class="alert-body">AI features are disabled (<code>Ai:Enabled=false</code>). Documents, processing and search by keyword are unaffected; the assistant and indexing are off.</div></div>
+}
+
+<section class="grid grid-2" aria-label="AI providers">
+    @foreach (var p in new[] { st.Embedding, st.Generation })
+    {
+        <article class="card">
+            <div class="card-header"><h2>@p.Role</h2>@Html.Badge(p.State)</div>
+            <div class="card-body">
+                <dl class="dl">
+                    <dt>Provider</dt><dd>@p.Provider @(p.IsLocal ? "(local)" : "(remote)")</dd>
+                    <dt>Model</dt><dd><code>@p.Model</code></dd>
+                    <dt>Status</dt><dd>@p.Message</dd>
+                    @if (p.Role == "Embedding")
+                    {
+                        <dt>Vector space</dt><dd><code>@st.EmbeddingSpace</code></dd>
+                        <dt>Dimensions</dt><dd>@st.EmbeddingDimensions</dd>
+                        <dt>Input limit</dt><dd>@st.EmbeddingMaxInputTokens tokens</dd>
+                    }
+                    else
+                    {
+                        <dt>Context window</dt><dd>@st.GenerationContextTokens tokens</dd>
+                    }
+                </dl>
+            </div>
+        </article>
+    }
+</section>
+
+<section class="grid grid-stats mt-6" aria-label="Index figures">
+    <div class="stat-card stat-card--accent">
+        <div><div class="stat-label">Indexed versions</div><div class="stat-value">@s.IndexedVersions</div><div class="stat-hint">of @s.CurrentVersions current versions</div></div>
+        <span class="stat-icon">@Html.Icon("check")</span>
+    </div>
+    <div class="stat-card">
+        <div><div class="stat-label">Indexed chunks</div><div class="stat-value">@s.IndexedChunks</div><div class="stat-hint">of @s.RetrievableChunks retrievable chunks</div></div>
+        <span class="stat-icon">@Html.Icon("layers")</span>
+    </div>
+    <a class="stat-card" asp-action="Index" asp-route-state="NotIndexed">
+        <div><div class="stat-label">Requiring indexing</div><div class="stat-value">@s.VersionsRequiringIndexing</div><div class="stat-hint">Not indexed, failed or cancelled</div></div>
+        <span class="stat-icon">@Html.Icon("alert")</span>
+    </a>
+    <a class="stat-card" asp-action="Index" asp-route-state="Outdated">
+        <div><div class="stat-label">Outdated</div><div class="stat-value">@s.OutdatedVersions</div><div class="stat-hint">Title, category or version changed</div></div>
+        <span class="stat-icon">@Html.Icon("refresh")</span>
+    </a>
+    <a class="stat-card" asp-action="Index" asp-route-jobStatus="Pending">
+        <div><div class="stat-label">Queued / running</div><div class="stat-value">@(s.PendingJobs + s.RunningJobs)</div><div class="stat-hint">@s.RunningJobs running now</div></div>
+        <span class="stat-icon">@Html.Icon("cpu")</span>
+    </a>
+    <a class="stat-card" asp-action="Index" asp-route-state="Failed">
+        <div><div class="stat-label">Failed</div><div class="stat-value">@s.FailedJobs</div><div class="stat-hint">Latest job failed</div></div>
+        <span class="stat-icon">@Html.Icon("x")</span>
+    </a>
+</section>
+
+<section class="card mt-6" aria-labelledby="batch-heading">
+    <div class="card-header"><h2 id="batch-heading">Index existing documents</h2><span class="xsmall muted">@(st.AutoIndexPublishedResults ? "New uploads and versions are indexed automatically" : "Automatic indexing is off")</span></div>
+    <div class="card-body">
+        <p class="small">Documents processed before the AI features were enabled are not indexed automatically. Queue them here in bounded batches. Indexing never changes the documents or their extracted text; it only adds search vectors.</p>
+        <div class="row-flex">
+            <form method="post" asp-action="Batch" class="backfill-form" data-loading
+                  data-confirm="The selected versions are embedded by the local AI runtime." data-confirm-title="Index missing documents?" data-confirm-action="Queue batch">
+                <input type="hidden" name="mode" value="missing" />
+                <div class="form-field">
+                    <label class="form-label" for="missing-size">Batch size</label>
+                    <input class="form-control" id="missing-size" name="batchSize" type="number" min="1" max="@s.BatchMaximumSize" value="25" required />
+                </div>
+                <button type="submit" class="btn btn-primary" data-loading-text="Queueing…" disabled="@(s.VersionsRequiringIndexing == 0 || !st.Enabled ? "disabled" : null)">@Html.Icon("cpu") Index missing (@s.VersionsRequiringIndexing)</button>
+            </form>
+            <form method="post" asp-action="Batch" class="backfill-form" data-loading
+                  data-confirm="Vectors built with old titles, categories or versions are replaced. Search keeps working meanwhile." data-confirm-title="Re-index outdated documents?" data-confirm-action="Re-index batch">
+                <input type="hidden" name="mode" value="outdated" />
+                <div class="form-field">
+                    <label class="form-label" for="outdated-size">Batch size</label>
+                    <input class="form-control" id="outdated-size" name="batchSize" type="number" min="1" max="@s.BatchMaximumSize" value="25" required />
+                </div>
+                <button type="submit" class="btn btn-outline" data-loading-text="Queueing…" disabled="@(s.OutdatedVersions == 0 || !st.Enabled ? "disabled" : null)">@Html.Icon("refresh") Re-index outdated (@s.OutdatedVersions)</button>
+            </form>
+        </div>
+    </div>
+</section>
+
+<section class="card mt-6" aria-labelledby="versions-heading">
+    <div class="card-header"><h2 id="versions-heading">Current document versions</h2><span class="xsmall muted">@Model.Versions.TotalCount version(s)</span></div>
+    <form method="get" class="toolbar" role="search">
+        <div class="form-field search-field">
+            <label class="form-label" for="search">Search</label>
+            <div class="search-input">@Html.Icon("search", "icon-sm")<input class="form-control" id="search" name="search" type="search" value="@Model.Search" placeholder="Title or category" /></div>
+        </div>
+        <div class="form-field">
+            <label class="form-label" for="state">Index state</label>
+            <select class="form-select" id="state" name="state" data-autosubmit>
+                <option value="">All states</option>
+                @foreach (string state in AiAdminViewModel.States)
+                {
+                    <option value="@state" selected="@(string.Equals(Model.State, state, StringComparison.OrdinalIgnoreCase))">@UiHelpers.Label(state)</option>
+                }
+            </select>
+        </div>
+        <button type="submit" class="btn btn-outline">@Html.Icon("filter") Apply</button>
+    </form>
+    @if (Model.Versions.Items.Count == 0)
+    {
+        <partial name="_EmptyState" model="@(new EmptyStateModel("layers", "No versions match", "Change the filters or upload documents."))" />
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead><tr><th scope="col">Document</th><th scope="col">Version</th><th scope="col">Chunks indexed</th><th scope="col">State</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+                <tbody>
+                    @foreach (var v in Model.Versions.Items)
+                    {
+                        <tr>
+                            <td><a asp-controller="Processing" asp-action="Details" asp-route-id="@v.DocumentVersionId" dir="auto">@v.DocumentTitle</a><span class="cell-sub">@v.CategoryName</span></td>
+                            <td>v@(v.VersionNumber)@(v.Generation is null ? "" : $" · gen {v.Generation}")</td>
+                            <td>@v.EmbeddedChunks / @v.ChunkCount</td>
+                            <td>@Html.Badge(v.State)</td>
+                            <td class="cell-actions">
+                                @if (v.CanIndex && st.Enabled)
+                                {
+                                    <form method="post" asp-action="IndexVersion" class="inline-form" data-loading>
+                                        <input type="hidden" name="versionId" value="@v.DocumentVersionId" />
+                                        <input type="hidden" name="returnUrl" value="@returnUrl" />
+                                        <button type="submit" class="btn btn-outline btn-sm" data-loading-text="Queueing…">@Html.Icon("cpu", "icon-sm") @(v.State == "Indexed" ? "Re-index" : "Index")</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <partial name="_Pagination" model="@(new PagerModel(Model.Versions.Page, Model.Versions.PageSize, Model.Versions.TotalCount, Model.Versions.TotalPages, p => Context.Request.With(("page", p.ToString(System.Globalization.CultureInfo.InvariantCulture)))))" />
+    }
+</section>
+
+<section class="card mt-6" aria-labelledby="jobs-heading">
+    <div class="card-header">
+        <h2 id="jobs-heading">Indexing history</h2>
+        <form method="get" class="inline-form">
+            <label class="visually-hidden" for="jobStatus">Job status</label>
+            <select class="form-select" id="jobStatus" name="jobStatus" data-autosubmit>
+                <option value="">All jobs</option>
+                @foreach (string status in AiAdminViewModel.JobStatuses)
+                {
+                    <option value="@status" selected="@(string.Equals(Model.JobStatus, status, StringComparison.OrdinalIgnoreCase))">@status</option>
+                }
+            </select>
+        </form>
+    </div>
+    @if (Model.Jobs.Items.Count == 0)
+    {
+        <partial name="_EmptyState" model="@(new EmptyStateModel("cpu", "No indexing jobs yet"))" />
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead><tr><th scope="col">Document</th><th scope="col">Trigger</th><th scope="col">Status</th><th scope="col">Progress</th><th scope="col">Duration</th><th scope="col">Requested</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+                <tbody>
+                    @foreach (var j in Model.Jobs.Items)
+                    {
+                        <tr>
+                            <td dir="auto">@j.DocumentTitle<span class="cell-sub">v@(j.VersionNumber) · gen @j.Generation@(j.IsCurrentVersion ? "" : " · not current") · <code>@j.EmbeddingSpace</code></span></td>
+                            <td>@j.Trigger</td>
+                            <td>@Html.Badge(j.Status)@if (j.FailureCode is not null) { <span class="cell-sub">@j.FailureCode: @j.SafeFailureMessage</span> }</td>
+                            <td>@j.EmbeddedCount / @j.ChunkCount<span class="cell-sub">@j.ReusedCount reused · @j.InputTokenCount tokens · attempt @j.AttemptCount/@j.MaximumAttempts</span></td>
+                            <td>@(j.DurationSeconds is { } d ? $"{d:0.0} s" : "—")</td>
+                            <td>@Html.Utc(j.CreatedAtUtc)<span class="cell-sub">@j.RequestedBy</span></td>
+                            <td class="cell-actions">
+                                @if (j.Actions.CanRetry && st.Enabled)
+                                {
+                                    <form method="post" asp-action="Retry" class="inline-form" data-loading>
+                                        <input type="hidden" name="jobId" value="@j.Id" /><input type="hidden" name="returnUrl" value="@returnUrl" />
+                                        <button type="submit" class="btn btn-outline btn-sm" data-loading-text="Queueing…">@Html.Icon("refresh", "icon-sm") Retry</button>
+                                    </form>
+                                }
+                                @if (j.Actions.CanCancel)
+                                {
+                                    <form method="post" asp-action="Cancel" class="inline-form" data-confirm="The job stops at its next checkpoint." data-confirm-title="Cancel indexing?" data-confirm-action="Cancel job">
+                                        <input type="hidden" name="jobId" value="@j.Id" /><input type="hidden" name="returnUrl" value="@returnUrl" />
+                                        <button type="submit" class="btn btn-outline btn-sm is-danger">@Html.Icon("x", "icon-sm") Cancel</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <partial name="_Pagination" model="@(new PagerModel(Model.Jobs.Page, Model.Jobs.PageSize, Model.Jobs.TotalCount, Model.Jobs.TotalPages, p => Context.Request.With(("jobPage", p.ToString(System.Globalization.CultureInfo.InvariantCulture)))))" />
+    }
+</section>

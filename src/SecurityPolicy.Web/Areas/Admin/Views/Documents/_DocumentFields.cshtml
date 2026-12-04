@@ -35,3 +35,15 @@
     <span id="classification-help" class="form-hint">Public/Internal: all active accounts. Confidential: user or role grants. Restricted: individual user grants only.</span>
     <span class="field-error" asp-validation-for="Classification"></span>
 </div>
+<div class="form-field">
+    <label class="form-label" asp-for="PublicationIdentifier">Publication identifier <span class="optional">(optional)</span></label>
+    <input class="form-control" asp-for="PublicationIdentifier" placeholder="e.g. NIST SP 800-61 Rev. 3, RFC 9325, ECC-2:2024" aria-describedby="publication-help" />
+    <span id="publication-help" class="form-hint">The identifier the publication itself uses, including its revision or edition. The assistant uses it to recognize questions about this publication. Not the system's version number.</span>
+    <span class="field-error" asp-validation-for="PublicationIdentifier"></span>
+</div>
+<div class="form-field">
+    <label class="form-label" asp-for="AlternativeIdentifiers">Alternative identifiers <span class="optional">(optional)</span></label>
+    <textarea class="form-control" asp-for="AlternativeIdentifiers" rows="3" placeholder="One per line, e.g. SP 800-61r3" aria-describedby="alternatives-help"></textarea>
+    <span id="alternatives-help" class="form-hint">Abbreviations and other spellings, one per line (at most 10). Case, spaces, hyphens and “Rev.”/“r” spellings are recognized automatically.</span>
+    <span class="field-error" asp-validation-for="AlternativeIdentifiers"></span>
+</div>

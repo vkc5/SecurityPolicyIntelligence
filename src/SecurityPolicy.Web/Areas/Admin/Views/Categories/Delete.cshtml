@@ -1,0 +1,70 @@
+@model DeleteCategoryViewModel
+@{
+    var i = Model.Impact;
+    ViewData["Title"] = "Delete " + i.Name;
+    ViewData["Breadcrumbs"] = QueryUrls.Crumbs(("Dashboard", "/Dashboard"), ("Document management", "/Admin/Documents"),
+        ("Categories", "/Admin/Categories"), ("Delete category", null));
+}
+<header class="page-header">
+    <div>
+        <span class="eyebrow">Administration</span>
+        <h1>Delete category</h1>
+        <p dir="auto">@i.Name</p>
+    </div>
+    <div class="page-actions"><a class="btn btn-outline" asp-action="Index">@Html.Icon("arrow-left") Back to categories</a></div>
+</header>
+
+@if (!i.CanDelete)
+{
+    <div class="alert alert-warning" role="status">@Html.Icon("alert")<div class="alert-body">@i.BlockedReason</div></div>
+}
+else if (i.ArchivedDocuments > 0)
+{
+    <div class="alert alert-danger" role="alert">@Html.Icon("alert")<div class="alert-body"><strong>This cannot be undone.</strong> The category and its @i.ArchivedDocuments archived document(s), with all versions and files, are permanently removed. They cannot be restored.</div></div>
+}
+else
+{
+    <div class="alert alert-info" role="status">@Html.Icon("info")<div class="alert-body">The category is empty. Deleting it removes only the category.</div></div>
+}
+
+<div class="grid grid-main">
+    <section class="card" aria-labelledby="impact-heading">
+        <div class="card-header"><h2 id="impact-heading">What will be removed</h2></div>
+        <div class="card-body">
+            <dl class="dl">
+                <dt>Active documents</dt><dd>@i.ActiveDocuments @(i.ActiveDocuments > 0 ? "— must be archived or moved to another category first" : "")</dd>
+                <dt>Archived documents (deleted permanently)</dt><dd>@i.ArchivedDocuments</dd>
+                <dt>Versions and stored files</dt><dd>@i.Versions</dd>
+                <dt>AI assistant answers</dt><dd>Up to @i.AnswersRemoved answer(s) that relied on these documents are replaced by a notice. Conversations are kept.</dd>
+            </dl>
+            @if (i.ArchivedDocumentTitles.Count > 0)
+            {
+                <h3 class="small mt-4">Archived documents</h3>
+                <ul class="small">
+                    @foreach (string title in i.ArchivedDocumentTitles)
+                    {
+                        <li dir="auto">@title</li>
+                    }
+                </ul>
+            }
+            <p class="small muted mt-4">Each document deletion and the category deletion are recorded in the audit log (who, when, id, title, counts).</p>
+        </div>
+    </section>
+
+    @if (i.CanDelete)
+    {
+        <section class="card" aria-labelledby="confirm-heading">
+            <div class="card-header"><h2 id="confirm-heading">Confirm</h2></div>
+            <div class="card-body">
+                <form method="post" asp-action="Delete" asp-route-id="@i.CategoryId" class="stack" data-loading>
+                    <div asp-validation-summary="ModelOnly" class="validation-summary-errors" role="alert"></div>
+                    <label class="form-label" asp-for="Form.ConfirmName"></label>
+                    <p class="xsmall muted" dir="auto">Type <strong>@i.Name</strong> exactly.</p>
+                    <input class="form-control" asp-for="Form.ConfirmName" autocomplete="off" spellcheck="false" dir="auto" required />
+                    <span class="field-error" asp-validation-for="Form.ConfirmName"></span>
+                    <div><button type="submit" class="btn btn-danger" data-loading-text="Deleting…">@Html.Icon("trash") Delete category</button></div>
+                </form>
+            </div>
+        </section>
+    }
+</div>

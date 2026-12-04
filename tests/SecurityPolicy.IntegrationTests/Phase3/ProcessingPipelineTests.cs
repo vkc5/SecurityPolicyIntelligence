@@ -129,7 +129,9 @@ public sealed class ProcessingPipelineTests(PostgresServerFixture postgres) : Pr
         Assert.Equal(ProcessingJobStatus.Completed, (await WaitForTerminalAsync(document.CurrentVersion!.Id)).Status);
         var details = await (await admin.GetAsync($"/api/v1/processing/versions/{document.CurrentVersion.Id}")).ReadAsync<ProcessingVersionDetailsResponse>();
         Assert.Equal([2], details.ActiveResult!.PagesRequiringOcr);
-        Assert.Contains(details.ActiveResult.Warnings, w => w.Contains("may require OCR", StringComparison.Ordinal));
+        Assert.Contains(details.ActiveResult.Warnings, w => w.Contains("are not searchable (OCR is disabled in the configuration)", StringComparison.Ordinal));
+        Assert.Equal("Disabled", details.ActiveResult.OcrStatus);
+        Assert.Equal(TextCoverage.ImageBased, details.ActiveResult.TextCoverage); // 1 of 2 pages
     }
 
     [DockerTheory]

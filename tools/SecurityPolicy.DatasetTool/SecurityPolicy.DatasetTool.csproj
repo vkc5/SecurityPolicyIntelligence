@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Phase 4 real-world dataset tool (not part of the application; not run by `dotnet test`).
+    download: fetch the catalogued public cybersecurity publications from their official sources and verify them.
+    import:   upload them through the application's own API (administrator login, password typed by the owner).
+    manifest: write the dataset manifest (JSON + CSV) with application ids, processing and indexing status.
+    Usage: docs/development/phase-4-real-world-dataset-report.md
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>false</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="PdfPig" Version="0.1.16" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\SecurityPolicy.Contracts\SecurityPolicy.Contracts.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="catalog.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="acceptance-tests.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

@@ -98,6 +98,14 @@ public sealed class DocumentFormViewModel
     [Required(ErrorMessage = "Choose a classification.")]
     public string Classification { get; set; } = "Internal";
 
+    [StringLength(100)]
+    [Display(Name = "Publication identifier")]
+    public string? PublicationIdentifier { get; set; }
+
+    [StringLength(1100)]
+    [Display(Name = "Alternative identifiers")]
+    public string? AlternativeIdentifiers { get; set; }
+
     [StringLength(500)]
     [Display(Name = "Version note")]
     public string? ChangeNote { get; set; }
@@ -177,3 +185,21 @@ public sealed record EmailDiagnosticsViewModel(
     EmailDiagnosticsResponse? Result,
     EmailTestViewModel Form,
     string AdministratorEmail);
+
+public sealed class DeleteDocumentFormModel
+{
+    [StringLength(300)]
+    [Display(Name = "Type the document title to confirm")]
+    public string? ConfirmTitle { get; set; }
+}
+
+public sealed record DeleteDocumentViewModel(DocumentDeletionImpactResponse Impact, DeleteDocumentFormModel Form);
+
+public sealed class DeleteCategoryFormModel
+{
+    [StringLength(150)]
+    [Display(Name = "Type the category name to confirm")]
+    public string? ConfirmName { get; set; }
+}
+
+public sealed record DeleteCategoryViewModel(CategoryDeletionImpactResponse Impact, DeleteCategoryFormModel Form);

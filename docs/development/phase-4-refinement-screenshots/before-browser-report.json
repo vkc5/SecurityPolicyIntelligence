@@ -1,0 +1,239 @@
+{
+  "label": "before",
+  "startedAt": "2026-12-02T10:57:36.034Z",
+  "consoleErrors": [],
+  "checks": [
+    {
+      "name": "followup",
+      "layout": {
+        "paragraphs": [
+          {
+            "tag": "P",
+            "direction": "ltr",
+            "whiteSpace": "pre-wrap",
+            "indentPx": 197,
+            "heightPx": 120,
+            "lineHeightPx": 24
+          }
+        ],
+        "chipsOnOwnLine": 0,
+        "chipsTotal": 1
+      },
+      "visibility": {
+        "latestTop": 275,
+        "latestBottom": 599,
+        "composerTop": 619,
+        "headerBottom": 64,
+        "viewport": 900,
+        "latestStartVisible": true,
+        "composerInViewport": true,
+        "scrollY": 509
+      }
+    },
+    {
+      "name": "broad",
+      "layout": {
+        "paragraphs": [
+          {
+            "tag": "P",
+            "direction": "ltr",
+            "whiteSpace": "pre-wrap",
+            "indentPx": 197,
+            "heightPx": 144,
+            "lineHeightPx": 24
+          },
+          {
+            "tag": "P",
+            "direction": "ltr",
+            "whiteSpace": "pre-wrap",
+            "indentPx": 197,
+            "heightPx": 168,
+            "lineHeightPx": 24
+          },
+          {
+            "tag": "P",
+            "direction": "ltr",
+            "whiteSpace": "pre-wrap",
+            "indentPx": 197,
+            "heightPx": 168,
+            "lineHeightPx": 24
+          }
+        ],
+        "chipsOnOwnLine": 0,
+        "chipsTotal": 3
+      },
+      "visibility": {
+        "latestTop": 68,
+        "latestBottom": 869,
+        "composerTop": 719,
+        "headerBottom": 64,
+        "viewport": 900,
+        "latestStartVisible": true,
+        "composerInViewport": true,
+        "scrollY": 366
+      }
+    },
+    {
+      "name": "arabic",
+      "layout": {
+        "paragraphs": [
+          {
+            "tag": "P",
+            "direction": "rtl",
+            "whiteSpace": "pre-wrap",
+            "indentPx": 0,
+            "heightPx": 24,
+            "lineHeightPx": 24
+          }
+        ],
+        "chipsOnOwnLine": 0,
+        "chipsTotal": 0
+      },
+      "visibility": {
+        "latestTop": 425,
+        "latestBottom": 598,
+        "composerTop": 618,
+        "headerBottom": 64,
+        "viewport": 900,
+        "latestStartVisible": true,
+        "composerInViewport": true,
+        "scrollY": 335
+      }
+    },
+    {
+      "name": "long",
+      "layout": {
+        "paragraphs": [
+          {
+            "tag": "P",
+            "direction": "ltr",
+            "whiteSpace": "pre-wrap",
+            "indentPx": 0,
+            "heightPx": 48,
+            "lineHeightPx": 24
+          }
+        ],
+        "chipsOnOwnLine": 0,
+        "chipsTotal": 0
+      },
+      "visibility": {
+        "latestTop": 402,
+        "latestBottom": 599,
+        "composerTop": 619,
+        "headerBottom": 64,
+        "viewport": 900,
+        "latestStartVisible": true,
+        "composerInViewport": true,
+        "scrollY": 2306
+      }
+    },
+    {
+      "name": "long-tablet",
+      "layout": {
+        "paragraphs": [
+          {
+            "tag": "P",
+            "direction": "ltr",
+            "whiteSpace": "pre-wrap",
+            "indentPx": 0,
+            "heightPx": 72,
+            "lineHeightPx": 24
+          }
+        ],
+        "chipsOnOwnLine": 0,
+        "chipsTotal": 0
+      },
+      "visibility": {
+        "latestTop": 639,
+        "latestBottom": 878,
+        "composerTop": 898,
+        "headerBottom": 64,
+        "viewport": 1180,
+        "latestStartVisible": true,
+        "composerInViewport": true,
+        "scrollY": 2389
+      },
+      "horizontalOverflow": false
+    },
+    {
+      "name": "long-mobile",
+      "layout": {
+        "paragraphs": [
+          {
+            "tag": "P",
+            "direction": "ltr",
+            "whiteSpace": "pre-wrap",
+            "indentPx": 0,
+            "heightPx": 144,
+            "lineHeightPx": 24
+          }
+        ],
+        "chipsOnOwnLine": 0,
+        "chipsTotal": 0
+      },
+      "visibility": {
+        "latestTop": 97,
+        "latestBottom": 464,
+        "composerTop": 476,
+        "headerBottom": 64,
+        "viewport": 844,
+        "latestStartVisible": true,
+        "composerInViewport": true,
+        "scrollY": 4585
+      },
+      "horizontalOverflow": false
+    },
+    {
+      "name": "source",
+      "url": "/Assistant/Source/e83a2274-034c-4890-bb07-2cbd0871a758?conversationId=c2c9ce09-4c92-404a-90f7-7e1c999f8bd9",
+      "verified": 1
+    }
+  ],
+  "timings": [
+    {
+      "question": "What is the minimum password length?",
+      "seconds": 1.941
+    },
+    {
+      "question": "Are you sure?",
+      "seconds": 2.163
+    },
+    {
+      "question": "I wanna know about the security standards",
+      "seconds": 3.382
+    },
+    {
+      "question": "ما هو الحد الأدنى لطول كلمة المرور؟",
+      "seconds": 1.66
+    },
+    {
+      "question": "هل أنت متأكد؟",
+      "seconds": 1.574
+    },
+    {
+      "question": "How quickly must I report a security incident?",
+      "seconds": 2.016
+    },
+    {
+      "question": "What are the incident severity levels?",
+      "seconds": 1.942
+    },
+    {
+      "question": "Give me an overview of the incident response procedure.",
+      "seconds": 4.576
+    },
+    {
+      "question": "Who decides whether regulators are notified?",
+      "seconds": 2.212
+    },
+    {
+      "question": "What does AC-2(3) require?",
+      "seconds": 2.8
+    },
+    {
+      "question": "Thanks!",
+      "seconds": 1.975
+    }
+  ],
+  "finishedAt": "2026-12-02T10:58:05.495Z"
+}

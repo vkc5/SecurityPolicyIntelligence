@@ -742,7 +742,7 @@ public sealed class RefinementOptionsTests
     public void PipelineVersionAndMinimumSizeAreValidated()
     {
         var validator = new DocumentProcessingOptionsValidator();
-        Assert.Equal("spi-pipeline-2.1", new DocumentProcessingOptions().PipelineVersion);
+        Assert.Equal("spi-pipeline-3.0", new DocumentProcessingOptions().PipelineVersion);
         Assert.Equal(new ChunkingOptions(500, 800, 80, 12), new DocumentProcessingOptions().Chunking);
         Assert.False(validator.Validate(null, new DocumentProcessingOptions { ChunkMinimumTokens = 300 }).Succeeded);
         Assert.False(validator.Validate(null, new DocumentProcessingOptions { ChunkMinimumTokens = -1 }).Succeeded);

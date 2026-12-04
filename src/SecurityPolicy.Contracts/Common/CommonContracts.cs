@@ -39,4 +39,8 @@ public static class ErrorCodes
     public const string RateLimited = "rate_limited";
     public const string ProcessingState = "processing_state_conflict";
     public const string ProcessingNotAvailable = "processing_result_unavailable";
+    public const string AiUnavailable = "ai_unavailable";
+    public const string ConversationLimit = "conversation_limit";
+    public const string DocumentNotDeletable = "document_not_deletable";
+    public const string CategoryNotDeletable = "category_not_deletable";
 }

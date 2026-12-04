@@ -6,6 +6,7 @@ using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Options;
 using SecurityPolicy.Contracts.Administration;
+using SecurityPolicy.Contracts.Ai;
 using SecurityPolicy.Contracts.Auth;
 using SecurityPolicy.Contracts.Common;
 using SecurityPolicy.Contracts.Documents;
@@ -176,7 +177,8 @@ public sealed class PortalApiClient(HttpClient http, IOptions<ApiOptions> option
         SendAsync<DocumentDetailsResponse>(HttpMethod.Get, $"api/v1/documents/{id:D}", null, ct);
 
     public Task<ApiResult<DocumentDetailsResponse>> CreateDocumentAsync(string title, string? description, Guid categoryId,
-        string classification, string? changeNote, FileUpload file, CancellationToken ct)
+        string classification, string? changeNote, FileUpload file, CancellationToken ct,
+        string? publicationIdentifier = null, string? alternativeIdentifiers = null)
     {
         var form = new MultipartFormDataContent
         {
@@ -184,7 +186,9 @@ public sealed class PortalApiClient(HttpClient http, IOptions<ApiOptions> option
             { new StringContent(description ?? string.Empty), "Description" },
             { new StringContent(categoryId.ToString("D")), "CategoryId" },
             { new StringContent(classification), "Classification" },
-            { new StringContent(changeNote ?? string.Empty), "ChangeNote" }
+            { new StringContent(changeNote ?? string.Empty), "ChangeNote" },
+            { new StringContent(publicationIdentifier ?? string.Empty), "PublicationIdentifier" },
+            { new StringContent(alternativeIdentifiers ?? string.Empty), "AlternativeIdentifiers" }
         };
         AddFile(form, file);
         return SendContentAsync<DocumentDetailsResponse>(HttpMethod.Post, "api/v1/documents", form, ct);
@@ -205,6 +209,18 @@ public sealed class PortalApiClient(HttpClient http, IOptions<ApiOptions> option
 
     public Task<ApiResult<DocumentDetailsResponse>> RestoreDocumentAsync(Guid id, CancellationToken ct) =>
         SendAsync<DocumentDetailsResponse>(HttpMethod.Post, $"api/v1/documents/{id:D}/restore", null, ct);
+
+    public Task<ApiResult<CategoryDeletionImpactResponse>> GetCategoryDeletionImpactAsync(Guid id, CancellationToken ct) =>
+        SendAsync<CategoryDeletionImpactResponse>(HttpMethod.Get, $"api/v1/categories/{id:D}/deletion-impact", null, ct);
+
+    public Task<ApiResult<CategoryDeletedResponse>> DeleteCategoryAsync(Guid id, string confirmName, CancellationToken ct) =>
+        SendAsync<CategoryDeletedResponse>(HttpMethod.Post, $"api/v1/categories/{id:D}/delete", new DeleteCategoryRequest(confirmName), ct, longRunning: true);
+
+    public Task<ApiResult<DocumentDeletionImpactResponse>> GetDeletionImpactAsync(Guid id, CancellationToken ct) =>
+        SendAsync<DocumentDeletionImpactResponse>(HttpMethod.Get, $"api/v1/documents/{id:D}/deletion-impact", null, ct);
+
+    public Task<ApiResult<DocumentDeletedResponse>> DeleteDocumentAsync(Guid id, string confirmTitle, CancellationToken ct) =>
+        SendAsync<DocumentDeletedResponse>(HttpMethod.Post, $"api/v1/documents/{id:D}/delete", new DeleteDocumentRequest(confirmTitle), ct, longRunning: true);
 
     public Task<ApiResult<DocumentPermissionsResponse>> GetPermissionsAsync(Guid id, CancellationToken ct) =>
         SendAsync<DocumentPermissionsResponse>(HttpMethod.Get, $"api/v1/documents/{id:D}/permissions", null, ct);
@@ -236,6 +252,72 @@ public sealed class PortalApiClient(HttpClient http, IOptions<ApiOptions> option
         SendAsync<DocumentAvailabilityResponse>(HttpMethod.Get, $"api/v1/documents/{id:D}/availability", null, ct);
 
     // ---- Document processing (administrator) ----
+    // ---- AI assistant (Phase 4) ----
+    public Task<ApiResult<AiAvailabilityResponse>> GetAiAvailabilityAsync(CancellationToken ct) =>
+        SendAsync<AiAvailabilityResponse>(HttpMethod.Get, "api/v1/assistant/availability", null, ct, longRunning: true);
+
+    public Task<ApiResult<IReadOnlyList<ConversationSummaryResponse>>> ListConversationsAsync(CancellationToken ct) =>
+        SendAsync<IReadOnlyList<ConversationSummaryResponse>>(HttpMethod.Get, "api/v1/assistant/conversations", null, ct);
+
+    public Task<ApiResult<ConversationSummaryResponse>> CreateConversationAsync(CancellationToken ct) =>
+        SendAsync<ConversationSummaryResponse>(HttpMethod.Post, "api/v1/assistant/conversations", new CreateConversationRequest(null), ct);
+
+    public Task<ApiResult<ConversationResponse>> GetConversationAsync(Guid id, CancellationToken ct) =>
+        SendAsync<ConversationResponse>(HttpMethod.Get, $"api/v1/assistant/conversations/{id:D}", null, ct);
+
+    public Task<ApiResult<ConversationSummaryResponse>> RenameConversationAsync(Guid id, string title, CancellationToken ct) =>
+        SendAsync<ConversationSummaryResponse>(HttpMethod.Put, $"api/v1/assistant/conversations/{id:D}", new RenameConversationRequest(title), ct);
+
+    public Task<ApiResult<bool>> DeleteConversationAsync(Guid id, CancellationToken ct) =>
+        SendAsync<bool>(HttpMethod.Delete, $"api/v1/assistant/conversations/{id:D}", null, ct);
+
+    public Task<ApiResult<AskQuestionResponse>> AskAsync(Guid conversationId, string question, CancellationToken ct) =>
+        SendAsync<AskQuestionResponse>(HttpMethod.Post, $"api/v1/assistant/conversations/{conversationId:D}/messages", new AskQuestionRequest(question), ct,
+            timeoutSeconds: options.Value.AssistantTimeoutSeconds);
+
+    public Task<ApiResult<bool>> SendFeedbackAsync(Guid messageId, string feedback, CancellationToken ct) =>
+        SendAsync<bool>(HttpMethod.Post, $"api/v1/assistant/messages/{messageId:D}/feedback", new AnswerFeedbackRequest(feedback), ct);
+
+    public Task<ApiResult<EvidencePreviewResponse>> GetEvidenceAsync(Guid citationId, CancellationToken ct) =>
+        SendAsync<EvidencePreviewResponse>(HttpMethod.Get, $"api/v1/assistant/citations/{citationId:D}", null, ct);
+
+    // ---- AI administration (Phase 4) ----
+    public Task<ApiResult<AiStatusResponse>> GetAiStatusAsync(CancellationToken ct) =>
+        SendAsync<AiStatusResponse>(HttpMethod.Get, "api/v1/ai/status", null, ct, longRunning: true);
+
+    public Task<ApiResult<IndexingSummaryResponse>> GetIndexingSummaryAsync(CancellationToken ct) =>
+        SendAsync<IndexingSummaryResponse>(HttpMethod.Get, "api/v1/ai/indexing/summary", null, ct, longRunning: true);
+
+    public Task<ApiResult<PagedResponse<IndexingVersionResponse>>> ListIndexingVersionsAsync(string? state, string? search, int page, CancellationToken ct) =>
+        SendAsync<PagedResponse<IndexingVersionResponse>>(HttpMethod.Get, Query("api/v1/ai/indexing/versions", new()
+        {
+            ["state"] = state,
+            ["search"] = search,
+            ["page"] = page.ToString(System.Globalization.CultureInfo.InvariantCulture)
+        }), null, ct, longRunning: true);
+
+    public Task<ApiResult<PagedResponse<IndexingJobResponse>>> ListIndexingJobsAsync(string? status, int page, CancellationToken ct) =>
+        SendAsync<PagedResponse<IndexingJobResponse>>(HttpMethod.Get, Query("api/v1/ai/indexing/jobs", new()
+        {
+            ["status"] = status,
+            ["page"] = page.ToString(System.Globalization.CultureInfo.InvariantCulture)
+        }), null, ct);
+
+    public Task<ApiResult<IndexingJobResponse>> RequestIndexingAsync(Guid versionId, CancellationToken ct) =>
+        SendAsync<IndexingJobResponse>(HttpMethod.Post, $"api/v1/ai/indexing/versions/{versionId:D}", null, ct);
+
+    public Task<ApiResult<IndexingJobResponse>> RetryIndexingAsync(Guid jobId, CancellationToken ct) =>
+        SendAsync<IndexingJobResponse>(HttpMethod.Post, $"api/v1/ai/indexing/jobs/{jobId:D}/retry", null, ct);
+
+    public Task<ApiResult<IndexingJobResponse>> CancelIndexingAsync(Guid jobId, CancellationToken ct) =>
+        SendAsync<IndexingJobResponse>(HttpMethod.Post, $"api/v1/ai/indexing/jobs/{jobId:D}/cancel", null, ct);
+
+    public Task<ApiResult<IndexingBatchResponse>> IndexBatchAsync(int batchSize, string mode, CancellationToken ct) =>
+        SendAsync<IndexingBatchResponse>(HttpMethod.Post, "api/v1/ai/indexing/batch", new IndexingBatchRequest(batchSize, mode), ct, longRunning: true);
+
+    public Task<ApiResult<RetrievalDiagnosticsResponse>> DiagnoseRetrievalAsync(string question, bool useQueryUnderstanding, CancellationToken ct) =>
+        SendAsync<RetrievalDiagnosticsResponse>(HttpMethod.Post, "api/v1/ai/retrieval/diagnostics", new RetrievalDiagnosticsRequest(question, useQueryUnderstanding), ct, longRunning: true);
+
     public Task<ApiResult<ProcessingSummaryResponse>> GetProcessingSummaryAsync(CancellationToken ct) =>
         SendAsync<ProcessingSummaryResponse>(HttpMethod.Get, "api/v1/processing/summary", null, ct);
 
@@ -318,7 +400,7 @@ public sealed class PortalApiClient(HttpClient http, IOptions<ApiOptions> option
 
     // ---- Plumbing ----
     private async Task<ApiResult<T>> SendAsync<T>(HttpMethod method, string path, object? body, CancellationToken ct,
-        bool anonymous = false, bool longRunning = false, string? explicitToken = null)
+        bool anonymous = false, bool longRunning = false, string? explicitToken = null, int? timeoutSeconds = null)
     {
         using var request = new HttpRequestMessage(method, path);
         if (body is not null)
@@ -336,7 +418,7 @@ public sealed class PortalApiClient(HttpClient http, IOptions<ApiOptions> option
             request.Options.Set(new HttpRequestOptionsKey<string>(ApiSessionTokenHandler.ExplicitTokenOption), explicitToken);
         }
 
-        using HttpResponseMessage response = await SendRawAsync(request, HttpCompletionOption.ResponseContentRead, longRunning, ct);
+        using HttpResponseMessage response = await SendRawAsync(request, HttpCompletionOption.ResponseContentRead, longRunning, ct, timeoutSeconds);
         return await ReadAsync<T>(response, path, ct);
     }
 
@@ -348,10 +430,10 @@ public sealed class PortalApiClient(HttpClient http, IOptions<ApiOptions> option
     }
 
     private async Task<HttpResponseMessage> SendRawAsync(HttpRequestMessage request, HttpCompletionOption completion,
-        bool longRunning, CancellationToken ct)
+        bool longRunning, CancellationToken ct, int? timeoutSeconds = null)
     {
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        timeout.CancelAfter(TimeSpan.FromSeconds(longRunning ? options.Value.LongOperationTimeoutSeconds : options.Value.TimeoutSeconds));
+        timeout.CancelAfter(TimeSpan.FromSeconds(timeoutSeconds ?? (longRunning ? options.Value.LongOperationTimeoutSeconds : options.Value.TimeoutSeconds)));
         try
         {
             HttpResponseMessage response = await http.SendAsync(request, completion, timeout.Token);

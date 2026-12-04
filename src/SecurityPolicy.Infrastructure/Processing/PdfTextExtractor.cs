@@ -42,6 +42,14 @@ internal sealed partial class PdfTextExtractor : IDocumentTextExtractor
     /// <summary>Fraction of the page width at the left and right treated as the margin (vertical running text).</summary>
     private const double SideMarginBand = 0.10;
 
+    // Pipeline 2.3: pages that are images of text. A page with images whose body text (after running headers, footers
+    // and page numbers are removed) is shorter than this is flagged as requiring OCR when the images cover a substantial
+    // part of the page or the text is drawn as many image fragments. Measured on the real-world dataset: image-based NCA
+    // publications have 84–86 % of pages flagged; text publications at most a cover or full-page figure.
+    private const int ImagePageMaximumBodyCharacters = 200;
+    private const double ImagePageMinimumCoverage = 0.25;
+    private const int ImagePageMinimumImages = 20;
+
     /// <param name="FirstTop">Top of the first line (with <paramref name="FirstBottom"/>: the first line's vertical extent).</param>
     /// <param name="IsList">The block was a bullet glyph merged with its item text.</param>
     private sealed record Candidate(int Page, string Text, double FontSize, bool Bold, int Lines, double Top, double Bottom,
@@ -120,6 +128,7 @@ internal sealed partial class PdfTextExtractor : IDocumentTextExtractor
 
         var candidates = new List<Candidate>();
         var pagesWithoutText = new List<int>();
+        var pageImages = new Dictionary<int, (int Count, double Coverage)>();
         var sizeHistogram = new Dictionary<int, long>(); // font size in tenths of a point → character count
         long characters = 0;
         int pagesWithText = 0;
@@ -142,7 +151,12 @@ internal sealed partial class PdfTextExtractor : IDocumentTextExtractor
             }
 
             pagesWithText++;
-            IEnumerable<Word> words = NearestNeighbourWordExtractor.Instance.GetWords(letters);
+            if (page.NumberOfImages > 0)
+            {
+                pageImages[number] = ImageCoverage(page);
+            }
+
+            IEnumerable<Word> words = NearestNeighbourWordExtractor.Instance.GetWords(letters).Select(InVisualOrder);
             IReadOnlyList<TextBlock> blocks = DocstrumBoundingBoxes.Instance.GetBlocks(words);
             IEnumerable<TextBlock> ordered = UnsupervisedReadingOrderDetector.Instance.Get(blocks).OrderBy(b => b.ReadingOrder);
             List<IReadOnlyList<TextLine>> groups = AttachLineMarkers([.. ordered.SelectMany(block => SplitByTypography(block.TextLines))], out Dictionary<TextLine, string> prefixes);
@@ -216,6 +230,9 @@ internal sealed partial class PdfTextExtractor : IDocumentTextExtractor
 
         var (kept, repeatedRemoved, pageNumbersRemoved) = RemovePageFurniture(candidates, pagesWithText);
         List<RawBlock> raw = Classify(MergeLineMarkers(kept), Median(sizeHistogram));
+
+        pagesWithoutText.AddRange(ImagePages(raw, pageImages));
+        pagesWithoutText.Sort();
 
         var warnings = new List<string>();
         if (raw.Count > 0)
@@ -860,6 +877,56 @@ internal sealed partial class PdfTextExtractor : IDocumentTextExtractor
             : i.Word.Text));
     }
 
+    /// <summary>
+    /// Some generators (e.g. the RFC Editor's PDFs) draw runs such as URLs, references and italic titles letter by letter
+    /// from right to left, and the word extractor keeps that drawing order, so the word text comes out reversed
+    /// ("koobdnaH"). A horizontal left-to-right word whose letters run strictly right to left is put back in visual
+    /// order. Right-to-left script words are left alone (<see cref="LineText"/> orders them).
+    /// </summary>
+    private static Word InVisualOrder(Word word)
+    {
+        IReadOnlyList<Letter> letters = word.Letters;
+        if (letters.Count < 2 || word.TextOrientation != TextOrientation.Horizontal || letters.Any(l => IsRightToLeft(l.Value)))
+        {
+            return word;
+        }
+
+        for (int i = 1; i < letters.Count; i++)
+        {
+            if (letters[i].StartBaseLine.X >= letters[i - 1].StartBaseLine.X)
+            {
+                return word;
+            }
+        }
+
+        return new Word([.. letters.Reverse()]);
+    }
+
+    private static (int Count, double Coverage) ImageCoverage(Page page)
+    {
+        double area = Math.Max(1, page.Width * page.Height);
+        int count = 0;
+        double covered = 0;
+        foreach (IPdfImage image in page.GetImages())
+        {
+            count++;
+            covered += Math.Max(0, image.BoundingBox.Width) * Math.Max(0, image.BoundingBox.Height);
+        }
+
+        return (count, Math.Min(1, covered / area));
+    }
+
+    /// <summary>Pages with text whose content is nevertheless mostly images of text (see the ImagePage constants).</summary>
+    private static IEnumerable<int> ImagePages(IReadOnlyList<RawBlock> blocks, IReadOnlyDictionary<int, (int Count, double Coverage)> pageImages)
+    {
+        Dictionary<int, int> body = blocks.Where(b => b.PageNumber is not null).GroupBy(b => b.PageNumber!.Value)
+            .ToDictionary(g => g.Key, g => g.Sum(b => b.Text.Length));
+        return pageImages
+            .Where(p => body.GetValueOrDefault(p.Key) < ImagePageMaximumBodyCharacters &&
+                        (p.Value.Coverage >= ImagePageMinimumCoverage || p.Value.Count >= ImagePageMinimumImages))
+            .Select(p => p.Key);
+    }
+
     private static bool IsRightToLeft(string value) => value.Length > 0 && value[0] is
         (>= (char)0x0590 and <= (char)0x08FF) or (>= (char)0xFB1D and <= (char)0xFDFF) or (>= (char)0xFE70 and <= (char)0xFEFF);
 
@@ -919,8 +986,11 @@ internal sealed partial class PdfTextExtractor : IDocumentTextExtractor
     [GeneratedRegex(@"^[\p{L}][\p{L}\p{M}\p{Nd} ./&'()-]{0,40}:\s*\S", RegexOptions.CultureInvariant)]
     private static partial Regex LabelValue();
 
-    // "12", "Page 3", "Page 3 of 9", "3 / 9", "- 3 -", "p. 3", Arabic "صفحة 3 من 9".
-    [GeneratedRegex(@"^(?:(?:page|p\.|pg\.?|صفحة)\s*)?\d{1,4}(?:\s*(?:of|/|من)\s*\d{1,4})?$|^[-–—]\s*\d{1,4}\s*[-–—]$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
+    // "12", "Page 3", "Page 3 of 9", "3 / 9", "- 3 -", "p. 3", Arabic "صفحة 3 من 9"; pipeline 2.3: front-matter roman
+    // numerals ("iv", "XII") and section-prefixed labels ("G-1", "ES-2", "3-14"). Applied to page-margin lines only.
+    [GeneratedRegex(@"^(?:(?:page|p\.|pg\.?|صفحة)\s*)?\d{1,4}(?:\s*(?:of|/|من)\s*\d{1,4})?$|^[-–—]\s*\d{1,4}\s*[-–—]$" +
+                    @"|^(?=[ivxlc]{1,8}$)c{0,3}(?:xc|xl|l?x{0,3})(?:ix|iv|v?i{0,3})$|^(?:[A-Z]{1,3}|\d{1,2})-\d{1,4}$",
+        RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
     private static partial Regex PageNumber();
 
     [GeneratedRegex(@"\d+", RegexOptions.CultureInvariant)]

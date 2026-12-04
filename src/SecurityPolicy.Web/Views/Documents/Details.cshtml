@@ -7,6 +7,7 @@
     <div>
         <div class="row-flex mb-4">@Html.Badge(Model.Classification) @Html.Badge(Model.Status) <span class="xsmall muted">@Model.CategoryName</span></div>
         <h1>@Model.Title</h1>
+        @if (!string.IsNullOrWhiteSpace(Model.PublicationIdentifier)) { <p class="small"><span class="muted">Publication identifier:</span> <span dir="auto">@Model.PublicationIdentifier</span></p> }
         @if (!string.IsNullOrWhiteSpace(Model.Description)) { <p>@Model.Description</p> }
     </div>
     <div class="page-actions">

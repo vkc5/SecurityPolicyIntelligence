@@ -40,6 +40,18 @@ public sealed class CategoriesController(ICategoryService categories) : Controll
     [HttpPut("{id:guid}")]
     public async Task<ActionResult<CategoryResponse>> Update(Guid id, CategoryRequest request, CancellationToken cancellationToken) =>
         this.ToActionResult(await categories.UpdateAsync(id, request, cancellationToken));
+
+    /// <summary>What deleting the category would remove; allowed only when all its documents are archived.</summary>
+    [Authorize(Policy = Policies.Administrator)]
+    [HttpGet("{id:guid}/deletion-impact")]
+    public async Task<ActionResult<CategoryDeletionImpactResponse>> DeletionImpact(Guid id, CancellationToken cancellationToken) =>
+        this.ToActionResult(await categories.GetDeletionImpactAsync(id, cancellationToken));
+
+    /// <summary>Deletes the category and permanently deletes its archived documents (typed name confirmation).</summary>
+    [Authorize(Policy = Policies.Administrator)]
+    [HttpPost("{id:guid}/delete")]
+    public async Task<ActionResult<CategoryDeletedResponse>> Delete(Guid id, DeleteCategoryRequest request, CancellationToken cancellationToken) =>
+        this.ToActionResult(await categories.DeleteAsync(id, request, cancellationToken));
 }
 
 public sealed class CreateDocumentForm
@@ -50,6 +62,12 @@ public sealed class CreateDocumentForm
     [Required, StringLength(20)] public string Classification { get; set; } = string.Empty;
     [StringLength(500)] public string? ChangeNote { get; set; }
     [Required] public IFormFile File { get; set; } = null!;
+
+    /// <summary>The publication's own identifier, e.g. "NIST SP 800-61 Rev. 3" (optional).</summary>
+    [StringLength(100)] public string? PublicationIdentifier { get; set; }
+
+    /// <summary>Other names of the publication, one per line or separated by semicolons (optional, at most 10).</summary>
+    [StringLength(1100)] public string? AlternativeIdentifiers { get; set; }
 }
 
 public sealed class UploadVersionForm
@@ -65,7 +83,7 @@ public sealed class UploadVersionForm
 [ApiController]
 [Route("api/v1/documents")]
 [Produces("application/json")]
-public sealed class DocumentsController(IDocumentService documents, IProcessingService processing) : ControllerBase
+public sealed class DocumentsController(IDocumentService documents, IProcessingService processing, IDocumentDeletionService deletion) : ControllerBase
 {
     [HttpGet]
     public Task<PagedResponse<DocumentSummaryResponse>> List([FromQuery] string? search, [FromQuery] Guid? categoryId,
@@ -106,7 +124,8 @@ public sealed class DocumentsController(IDocumentService documents, IProcessingS
     {
         await using Stream stream = form.File.OpenReadStream();
         var result = await documents.CreateAsync(new CreateDocumentCommand(form.Title, form.Description, form.CategoryId,
-            form.Classification, form.ChangeNote, new DocumentUpload(stream, form.File.FileName, form.File.ContentType)), cancellationToken);
+            form.Classification, form.ChangeNote, new DocumentUpload(stream, form.File.FileName, form.File.ContentType),
+            form.PublicationIdentifier, DocumentValues.SplitIdentifiers(form.AlternativeIdentifiers)), cancellationToken);
         return result.Succeeded ? CreatedAtAction(nameof(Get), new { id = result.Value.Id }, result.Value) : this.Problem(result.Error!);
     }
 
@@ -134,6 +153,18 @@ public sealed class DocumentsController(IDocumentService documents, IProcessingS
     [HttpPost("{id:guid}/restore")]
     public async Task<ActionResult<DocumentDetailsResponse>> Restore(Guid id, CancellationToken cancellationToken) =>
         this.ToActionResult(await documents.RestoreAsync(id, cancellationToken));
+
+    /// <summary>What a permanent deletion would remove; whether it is allowed now (archived, nothing in progress).</summary>
+    [Authorize(Policy = Policies.Administrator)]
+    [HttpGet("{id:guid}/deletion-impact")]
+    public async Task<ActionResult<DocumentDeletionImpactResponse>> DeletionImpact(Guid id, CancellationToken cancellationToken) =>
+        this.ToActionResult(await deletion.GetImpactAsync(id, cancellationToken));
+
+    /// <summary>Permanently deletes an archived document and everything derived from it (typed title confirmation).</summary>
+    [Authorize(Policy = Policies.Administrator)]
+    [HttpPost("{id:guid}/delete")]
+    public async Task<ActionResult<DocumentDeletedResponse>> Delete(Guid id, DeleteDocumentRequest request, CancellationToken cancellationToken) =>
+        this.ToActionResult(await deletion.DeleteAsync(id, request, cancellationToken));
 
     [Authorize(Policy = Policies.Administrator)]
     [HttpGet("{id:guid}/permissions")]

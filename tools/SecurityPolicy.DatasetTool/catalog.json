@@ -1,0 +1,2507 @@
+{
+  "version": 1,
+  "categories": [
+    "Information Security Standards and Frameworks",
+    "Identity and Access Management",
+    "Incident Response and Management",
+    "Network Security",
+    "Data Protection and Privacy",
+    "Vulnerability and Patch Management",
+    "Cloud Security",
+    "Risk Management and Compliance",
+    "Secure Software Development",
+    "Business Continuity and Disaster Recovery",
+    "Security Awareness and Best Practices"
+  ],
+  "documents": [
+    {
+      "id": "sp800-53r5",
+      "category": "Information Security Standards and Frameworks",
+      "downloadUrl": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-53r5.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "Security and Privacy Controls for Information Systems and Organizations",
+      "organization": "National Institute of Standards and Technology (NIST)",
+      "identifier": "NIST SP 800-53",
+      "revision": "Revision 5",
+      "published": "2020-09 (includes updates as of 2020-12-10)",
+      "language": "en",
+      "sourcePage": "https://doi.org/10.6028/NIST.SP.800-53r5",
+      "license": "U.S. Government work (NIST); not subject to copyright protection in the United States; available free of charge.",
+      "description": "Catalog of security and privacy controls (control families such as AC, AU, IA, IR, SC) for information systems and organizations. Publisher: National Institute of Standards and Technology (NIST). NIST SP 800-53, Revision 5; published 2020-09 (includes updates as of 2020-12-10). Official source: https://doi.org/10.6028/NIST.SP.800-53r5. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "800-53",
+        "Security and Privacy Controls"
+      ],
+      "history": [],
+      "publicationIdentifier": "NIST SP 800-53 Rev. 5",
+      "alternativeIdentifiers": []
+    },
+    {
+      "id": "csf2",
+      "category": "Information Security Standards and Frameworks",
+      "downloadUrl": "https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "The NIST Cybersecurity Framework (CSF) 2.0",
+      "organization": "National Institute of Standards and Technology (NIST)",
+      "identifier": "NIST CSWP 29",
+      "revision": "Version 2.0",
+      "published": "2024-02-26",
+      "language": "en",
+      "sourcePage": "https://doi.org/10.6028/NIST.CSWP.29",
+      "license": "U.S. Government work (NIST); not subject to copyright protection in the United States; available free of charge.",
+      "description": "Cybersecurity Framework 2.0: the Govern, Identify, Protect, Detect, Respond and Recover functions, categories and subcategories. Publisher: National Institute of Standards and Technology (NIST). NIST CSWP 29, Version 2.0; published 2024-02-26. Official source: https://doi.org/10.6028/NIST.CSWP.29. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "Cybersecurity Framework",
+        "2.0"
+      ],
+      "history": [
+        {
+          "id": "csf11",
+          "downloadUrl": "https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04162018.pdf",
+          "title": "Framework for Improving Critical Infrastructure Cybersecurity",
+          "identifier": "NIST CSWP 04162018",
+          "revision": "Version 1.1",
+          "published": "2018-04-16",
+          "language": "en",
+          "expect": [
+            "Version 1.1"
+          ]
+        }
+      ],
+      "publicationIdentifier": "NIST CSWP 29",
+      "alternativeIdentifiers": [
+        "CSF 2.0",
+        "NIST CSF 2.0",
+        "NIST Cybersecurity Framework 2.0",
+        "Cybersecurity Framework 2.0"
+      ]
+    },
+    {
+      "id": "sp800-53b",
+      "category": "Information Security Standards and Frameworks",
+      "downloadUrl": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-53B.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "Control Baselines for Information Systems and Organizations",
+      "organization": "National Institute of Standards and Technology (NIST)",
+      "identifier": "NIST SP 800-53B",
+      "revision": "Initial release",
+      "published": "2020-10 (includes updates as of 2020-12-10)",
+      "language": "en",
+      "sourcePage": "https://doi.org/10.6028/NIST.SP.800-53B",
+      "license": "U.S. Government work (NIST); not subject to copyright protection in the United States; available free of charge.",
+      "description": "Low, moderate, high and privacy control baselines for SP 800-53 controls, and tailoring guidance. Publisher: National Institute of Standards and Technology (NIST). NIST SP 800-53B, Initial release; published 2020-10 (includes updates as of 2020-12-10). Official source: https://doi.org/10.6028/NIST.SP.800-53B. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "800-53B",
+        "Control Baselines"
+      ],
+      "history": [],
+      "publicationIdentifier": "NIST SP 800-53B",
+      "alternativeIdentifiers": []
+    },
+    {
+      "id": "sp800-53ar5",
+      "category": "Information Security Standards and Frameworks",
+      "downloadUrl": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-53Ar5.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "Assessing Security and Privacy Controls in Information Systems and Organizations",
+      "organization": "National Institute of Standards and Technology (NIST)",
+      "identifier": "NIST SP 800-53A",
+      "revision": "Revision 5",
+      "published": "2022-01",
+      "language": "en",
+      "sourcePage": "https://doi.org/10.6028/NIST.SP.800-53Ar5",
+      "license": "U.S. Government work (NIST); not subject to copyright protection in the United States; available free of charge.",
+      "description": "Assessment procedures for the SP 800-53 security and privacy controls. Publisher: National Institute of Standards and Technology (NIST). NIST SP 800-53A, Revision 5; published 2022-01. Official source: https://doi.org/10.6028/NIST.SP.800-53Ar5. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "800-53A",
+        "Assessing Security and Privacy Controls"
+      ],
+      "history": [],
+      "publicationIdentifier": "NIST SP 800-53A Rev. 5",
+      "alternativeIdentifiers": []
+    },
+    {
+      "id": "sp800-171r3",
+      "category": "Information Security Standards and Frameworks",
+      "downloadUrl": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r3.pdf",
+      "classification": "Restricted",
+      "grantEmployee": true,
+      "title": "Protecting Controlled Unclassified Information in Nonfederal Systems and Organizations",
+      "organization": "National Institute of Standards and Technology (NIST)",
+      "identifier": "NIST SP 800-171",
+      "revision": "Revision 3",
+      "published": "2024-05",
+      "language": "en",
+      "sourcePage": "https://doi.org/10.6028/NIST.SP.800-171r3",
+      "license": "U.S. Government work (NIST); not subject to copyright protection in the United States; available free of charge.",
+      "description": "Security requirements for protecting the confidentiality of Controlled Unclassified Information (CUI) in nonfederal systems. Publisher: National Institute of Standards and Technology (NIST). NIST SP 800-171, Revision 3; published 2024-05. Official source: https://doi.org/10.6028/NIST.SP.800-171r3. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "800-171r3",
+        "Controlled Unclassified Information"
+      ],
+      "history": [],
+      "publicationIdentifier": "NIST SP 800-171 Rev. 3",
+      "alternativeIdentifiers": []
+    },
+    {
+      "id": "sp800-171ar3",
+      "category": "Information Security Standards and Frameworks",
+      "downloadUrl": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171Ar3.pdf",
+      "classification": "Restricted",
+      "grantEmployee": false,
+      "title": "Assessing Security Requirements for Controlled Unclassified Information",
+      "organization": "National Institute of Standards and Technology (NIST)",
+      "identifier": "NIST SP 800-171A",
+      "revision": "Revision 3",
+      "published": "2024-05",
+      "language": "en",
+      "sourcePage": "https://doi.org/10.6028/NIST.SP.800-171Ar3",
+      "license": "U.S. Government work (NIST); not subject to copyright protection in the United States; available free of charge.",
+      "description": "Assessment procedures for the SP 800-171 Revision 3 security requirements. Publisher: National Institute of Standards and Technology (NIST). NIST SP 800-171A, Revision 3; published 2024-05. Official source: https://doi.org/10.6028/NIST.SP.800-171Ar3. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "800-171Ar3",
+        "Assessing Security Requirements"
+      ],
+      "history": [],
+      "publicationIdentifier": "NIST SP 800-171A Rev. 3",
+      "alternativeIdentifiers": []
+    },
+    {
+      "id": "fips199",
+      "category": "Information Security Standards and Frameworks",
+      "downloadUrl": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.199.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "Standards for Security Categorization of Federal Information and Information Systems",
+      "organization": "National Institute of Standards and Technology (NIST)",
+      "identifier": "FIPS PUB 199",
+      "revision": "Initial release",
+      "published": "2004-02",
+      "language": "en",
+      "sourcePage": "https://csrc.nist.gov/pubs/fips/199/final",
+      "license": "U.S. Government work (NIST); not subject to copyright protection in the United States; available free of charge.",
+      "description": "Security categorization (low, moderate, high impact) of information and information systems by confidentiality, integrity and availability. Publisher: National Institute of Standards and Technology (NIST). FIPS PUB 199, Initial release; published 2004-02. Official source: https://csrc.nist.gov/pubs/fips/199/final. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "FIPS PUB 199",
+        "Security Categorization"
+      ],
+      "history": [],
+      "publicationIdentifier": "FIPS 199",
+      "alternativeIdentifiers": [
+        "FIPS PUB 199"
+      ]
+    },
+    {
+      "id": "fips200",
+      "category": "Information Security Standards and Frameworks",
+      "downloadUrl": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.200.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "Minimum Security Requirements for Federal Information and Information Systems",
+      "organization": "National Institute of Standards and Technology (NIST)",
+      "identifier": "FIPS PUB 200",
+      "revision": "Initial release",
+      "published": "2006-03",
+      "language": "en",
+      "sourcePage": "https://csrc.nist.gov/pubs/fips/200/final",
+      "license": "U.S. Government work (NIST); not subject to copyright protection in the United States; available free of charge.",
+      "description": "Minimum security requirements in seventeen security-related areas for federal information and information systems. Publisher: National Institute of Standards and Technology (NIST). FIPS PUB 200, Initial release; published 2006-03. Official source: https://csrc.nist.gov/pubs/fips/200/final. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "FIPS PUB 200",
+        "Minimum Security Requirements"
+      ],
+      "history": [],
+      "publicationIdentifier": "FIPS 200",
+      "alternativeIdentifiers": [
+        "FIPS PUB 200"
+      ]
+    },
+    {
+      "id": "sp800-12r1",
+      "category": "Information Security Standards and Frameworks",
+      "downloadUrl": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-12r1.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "An Introduction to Information Security",
+      "organization": "National Institute of Standards and Technology (NIST)",
+      "identifier": "NIST SP 800-12",
+      "revision": "Revision 1",
+      "published": "2017-06",
+      "language": "en",
+      "sourcePage": "https://doi.org/10.6028/NIST.SP.800-12r1",
+      "license": "U.S. Government work (NIST); not subject to copyright protection in the United States; available free of charge.",
+      "description": "Introduction to information security principles, roles, risk management and control families. Publisher: National Institute of Standards and Technology (NIST). NIST SP 800-12, Revision 1; published 2017-06. Official source: https://doi.org/10.6028/NIST.SP.800-12r1. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "800-12",
+        "Introduction to Information Security"
+      ],
+      "history": [],
+      "publicationIdentifier": "NIST SP 800-12 Rev. 1",
+      "alternativeIdentifiers": []
+    },
+    {
+      "id": "sp800-160v1r1",
+      "category": "Information Security Standards and Frameworks",
+      "downloadUrl": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-160v1r1.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "Engineering Trustworthy Secure Systems",
+      "organization": "National Institute of Standards and Technology (NIST)",
+      "identifier": "NIST SP 800-160 Vol. 1",
+      "revision": "Revision 1",
+      "published": "2022-11",
+      "language": "en",
+      "sourcePage": "https://doi.org/10.6028/NIST.SP.800-160v1r1",
+      "license": "U.S. Government work (NIST); not subject to copyright protection in the United States; available free of charge.",
+      "description": "Systems security engineering principles and processes for building trustworthy secure systems. Publisher: National Institute of Standards and Technology (NIST). NIST SP 800-160 Vol. 1, Revision 1; published 2022-11. Official source: https://doi.org/10.6028/NIST.SP.800-160v1r1. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "800-160",
+        "Engineering Trustworthy Secure Systems"
+      ],
+      "history": [],
+      "publicationIdentifier": "NIST SP 800-160 Vol. 1 Rev. 1",
+      "alternativeIdentifiers": [
+        "NIST SP 800-160 Volume 1 Rev. 1"
+      ]
+    },
+    {
+      "id": "nca-ecc2-ar",
+      "category": "Information Security Standards and Frameworks",
+      "downloadUrl": "https://cdn.nca.gov.sa/api/public/cms/files/e4c81aa9-a609-4823-abab-347283e29731_ECC-2-2024-AR-19092024-.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "الضوابط الأساسية للأمن السيبراني (Essential Cybersecurity Controls ECC-2:2024)",
+      "organization": "National Cybersecurity Authority (NCA), Kingdom of Saudi Arabia",
+      "identifier": "ECC-2:2024",
+      "revision": "Version 2 (2024)",
+      "published": "2024",
+      "language": "ar",
+      "sourcePage": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+      "license": "Publicly published by NCA on its official website (document classification: Public).",
+      "description": "Arabic edition of the Saudi Essential Cybersecurity Controls: minimum cybersecurity controls in governance, defense, resilience and third-party/cloud domains. Publisher: National Cybersecurity Authority (NCA), Kingdom of Saudi Arabia. ECC-2:2024, Version 2 (2024); published 2024. Official source: https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "ECC",
+        "2024"
+      ],
+      "history": [],
+      "publicationIdentifier": "ECC-2:2024",
+      "alternativeIdentifiers": [
+        "NCA ECC-2:2024",
+        "NCA ECC 2024"
+      ]
+    },
+    {
+      "id": "nca-gecc",
+      "category": "Information Security Standards and Frameworks",
+      "downloadUrl": "https://cdn.nca.gov.sa/api/files/public/upload/11bb8f2d-706a-4f18-80f1-40d620ebd845_GECC-.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "Guide to Essential Cybersecurity Controls (ECC) Implementation (GECC-2:2026)",
+      "organization": "National Cybersecurity Authority (NCA), Kingdom of Saudi Arabia",
+      "identifier": "GECC-2:2026",
+      "revision": "Version 2 (2026)",
+      "published": "2026",
+      "language": "en",
+      "sourcePage": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+      "license": "Publicly published by NCA on its official website (document classification: Public).",
+      "description": "Implementation guide with illustrative guidelines for applying the ECC controls. Publisher: National Cybersecurity Authority (NCA), Kingdom of Saudi Arabia. GECC-2:2026, Version 2 (2026); published 2026. Official source: https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "Guide to Essential Cybersecurity Controls",
+        "GECC"
+      ],
+      "history": [],
+      "publicationIdentifier": "GECC-2:2026",
+      "alternativeIdentifiers": [
+        "NCA GECC-2:2026"
+      ]
+    },
+    {
+      "id": "cisa-cpg",
+      "category": "Information Security Standards and Frameworks",
+      "downloadUrl": "https://www.cisa.gov/sites/default/files/2023-03/CISA_CPG_REPORT_v1.0.1_FINAL.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "Cross-Sector Cybersecurity Performance Goals",
+      "organization": "Cybersecurity and Infrastructure Security Agency (CISA)",
+      "identifier": "CISA CPG",
+      "revision": "Version 1.0.1",
+      "published": "2023-03",
+      "language": "en",
+      "sourcePage": "https://www.cisa.gov/cross-sector-cybersecurity-performance-goals",
+      "license": "U.S. Government publication (CISA), TLP:CLEAR; public distribution permitted.",
+      "description": "Baseline set of cybersecurity practices (goals) with measurable outcomes for critical infrastructure owners and operators. Publisher: Cybersecurity and Infrastructure Security Agency (CISA). CISA CPG, Version 1.0.1; published 2023-03. Official source: https://www.cisa.gov/cross-sector-cybersecurity-performance-goals. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "Cross-Sector Cybersecurity Performance Goals",
+        "1.0.1"
+      ],
+      "history": [],
+      "publicationIdentifier": "CISA CPG 1.0.1",
+      "alternativeIdentifiers": [
+        "Cross-Sector Cybersecurity Performance Goals",
+        "CISA CPGs"
+      ]
+    },
+    {
+      "id": "itu-sec-tut-2024",
+      "category": "Information Security Standards and Frameworks",
+      "downloadUrl": "https://www.itu.int/dms_pub/itu-t/opb/tut/T-TUT-ICTS-2024-3-PDF-E.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "Security in Telecommunications and Information Technology: An overview of issues and the deployment of existing ITU-T Recommendations for secure telecommunications",
+      "organization": "International Telecommunication Union (ITU)",
+      "identifier": "ITU-T T-TUT-ICTS-2024-3",
+      "revision": "2025 edition",
+      "published": "2025",
+      "language": "en",
+      "sourcePage": "https://www.itu.int/pub/T-TUT-ICTS-2024-3",
+      "license": "© ITU; freely available publication from the ITU website for personal, non-commercial use.",
+      "description": "Overview of security issues and the ITU-T security Recommendations (X-series and others) for telecommunications and ICT. Publisher: International Telecommunication Union (ITU). ITU-T T-TUT-ICTS-2024-3, 2025 edition; published 2025. Official source: https://www.itu.int/pub/T-TUT-ICTS-2024-3. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "Security in Telecommunications and Information Technology"
+      ],
+      "history": [],
+      "publicationIdentifier": "ITU-T T-TUT-ICTS-2024-3",
+      "alternativeIdentifiers": [
+        "ITU-T Security Manual 2024"
+      ]
+    },
+    {
+      "id": "enisa-nis2-tig",
+      "category": "Information Security Standards and Frameworks",
+      "downloadUrl": "https://www.enisa.europa.eu/sites/default/files/2025-06/ENISA_Technical_implementation_guidance_on_cybersecurity_risk_management_measures_version_1.0.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "Technical Implementation Guidance on Commission Implementing Regulation (EU) 2024/2690 (cybersecurity risk-management measures)",
+      "organization": "European Union Agency for Cybersecurity (ENISA)",
+      "identifier": "ENISA NIS2 Technical Implementation Guidance",
+      "revision": "Version 1.0",
+      "published": "2025-06",
+      "language": "en",
+      "sourcePage": "https://www.enisa.europa.eu/publications/nis2-technical-implementation-guidance",
+      "license": "© ENISA; reproduction is authorised provided the source is acknowledged.",
+      "description": "Guidance and examples of evidence for the technical and methodological requirements of the NIS2 implementing regulation (EU) 2024/2690. Publisher: European Union Agency for Cybersecurity (ENISA). ENISA NIS2 Technical Implementation Guidance, Version 1.0; published 2025-06. Official source: https://www.enisa.europa.eu/publications/nis2-technical-implementation-guidance. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "TECHNICAL IMPLEMENTATION GUIDANCE",
+        "2024/2690"
+      ],
+      "history": [],
+      "publicationIdentifier": "ENISA NIS2 Technical Implementation Guidance 1.0",
+      "alternativeIdentifiers": [
+        "NIS2 Technical Implementation Guidance"
+      ]
+    },
+    {
+      "id": "sp800-63-4",
+      "category": "Identity and Access Management",
+      "downloadUrl": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-63-4.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "Digital Identity Guidelines",
+      "organization": "National Institute of Standards and Technology (NIST)",
+      "identifier": "NIST SP 800-63-4",
+      "revision": "Revision 4",
+      "published": "2025-07",
+      "language": "en",
+      "sourcePage": "https://doi.org/10.6028/NIST.SP.800-63-4",
+      "license": "U.S. Government work (NIST); not subject to copyright protection in the United States; available free of charge.",
+      "description": "Digital identity model, identity assurance, authentication assurance and federation assurance levels and risk management. Publisher: National Institute of Standards and Technology (NIST). NIST SP 800-63-4, Revision 4; published 2025-07. Official source: https://doi.org/10.6028/NIST.SP.800-63-4. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "800-63-4",
+        "Digital Identity Guidelines"
+      ],
+      "history": [],
+      "publicationIdentifier": "NIST SP 800-63-4",
+      "alternativeIdentifiers": [
+        "NIST SP 800-63 Rev. 4"
+      ]
+    },
+    {
+      "id": "sp800-63a-4",
+      "category": "Identity and Access Management",
+      "downloadUrl": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-63A-4.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "Digital Identity Guidelines: Identity Proofing and Enrollment",
+      "organization": "National Institute of Standards and Technology (NIST)",
+      "identifier": "NIST SP 800-63A-4",
+      "revision": "Revision 4",
+      "published": "2025-07",
+      "language": "en",
+      "sourcePage": "https://doi.org/10.6028/NIST.SP.800-63A-4",
+      "license": "U.S. Government work (NIST); not subject to copyright protection in the United States; available free of charge.",
+      "description": "Requirements for identity proofing and enrollment at identity assurance levels IAL1–IAL3. Publisher: National Institute of Standards and Technology (NIST). NIST SP 800-63A-4, Revision 4; published 2025-07. Official source: https://doi.org/10.6028/NIST.SP.800-63A-4. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "800-63A-4",
+        "Identity Proofing and Enrollment"
+      ],
+      "history": [],
+      "publicationIdentifier": "NIST SP 800-63A-4",
+      "alternativeIdentifiers": [
+        "NIST SP 800-63A Rev. 4"
+      ]
+    },
+    {
+      "id": "sp800-63b-4",
+      "category": "Identity and Access Management",
+      "downloadUrl": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-63B-4.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "Digital Identity Guidelines: Authentication and Authenticator Management",
+      "organization": "National Institute of Standards and Technology (NIST)",
+      "identifier": "NIST SP 800-63B-4",
+      "revision": "Revision 4",
+      "published": "2025-07",
+      "language": "en",
+      "sourcePage": "https://doi.org/10.6028/NIST.SP.800-63B-4",
+      "license": "U.S. Government work (NIST); not subject to copyright protection in the United States; available free of charge.",
+      "description": "Authentication assurance levels, authenticator types (including passwords and phishing-resistant authenticators) and their lifecycle. Publisher: National Institute of Standards and Technology (NIST). NIST SP 800-63B-4, Revision 4; published 2025-07. Official source: https://doi.org/10.6028/NIST.SP.800-63B-4. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "800-63B-4",
+        "Authentication and Authenticator Management"
+      ],
+      "history": [
+        {
+          "id": "sp800-63b",
+          "downloadUrl": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-63b.pdf",
+          "title": "Digital Identity Guidelines: Authentication and Lifecycle Management",
+          "identifier": "NIST SP 800-63B",
+          "revision": "Revision 3 (withdrawn; superseded by SP 800-63B-4)",
+          "published": "2017-06",
+          "language": "en",
+          "expect": [
+            "800-63B",
+            "Withdrawn"
+          ]
+        }
+      ],
+      "publicationIdentifier": "NIST SP 800-63B-4",
+      "alternativeIdentifiers": [
+        "NIST SP 800-63B Rev. 4"
+      ]
+    },
+    {
+      "id": "sp800-63c-4",
+      "category": "Identity and Access Management",
+      "downloadUrl": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-63C-4.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "Digital Identity Guidelines: Federation and Assertions",
+      "organization": "National Institute of Standards and Technology (NIST)",
+      "identifier": "NIST SP 800-63C-4",
+      "revision": "Revision 4",
+      "published": "2025-07",
+      "language": "en",
+      "sourcePage": "https://doi.org/10.6028/NIST.SP.800-63C-4",
+      "license": "U.S. Government work (NIST); not subject to copyright protection in the United States; available free of charge.",
+      "description": "Federation assurance levels and requirements for assertions in federated identity systems. Publisher: National Institute of Standards and Technology (NIST). NIST SP 800-63C-4, Revision 4; published 2025-07. Official source: https://doi.org/10.6028/NIST.SP.800-63C-4. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "800-63C-4",
+        "Federation and Assertions"
+      ],
+      "history": [],
+      "publicationIdentifier": "NIST SP 800-63C-4",
+      "alternativeIdentifiers": [
+        "NIST SP 800-63C Rev. 4"
+      ]
+    },
+    {
+      "id": "sp800-162",
+      "category": "Identity and Access Management",
+      "downloadUrl": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-162.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "Guide to Attribute Based Access Control (ABAC) Definition and Considerations",
+      "organization": "National Institute of Standards and Technology (NIST)",
+      "identifier": "NIST SP 800-162",
+      "revision": "Initial release (includes updates as of 2019)",
+      "published": "2014-01",
+      "language": "en",
+      "sourcePage": "https://doi.org/10.6028/NIST.SP.800-162",
+      "license": "U.S. Government work (NIST); not subject to copyright protection in the United States; available free of charge.",
+      "description": "Definition of attribute-based access control and considerations for enterprise ABAC deployment. Publisher: National Institute of Standards and Technology (NIST). NIST SP 800-162, Initial release (includes updates as of 2019); published 2014-01. Official source: https://doi.org/10.6028/NIST.SP.800-162. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "800-162",
+        "Attribute Based Access Control"
+      ],
+      "history": [],
+      "publicationIdentifier": "NIST SP 800-162",
+      "alternativeIdentifiers": []
+    },
+    {
+      "id": "fips201-3",
+      "category": "Identity and Access Management",
+      "downloadUrl": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.201-3.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "Personal Identity Verification (PIV) of Federal Employees and Contractors",
+      "organization": "National Institute of Standards and Technology (NIST)",
+      "identifier": "FIPS PUB 201-3",
+      "revision": "Supersedes FIPS 201-2",
+      "published": "2022-01",
+      "language": "en",
+      "sourcePage": "https://doi.org/10.6028/NIST.FIPS.201-3",
+      "license": "U.S. Government work (NIST); not subject to copyright protection in the United States; available free of charge.",
+      "description": "Requirements for PIV credentials, identity proofing and authentication of federal employees and contractors. Publisher: National Institute of Standards and Technology (NIST). FIPS PUB 201-3, Supersedes FIPS 201-2; published 2022-01. Official source: https://doi.org/10.6028/NIST.FIPS.201-3. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "FIPS PUB 201-3",
+        "Personal Identity Verification"
+      ],
+      "history": [],
+      "publicationIdentifier": "FIPS 201-3",
+      "alternativeIdentifiers": [
+        "FIPS PUB 201-3",
+        "FIPS 201 Rev. 3"
+      ]
+    },
+    {
+      "id": "ir7966",
+      "category": "Identity and Access Management",
+      "downloadUrl": "https://nvlpubs.nist.gov/nistpubs/ir/2015/NIST.IR.7966.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "Security of Interactive and Automated Access Management Using Secure Shell (SSH)",
+      "organization": "National Institute of Standards and Technology (NIST)",
+      "identifier": "NISTIR 7966",
+      "revision": "Initial release",
+      "published": "2015-10",
+      "language": "en",
+      "sourcePage": "https://doi.org/10.6028/NIST.IR.7966",
+      "license": "U.S. Government work (NIST); not subject to copyright protection in the United States; available free of charge.",
+      "description": "Security of SSH-based interactive and automated access, including SSH key management. Publisher: National Institute of Standards and Technology (NIST). NISTIR 7966, Initial release; published 2015-10. Official source: https://doi.org/10.6028/NIST.IR.7966. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "7966",
+        "Secure Shell"
+      ],
+      "history": [],
+      "publicationIdentifier": "NISTIR 7966",
+      "alternativeIdentifiers": [
+        "NIST IR 7966"
+      ]
+    },
+    {
+      "id": "cisa-pr-mfa",
+      "category": "Identity and Access Management",
+      "downloadUrl": "https://www.cisa.gov/sites/default/files/publications/fact-sheet-implementing-phishing-resistant-mfa-508c.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "Implementing Phishing-Resistant MFA",
+      "organization": "Cybersecurity and Infrastructure Security Agency (CISA)",
+      "identifier": "CISA fact sheet",
+      "revision": "—",
+      "published": "2022-10",
+      "language": "en",
+      "sourcePage": "https://www.cisa.gov/resources-tools/resources/implementing-phishing-resistant-mfa",
+      "license": "U.S. Government publication (CISA), TLP:CLEAR; public distribution permitted.",
+      "description": "Fact sheet on phishing-resistant multi-factor authentication (FIDO/WebAuthn, PKI) and implementation priorities. Publisher: Cybersecurity and Infrastructure Security Agency (CISA). CISA fact sheet; published 2022-10. Official source: https://www.cisa.gov/resources-tools/resources/implementing-phishing-resistant-mfa. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "Phishing-Resistant MFA"
+      ],
+      "history": [],
+      "publicationIdentifier": null,
+      "alternativeIdentifiers": []
+    },
+    {
+      "id": "rfc9700",
+      "category": "Identity and Access Management",
+      "downloadUrl": "https://www.rfc-editor.org/rfc/rfc9700.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "Best Current Practice for OAuth 2.0 Security",
+      "organization": "Internet Engineering Task Force (IETF)",
+      "identifier": "RFC 9700 (BCP 240)",
+      "revision": "—",
+      "published": "2025-01",
+      "language": "en",
+      "sourcePage": "https://www.rfc-editor.org/info/rfc9700",
+      "license": "IETF Trust Legal Provisions (BCP 78); RFCs may be reproduced and distributed.",
+      "description": "Current security best practice for OAuth 2.0, updating the OAuth threat model. Publisher: Internet Engineering Task Force (IETF). RFC 9700 (BCP 240); published 2025-01. Official source: https://www.rfc-editor.org/info/rfc9700. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "RFC 9700",
+        "OAuth 2.0"
+      ],
+      "history": [],
+      "publicationIdentifier": "RFC 9700",
+      "alternativeIdentifiers": [
+        "BCP 240"
+      ]
+    },
+    {
+      "id": "rfc8725",
+      "category": "Identity and Access Management",
+      "downloadUrl": "https://www.rfc-editor.org/rfc/rfc8725.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "JSON Web Token Best Current Practices",
+      "organization": "Internet Engineering Task Force (IETF)",
+      "identifier": "RFC 8725 (BCP 225)",
+      "revision": "—",
+      "published": "2020-02",
+      "language": "en",
+      "sourcePage": "https://www.rfc-editor.org/info/rfc8725",
+      "license": "IETF Trust Legal Provisions (BCP 78); RFCs may be reproduced and distributed.",
+      "description": "Best current practices for secure implementation and deployment of JSON Web Tokens (JWT). Publisher: Internet Engineering Task Force (IETF). RFC 8725 (BCP 225); published 2020-02. Official source: https://www.rfc-editor.org/info/rfc8725. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "RFC 8725",
+        "JSON Web Token"
+      ],
+      "history": [],
+      "publicationIdentifier": "RFC 8725",
+      "alternativeIdentifiers": [
+        "BCP 225"
+      ]
+    },
+    {
+      "id": "sp800-61r3",
+      "category": "Incident Response and Management",
+      "downloadUrl": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r3.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "Incident Response Recommendations and Considerations for Cybersecurity Risk Management: A CSF 2.0 Community Profile",
+      "organization": "National Institute of Standards and Technology (NIST)",
+      "identifier": "NIST SP 800-61",
+      "revision": "Revision 3",
+      "published": "2025-04",
+      "language": "en",
+      "sourcePage": "https://doi.org/10.6028/NIST.SP.800-61r3",
+      "license": "U.S. Government work (NIST); not subject to copyright protection in the United States; available free of charge.",
+      "description": "Incident response recommendations organized around the CSF 2.0 functions. Publisher: National Institute of Standards and Technology (NIST). NIST SP 800-61, Revision 3; published 2025-04. Official source: https://doi.org/10.6028/NIST.SP.800-61r3. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "800-61r3",
+        "Incident Response Recommendations"
+      ],
+      "history": [
+        {
+          "id": "sp800-61r2",
+          "downloadUrl": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r2.pdf",
+          "title": "Computer Security Incident Handling Guide",
+          "identifier": "NIST SP 800-61",
+          "revision": "Revision 2 (withdrawn; superseded by Revision 3)",
+          "published": "2012-08",
+          "language": "en",
+          "expect": [
+            "800-61",
+            "Withdrawn"
+          ]
+        }
+      ],
+      "publicationIdentifier": "NIST SP 800-61 Rev. 3",
+      "alternativeIdentifiers": []
+    },
+    {
+      "id": "sp800-86",
+      "category": "Incident Response and Management",
+      "downloadUrl": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-86.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "Guide to Integrating Forensic Techniques into Incident Response",
+      "organization": "National Institute of Standards and Technology (NIST)",
+      "identifier": "NIST SP 800-86",
+      "revision": "Initial release",
+      "published": "2006-08",
+      "language": "en",
+      "sourcePage": "https://csrc.nist.gov/pubs/sp/800/86/final",
+      "license": "U.S. Government work (NIST); not subject to copyright protection in the United States; available free of charge.",
+      "description": "Forensic process (collection, examination, analysis, reporting) and data sources for incident response. Publisher: National Institute of Standards and Technology (NIST). NIST SP 800-86, Initial release; published 2006-08. Official source: https://csrc.nist.gov/pubs/sp/800/86/final. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "800-86",
+        "Forensic Techniques"
+      ],
+      "history": [],
+      "publicationIdentifier": "NIST SP 800-86",
+      "alternativeIdentifiers": []
+    },
+    {
+      "id": "sp800-83r1",
+      "category": "Incident Response and Management",
+      "downloadUrl": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-83r1.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "Guide to Malware Incident Prevention and Handling for Desktops and Laptops",
+      "organization": "National Institute of Standards and Technology (NIST)",
+      "identifier": "NIST SP 800-83",
+      "revision": "Revision 1",
+      "published": "2013-07",
+      "language": "en",
+      "sourcePage": "https://doi.org/10.6028/NIST.SP.800-83r1CODEN",
+      "license": "U.S. Government work (NIST); not subject to copyright protection in the United States; available free of charge.",
+      "description": "Prevention of and response to malware incidents on desktops and laptops. Publisher: National Institute of Standards and Technology (NIST). NIST SP 800-83, Revision 1; published 2013-07. Official source: https://doi.org/10.6028/NIST.SP.800-83r1CODEN. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "800-83",
+        "Malware Incident Prevention"
+      ],
+      "history": [],
+      "publicationIdentifier": "NIST SP 800-83 Rev. 1",
+      "alternativeIdentifiers": []
+    },
+    {
+      "id": "sp800-150",
+      "category": "Incident Response and Management",
+      "downloadUrl": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-150.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "Guide to Cyber Threat Information Sharing",
+      "organization": "National Institute of Standards and Technology (NIST)",
+      "identifier": "NIST SP 800-150",
+      "revision": "Initial release",
+      "published": "2016-10",
+      "language": "en",
+      "sourcePage": "https://doi.org/10.6028/NIST.SP.800-150",
+      "license": "U.S. Government work (NIST); not subject to copyright protection in the United States; available free of charge.",
+      "description": "Establishing and participating in cyber threat information sharing relationships. Publisher: National Institute of Standards and Technology (NIST). NIST SP 800-150, Initial release; published 2016-10. Official source: https://doi.org/10.6028/NIST.SP.800-150. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "800-150",
+        "Threat Information Sharing"
+      ],
+      "history": [],
+      "publicationIdentifier": "NIST SP 800-150",
+      "alternativeIdentifiers": []
+    },
+    {
+      "id": "cisa-ir-playbooks",
+      "category": "Incident Response and Management",
+      "downloadUrl": "https://www.cisa.gov/sites/default/files/2024-08/Federal_Government_Cybersecurity_Incident_and_Vulnerability_Response_Playbooks_508C.pdf",
+      "classification": "Restricted",
+      "grantEmployee": false,
+      "title": "Cybersecurity Incident & Vulnerability Response Playbooks: Operational Procedures for Planning and Conducting Cybersecurity Incident and Vulnerability Response Activities in FCEB Information Systems",
+      "organization": "Cybersecurity and Infrastructure Security Agency (CISA)",
+      "identifier": "CISA playbooks",
+      "revision": "—",
+      "published": "2021-11",
+      "language": "en",
+      "sourcePage": "https://www.cisa.gov/resources-tools/resources/federal-government-cybersecurity-incident-and-vulnerability-response-playbooks",
+      "license": "U.S. Government publication (CISA), TLP:CLEAR; public distribution permitted.",
+      "description": "Standardized incident response and vulnerability response playbooks for federal civilian executive branch agencies. Publisher: Cybersecurity and Infrastructure Security Agency (CISA). CISA playbooks; published 2021-11. Official source: https://www.cisa.gov/resources-tools/resources/federal-government-cybersecurity-incident-and-vulnerability-response-playbooks. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "Incident & Vulnerability Response Playbooks"
+      ],
+      "history": [],
+      "publicationIdentifier": "CISA Incident and Vulnerability Response Playbooks",
+      "alternativeIdentifiers": [
+        "Cybersecurity Incident & Vulnerability Response Playbooks"
+      ]
+    },
+    {
+      "id": "cisa-stopransomware",
+      "category": "Incident Response and Management",
+      "downloadUrl": "https://www.cisa.gov/sites/default/files/2023-06/stopransomware_guide_508c_0.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "#StopRansomware Guide",
+      "organization": "Cybersecurity and Infrastructure Security Agency (CISA)",
+      "identifier": "#StopRansomware Guide (CISA, MS-ISAC, NSA, FBI)",
+      "revision": "Version 2 (May 2023 update of the September 2020 guide)",
+      "published": "2023-05",
+      "language": "en",
+      "sourcePage": "https://www.cisa.gov/resources-tools/resources/stopransomware-guide",
+      "license": "U.S. Government publication (CISA), TLP:CLEAR; public distribution permitted.",
+      "description": "Ransomware and data extortion prevention best practices and a response checklist. Publisher: Cybersecurity and Infrastructure Security Agency (CISA). #StopRansomware Guide (CISA, MS-ISAC, NSA, FBI), Version 2 (May 2023 update of the September 2020 guide); published 2023-05. Official source: https://www.cisa.gov/resources-tools/resources/stopransomware-guide. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "StopRansomware"
+      ],
+      "history": [],
+      "publicationIdentifier": "#StopRansomware Guide",
+      "alternativeIdentifiers": [
+        "StopRansomware Guide"
+      ]
+    },
+    {
+      "id": "first-csirt",
+      "category": "Incident Response and Management",
+      "downloadUrl": "https://www.first.org/standards/frameworks/csirts/FIRST_CSIRT_Services_Framework_v2.1.0_bugfix1.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "Computer Security Incident Response Team (CSIRT) Services Framework",
+      "organization": "Forum of Incident Response and Security Teams (FIRST)",
+      "identifier": "FIRST CSIRT Services Framework",
+      "revision": "Version 2.1.0",
+      "published": "2019-11",
+      "language": "en",
+      "sourcePage": "https://www.first.org/standards/frameworks/csirts/csirt_services_framework_v2.1",
+      "license": "© FIRST; specification freely available; may be used with attribution.",
+      "description": "Framework of services, functions and sub-functions that CSIRTs may provide. Publisher: Forum of Incident Response and Security Teams (FIRST). FIRST CSIRT Services Framework, Version 2.1.0; published 2019-11. Official source: https://www.first.org/standards/frameworks/csirts/csirt_services_framework_v2.1. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "CSIRT",
+        "Services Framework"
+      ],
+      "history": [],
+      "publicationIdentifier": "FIRST CSIRT Services Framework 2.1",
+      "alternativeIdentifiers": [
+        "CSIRT Services Framework 2.1"
+      ]
+    },
+    {
+      "id": "enisa-im-guide",
+      "category": "Incident Response and Management",
+      "downloadUrl": "https://www.enisa.europa.eu/sites/default/files/publications/Incident_Management_guide.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "Good Practice Guide for Incident Management",
+      "organization": "European Union Agency for Cybersecurity (ENISA)",
+      "identifier": "ENISA good practice guide",
+      "revision": "—",
+      "published": "2010",
+      "language": "en",
+      "sourcePage": "https://www.enisa.europa.eu/publications/good-practice-guide-for-incident-management",
+      "license": "© ENISA; reproduction is authorised provided the source is acknowledged.",
+      "description": "Good practices for incident management and incident handling in CERTs. Publisher: European Union Agency for Cybersecurity (ENISA). ENISA good practice guide; published 2010. Official source: https://www.enisa.europa.eu/publications/good-practice-guide-for-incident-management. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "Good Practice Guide for Incident Management"
+      ],
+      "history": [],
+      "publicationIdentifier": null,
+      "alternativeIdentifiers": []
+    },
+    {
+      "id": "enisa-crisis",
+      "category": "Incident Response and Management",
+      "downloadUrl": "https://www.enisa.europa.eu/sites/default/files/2024-11/ENISA%20Study%20Best%20Practices%20Cyber%20Crisis%20Management.pdf",
+      "classification": "Restricted",
+      "grantEmployee": false,
+      "title": "Best Practices for Cyber Crisis Management",
+      "organization": "European Union Agency for Cybersecurity (ENISA)",
+      "identifier": "ENISA study",
+      "revision": "—",
+      "published": "2024-02",
+      "language": "en",
+      "sourcePage": "https://www.enisa.europa.eu/publications/best-practices-for-cyber-crisis-management",
+      "license": "© ENISA; reproduction is authorised provided the source is acknowledged.",
+      "description": "Best practices for cyber crisis management at national and EU level. Publisher: European Union Agency for Cybersecurity (ENISA). ENISA study; published 2024-02. Official source: https://www.enisa.europa.eu/publications/best-practices-for-cyber-crisis-management. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "Cyber Crisis Management"
+      ],
+      "history": [],
+      "publicationIdentifier": null,
+      "alternativeIdentifiers": []
+    },
+    {
+      "id": "enisa-cyber-europe-2024",
+      "category": "Incident Response and Management",
+      "downloadUrl": "https://www.enisa.europa.eu/sites/default/files/2024-12/Cyber_Europe_AAR_2024_1.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "Cyber Europe 2024 After Action Report",
+      "organization": "European Union Agency for Cybersecurity (ENISA)",
+      "identifier": "ENISA exercise report",
+      "revision": "—",
+      "published": "2024",
+      "language": "en",
+      "sourcePage": "https://www.enisa.europa.eu/publications",
+      "license": "© ENISA; reproduction is authorised provided the source is acknowledged.",
+      "description": "After-action report of the Cyber Europe 2024 pan-European cyber crisis exercise. Publisher: European Union Agency for Cybersecurity (ENISA). ENISA exercise report; published 2024. Official source: https://www.enisa.europa.eu/publications. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "ENISA",
+        "2024"
+      ],
+      "history": [],
+      "publicationIdentifier": null,
+      "alternativeIdentifiers": []
+    },
+    {
+      "id": "sp800-41r1",
+      "category": "Network Security",
+      "downloadUrl": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-41r1.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "Guidelines on Firewalls and Firewall Policy",
+      "organization": "National Institute of Standards and Technology (NIST)",
+      "identifier": "NIST SP 800-41",
+      "revision": "Revision 1",
+      "published": "2009-09",
+      "language": "en",
+      "sourcePage": "https://csrc.nist.gov/pubs/sp/800/41/r1/final",
+      "license": "U.S. Government work (NIST); not subject to copyright protection in the United States; available free of charge.",
+      "description": "Firewall technologies, firewall policies and firewall planning and deployment. Publisher: National Institute of Standards and Technology (NIST). NIST SP 800-41, Revision 1; published 2009-09. Official source: https://csrc.nist.gov/pubs/sp/800/41/r1/final. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "800-41",
+        "Firewalls and Firewall Policy"
+      ],
+      "history": [],
+      "publicationIdentifier": "NIST SP 800-41 Rev. 1",
+      "alternativeIdentifiers": []
+    },
+    {
+      "id": "sp800-77r1",
+      "category": "Network Security",
+      "downloadUrl": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-77r1.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "Guide to IPsec VPNs",
+      "organization": "National Institute of Standards and Technology (NIST)",
+      "identifier": "NIST SP 800-77",
+      "revision": "Revision 1",
+      "published": "2020-06",
+      "language": "en",
+      "sourcePage": "https://doi.org/10.6028/NIST.SP.800-77r1",
+      "license": "U.S. Government work (NIST); not subject to copyright protection in the United States; available free of charge.",
+      "description": "IPsec protocols and planning, implementing and managing IPsec VPNs. Publisher: National Institute of Standards and Technology (NIST). NIST SP 800-77, Revision 1; published 2020-06. Official source: https://doi.org/10.6028/NIST.SP.800-77r1. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "800-77",
+        "IPsec VPNs"
+      ],
+      "history": [],
+      "publicationIdentifier": "NIST SP 800-77 Rev. 1",
+      "alternativeIdentifiers": []
+    },
+    {
+      "id": "sp800-153",
+      "category": "Network Security",
+      "downloadUrl": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-153.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "Guidelines for Securing Wireless Local Area Networks (WLANs)",
+      "organization": "National Institute of Standards and Technology (NIST)",
+      "identifier": "NIST SP 800-153",
+      "revision": "Initial release",
+      "published": "2012-02",
+      "language": "en",
+      "sourcePage": "https://csrc.nist.gov/pubs/sp/800/153/final",
+      "license": "U.S. Government work (NIST); not subject to copyright protection in the United States; available free of charge.",
+      "description": "Configuration, monitoring and security of IEEE 802.11 WLANs. Publisher: National Institute of Standards and Technology (NIST). NIST SP 800-153, Initial release; published 2012-02. Official source: https://csrc.nist.gov/pubs/sp/800/153/final. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "800-153",
+        "Wireless Local Area Networks"
+      ],
+      "history": [],
+      "publicationIdentifier": "NIST SP 800-153",
+      "alternativeIdentifiers": []
+    },
+    {
+      "id": "sp800-189",
+      "category": "Network Security",
+      "downloadUrl": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-189.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "Resilient Interdomain Traffic Exchange: BGP Security and DDoS Mitigation",
+      "organization": "National Institute of Standards and Technology (NIST)",
+      "identifier": "NIST SP 800-189",
+      "revision": "Initial release",
+      "published": "2019-12",
+      "language": "en",
+      "sourcePage": "https://doi.org/10.6028/NIST.SP.800-189",
+      "license": "U.S. Government work (NIST); not subject to copyright protection in the United States; available free of charge.",
+      "description": "Recommendations for BGP route origin validation, route leak prevention and DDoS mitigation. Publisher: National Institute of Standards and Technology (NIST). NIST SP 800-189, Initial release; published 2019-12. Official source: https://doi.org/10.6028/NIST.SP.800-189. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "800-189",
+        "BGP Security"
+      ],
+      "history": [],
+      "publicationIdentifier": "NIST SP 800-189",
+      "alternativeIdentifiers": []
+    },
+    {
+      "id": "sp800-52r2",
+      "category": "Network Security",
+      "downloadUrl": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-52r2.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "Guidelines for the Selection, Configuration, and Use of Transport Layer Security (TLS) Implementations",
+      "organization": "National Institute of Standards and Technology (NIST)",
+      "identifier": "NIST SP 800-52",
+      "revision": "Revision 2",
+      "published": "2019-08",
+      "language": "en",
+      "sourcePage": "https://doi.org/10.6028/NIST.SP.800-52r2",
+      "license": "U.S. Government work (NIST); not subject to copyright protection in the United States; available free of charge.",
+      "description": "Selection and configuration of TLS versions, cipher suites, certificates and extensions. Publisher: National Institute of Standards and Technology (NIST). NIST SP 800-52, Revision 2; published 2019-08. Official source: https://doi.org/10.6028/NIST.SP.800-52r2. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "800-52",
+        "Transport Layer Security"
+      ],
+      "history": [],
+      "publicationIdentifier": "NIST SP 800-52 Rev. 2",
+      "alternativeIdentifiers": []
+    },
+    {
+      "id": "sp800-94",
+      "category": "Network Security",
+      "downloadUrl": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-94.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "Guide to Intrusion Detection and Prevention Systems (IDPS)",
+      "organization": "National Institute of Standards and Technology (NIST)",
+      "identifier": "NIST SP 800-94",
+      "revision": "Initial release",
+      "published": "2007-02",
+      "language": "en",
+      "sourcePage": "https://csrc.nist.gov/pubs/sp/800/94/final",
+      "license": "U.S. Government work (NIST); not subject to copyright protection in the United States; available free of charge.",
+      "description": "Types of intrusion detection and prevention systems and their deployment. Publisher: National Institute of Standards and Technology (NIST). NIST SP 800-94, Initial release; published 2007-02. Official source: https://csrc.nist.gov/pubs/sp/800/94/final. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "800-94",
+        "Intrusion Detection and Prevention"
+      ],
+      "history": [],
+      "publicationIdentifier": "NIST SP 800-94",
+      "alternativeIdentifiers": []
+    },
+    {
+      "id": "sp800-215",
+      "category": "Network Security",
+      "downloadUrl": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-215.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "Guide to a Secure Enterprise Network Landscape",
+      "organization": "National Institute of Standards and Technology (NIST)",
+      "identifier": "NIST SP 800-215",
+      "revision": "Initial release",
+      "published": "2022-11",
+      "language": "en",
+      "sourcePage": "https://doi.org/10.6028/NIST.SP.800-215",
+      "license": "U.S. Government work (NIST); not subject to copyright protection in the United States; available free of charge.",
+      "description": "Security of the modern enterprise network: cloud, remote access, zero trust and network security technologies. Publisher: National Institute of Standards and Technology (NIST). NIST SP 800-215, Initial release; published 2022-11. Official source: https://doi.org/10.6028/NIST.SP.800-215. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "800-215",
+        "Secure Enterprise Network"
+      ],
+      "history": [],
+      "publicationIdentifier": "NIST SP 800-215",
+      "alternativeIdentifiers": []
+    },
+    {
+      "id": "sp800-207",
+      "category": "Network Security",
+      "downloadUrl": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-207.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "Zero Trust Architecture",
+      "organization": "National Institute of Standards and Technology (NIST)",
+      "identifier": "NIST SP 800-207",
+      "revision": "Initial release",
+      "published": "2020-08",
+      "language": "en",
+      "sourcePage": "https://doi.org/10.6028/NIST.SP.800-207",
+      "license": "U.S. Government work (NIST); not subject to copyright protection in the United States; available free of charge.",
+      "description": "Zero trust tenets, logical components and deployment models. Publisher: National Institute of Standards and Technology (NIST). NIST SP 800-207, Initial release; published 2020-08. Official source: https://doi.org/10.6028/NIST.SP.800-207. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "800-207",
+        "Zero Trust Architecture"
+      ],
+      "history": [],
+      "publicationIdentifier": "NIST SP 800-207",
+      "alternativeIdentifiers": []
+    },
+    {
+      "id": "cisa-zt-maturity",
+      "category": "Network Security",
+      "downloadUrl": "https://www.cisa.gov/sites/default/files/2023-04/zero_trust_maturity_model_v2_508.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "Zero Trust Maturity Model",
+      "organization": "Cybersecurity and Infrastructure Security Agency (CISA)",
+      "identifier": "CISA ZTMM",
+      "revision": "Version 2.0",
+      "published": "2023-04",
+      "language": "en",
+      "sourcePage": "https://www.cisa.gov/zero-trust-maturity-model",
+      "license": "U.S. Government publication (CISA), TLP:CLEAR; public distribution permitted.",
+      "description": "Zero trust maturity stages across identity, devices, networks, applications and data pillars. Publisher: Cybersecurity and Infrastructure Security Agency (CISA). CISA ZTMM, Version 2.0; published 2023-04. Official source: https://www.cisa.gov/zero-trust-maturity-model. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "Zero Trust Maturity Model",
+        "Version 2.0"
+      ],
+      "history": [],
+      "publicationIdentifier": "CISA ZTMM 2.0",
+      "alternativeIdentifiers": [
+        "Zero Trust Maturity Model 2.0",
+        "ZTMM 2.0"
+      ]
+    },
+    {
+      "id": "rfc9325",
+      "category": "Network Security",
+      "downloadUrl": "https://www.rfc-editor.org/rfc/rfc9325.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "Recommendations for Secure Use of Transport Layer Security (TLS) and Datagram Transport Layer Security (DTLS)",
+      "organization": "Internet Engineering Task Force (IETF)",
+      "identifier": "RFC 9325 (BCP 195)",
+      "revision": "Obsoletes RFC 7525",
+      "published": "2022-11",
+      "language": "en",
+      "sourcePage": "https://www.rfc-editor.org/info/rfc9325",
+      "license": "IETF Trust Legal Provisions (BCP 78); RFCs may be reproduced and distributed.",
+      "description": "Recommendations for TLS/DTLS versions, cipher suites and deployment. Publisher: Internet Engineering Task Force (IETF). RFC 9325 (BCP 195), Obsoletes RFC 7525; published 2022-11. Official source: https://www.rfc-editor.org/info/rfc9325. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "RFC 9325",
+        "Transport Layer"
+      ],
+      "history": [],
+      "publicationIdentifier": "RFC 9325",
+      "alternativeIdentifiers": [
+        "BCP 195"
+      ]
+    },
+    {
+      "id": "privacyfw",
+      "category": "Data Protection and Privacy",
+      "downloadUrl": "https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01162020.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "NIST Privacy Framework: A Tool for Improving Privacy through Enterprise Risk Management",
+      "organization": "National Institute of Standards and Technology (NIST)",
+      "identifier": "NIST CSWP 01162020",
+      "revision": "Version 1.0",
+      "published": "2020-01-16",
+      "language": "en",
+      "sourcePage": "https://doi.org/10.6028/NIST.CSWP.01162020",
+      "license": "U.S. Government work (NIST); not subject to copyright protection in the United States; available free of charge.",
+      "description": "Privacy Framework core functions (Identify-P, Govern-P, Control-P, Communicate-P, Protect-P) for privacy risk management. Publisher: National Institute of Standards and Technology (NIST). NIST CSWP 01162020, Version 1.0; published 2020-01-16. Official source: https://doi.org/10.6028/NIST.CSWP.01162020. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "Privacy Framework",
+        "Version 1.0"
+      ],
+      "history": [],
+      "publicationIdentifier": "NIST Privacy Framework 1.0",
+      "alternativeIdentifiers": [
+        "NIST CSWP 01162020",
+        "Privacy Framework 1.0"
+      ]
+    },
+    {
+      "id": "sp800-122",
+      "category": "Data Protection and Privacy",
+      "downloadUrl": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-122.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "Guide to Protecting the Confidentiality of Personally Identifiable Information (PII)",
+      "organization": "National Institute of Standards and Technology (NIST)",
+      "identifier": "NIST SP 800-122",
+      "revision": "Initial release",
+      "published": "2010-04",
+      "language": "en",
+      "sourcePage": "https://csrc.nist.gov/pubs/sp/800/122/final",
+      "license": "U.S. Government work (NIST); not subject to copyright protection in the United States; available free of charge.",
+      "description": "Identifying PII, determining its confidentiality impact level and protecting it. Publisher: National Institute of Standards and Technology (NIST). NIST SP 800-122, Initial release; published 2010-04. Official source: https://csrc.nist.gov/pubs/sp/800/122/final. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "800-122",
+        "Personally Identifiable Information"
+      ],
+      "history": [],
+      "publicationIdentifier": "NIST SP 800-122",
+      "alternativeIdentifiers": []
+    },
+    {
+      "id": "sp800-88r2",
+      "category": "Data Protection and Privacy",
+      "downloadUrl": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-88r2.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "Guidelines for Media Sanitization",
+      "organization": "National Institute of Standards and Technology (NIST)",
+      "identifier": "NIST SP 800-88",
+      "revision": "Revision 2",
+      "published": "2025-09",
+      "language": "en",
+      "sourcePage": "https://doi.org/10.6028/NIST.SP.800-88r2",
+      "license": "U.S. Government work (NIST); not subject to copyright protection in the United States; available free of charge.",
+      "description": "Media sanitization methods (clear, purge, destroy) and sanitization program guidance. Publisher: National Institute of Standards and Technology (NIST). NIST SP 800-88, Revision 2; published 2025-09. Official source: https://doi.org/10.6028/NIST.SP.800-88r2. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "800-88r2",
+        "Media Sanitization"
+      ],
+      "history": [
+        {
+          "id": "sp800-88r1",
+          "downloadUrl": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-88r1.pdf",
+          "title": "Guidelines for Media Sanitization",
+          "identifier": "NIST SP 800-88",
+          "revision": "Revision 1 (withdrawn; superseded by Revision 2)",
+          "published": "2014-12",
+          "language": "en",
+          "expect": [
+            "800-88",
+            "Withdrawn"
+          ]
+        }
+      ],
+      "publicationIdentifier": "NIST SP 800-88 Rev. 2",
+      "alternativeIdentifiers": []
+    },
+    {
+      "id": "sp800-111",
+      "category": "Data Protection and Privacy",
+      "downloadUrl": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-111.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "Guide to Storage Encryption Technologies for End User Devices",
+      "organization": "National Institute of Standards and Technology (NIST)",
+      "identifier": "NIST SP 800-111",
+      "revision": "Initial release",
+      "published": "2007-11",
+      "language": "en",
+      "sourcePage": "https://csrc.nist.gov/pubs/sp/800/111/final",
+      "license": "U.S. Government work (NIST); not subject to copyright protection in the United States; available free of charge.",
+      "description": "Full disk, volume, virtual disk and file/folder encryption for end user devices. Publisher: National Institute of Standards and Technology (NIST). NIST SP 800-111, Initial release; published 2007-11. Official source: https://csrc.nist.gov/pubs/sp/800/111/final. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "800-111",
+        "Storage Encryption"
+      ],
+      "history": [],
+      "publicationIdentifier": "NIST SP 800-111",
+      "alternativeIdentifiers": []
+    },
+    {
+      "id": "sp800-188",
+      "category": "Data Protection and Privacy",
+      "downloadUrl": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-188.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "De-Identifying Government Datasets: Techniques and Governance",
+      "organization": "National Institute of Standards and Technology (NIST)",
+      "identifier": "NIST SP 800-188",
+      "revision": "Initial release",
+      "published": "2023-09",
+      "language": "en",
+      "sourcePage": "https://doi.org/10.6028/NIST.SP.800-188",
+      "license": "U.S. Government work (NIST); not subject to copyright protection in the United States; available free of charge.",
+      "description": "De-identification techniques and governance for government datasets. Publisher: National Institute of Standards and Technology (NIST). NIST SP 800-188, Initial release; published 2023-09. Official source: https://doi.org/10.6028/NIST.SP.800-188. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "800-188",
+        "De-Identifying Government Datasets"
+      ],
+      "history": [],
+      "publicationIdentifier": "NIST SP 800-188",
+      "alternativeIdentifiers": []
+    },
+    {
+      "id": "ir8053",
+      "category": "Data Protection and Privacy",
+      "downloadUrl": "https://nvlpubs.nist.gov/nistpubs/ir/2015/NIST.IR.8053.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "De-Identification of Personal Information",
+      "organization": "National Institute of Standards and Technology (NIST)",
+      "identifier": "NISTIR 8053",
+      "revision": "Initial release",
+      "published": "2015-10",
+      "language": "en",
+      "sourcePage": "https://doi.org/10.6028/NIST.IR.8053",
+      "license": "U.S. Government work (NIST); not subject to copyright protection in the United States; available free of charge.",
+      "description": "Survey of de-identification and re-identification of personal information. Publisher: National Institute of Standards and Technology (NIST). NISTIR 8053, Initial release; published 2015-10. Official source: https://doi.org/10.6028/NIST.IR.8053. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "8053",
+        "De-Identification"
+      ],
+      "history": [],
+      "publicationIdentifier": "NISTIR 8053",
+      "alternativeIdentifiers": [
+        "NIST IR 8053"
+      ]
+    },
+    {
+      "id": "sp800-209",
+      "category": "Data Protection and Privacy",
+      "downloadUrl": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-209.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "Security Guidelines for Storage Infrastructure",
+      "organization": "National Institute of Standards and Technology (NIST)",
+      "identifier": "NIST SP 800-209",
+      "revision": "Initial release",
+      "published": "2020-10",
+      "language": "en",
+      "sourcePage": "https://doi.org/10.6028/NIST.SP.800-209",
+      "license": "U.S. Government work (NIST); not subject to copyright protection in the United States; available free of charge.",
+      "description": "Security guidelines for storage infrastructure including backups, encryption and storage administration. Publisher: National Institute of Standards and Technology (NIST). NIST SP 800-209, Initial release; published 2020-10. Official source: https://doi.org/10.6028/NIST.SP.800-209. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "800-209",
+        "Storage Infrastructure"
+      ],
+      "history": [],
+      "publicationIdentifier": "NIST SP 800-209",
+      "alternativeIdentifiers": []
+    },
+    {
+      "id": "nca-dcc-ar",
+      "category": "Data Protection and Privacy",
+      "downloadUrl": "https://cdn.nca.gov.sa/api/files/public/upload/4239dd0b-723e-466e-857c-0bf01a46483b_%D9%88%D8%AB%D9%8A%D9%82%D8%A9-%D8%B6%D9%88%D8%A7%D8%A8%D8%B7-%D8%A7%D9%84%D8%A3%D9%85%D9%86-%D8%A7%D9%84%D8%B3%D9%8A%D8%A8%D8%B1%D8%A7%D9%86%D9%8A-%D9%84%D9%84%D8%A8%D9%8A%D8%A7%D9%86%D8%A7%D8%AA.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "ضوابط الأمن السيبراني للبيانات (Data Cybersecurity Controls DCC-1:2022)",
+      "organization": "National Cybersecurity Authority (NCA), Kingdom of Saudi Arabia",
+      "identifier": "DCC-1:2022",
+      "revision": "Version 1 (2022)",
+      "published": "2022",
+      "language": "ar",
+      "sourcePage": "https://nca.gov.sa/en/regulatory-documents/controls-list/dcc/",
+      "license": "Publicly published by NCA on its official website (document classification: Public).",
+      "description": "Arabic edition of the Saudi Data Cybersecurity Controls, an extension of the ECC for protecting data by classification level. Publisher: National Cybersecurity Authority (NCA), Kingdom of Saudi Arabia. DCC-1:2022, Version 1 (2022); published 2022. Official source: https://nca.gov.sa/en/regulatory-documents/controls-list/dcc/. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "DCC",
+        "2022"
+      ],
+      "history": [],
+      "publicationIdentifier": "DCC-1:2022",
+      "alternativeIdentifiers": [
+        "NCA DCC-1:2022"
+      ]
+    },
+    {
+      "id": "enisa-pseudo-2019",
+      "category": "Data Protection and Privacy",
+      "downloadUrl": "https://www.enisa.europa.eu/sites/default/files/publications/Guidelines%20on%20shaping%20technology%20according%20to%20GDPR%20provisions.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "Pseudonymisation techniques and best practices: Recommendations on shaping technology according to data protection and privacy provisions",
+      "organization": "European Union Agency for Cybersecurity (ENISA)",
+      "identifier": "ENISA report",
+      "revision": "—",
+      "published": "2019-11",
+      "language": "en",
+      "sourcePage": "https://www.enisa.europa.eu/publications/pseudonymisation-techniques-and-best-practices",
+      "license": "© ENISA; reproduction is authorised provided the source is acknowledged.",
+      "description": "Pseudonymisation techniques (counters, hashing, keyed hashing, encryption) and their use under the GDPR. Publisher: European Union Agency for Cybersecurity (ENISA). ENISA report; published 2019-11. Official source: https://www.enisa.europa.eu/publications/pseudonymisation-techniques-and-best-practices. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "Pseudonymisation techniques and best practices"
+      ],
+      "history": [],
+      "publicationIdentifier": null,
+      "alternativeIdentifiers": []
+    },
+    {
+      "id": "enisa-pseudo-2021",
+      "category": "Data Protection and Privacy",
+      "downloadUrl": "https://www.enisa.europa.eu/sites/default/files/publications/ENISA%20Report%20-%20Data%20Pseudonymisation%20-%20Advanced%20Techniques%20and%20Use%20Cases.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "Data Pseudonymisation: Advanced Techniques & Use Cases",
+      "organization": "European Union Agency for Cybersecurity (ENISA)",
+      "identifier": "ENISA report",
+      "revision": "—",
+      "published": "2021-01",
+      "language": "en",
+      "sourcePage": "https://www.enisa.europa.eu/publications/data-pseudonymisation-advanced-techniques-and-use-cases",
+      "license": "© ENISA; reproduction is authorised provided the source is acknowledged.",
+      "description": "Advanced pseudonymisation techniques and use cases in healthcare, cybersecurity and other sectors. Publisher: European Union Agency for Cybersecurity (ENISA). ENISA report; published 2021-01. Official source: https://www.enisa.europa.eu/publications/data-pseudonymisation-advanced-techniques-and-use-cases. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "DATA PSEUDONYMISATION",
+        "ADVANCED TECHNIQUES"
+      ],
+      "history": [],
+      "publicationIdentifier": null,
+      "alternativeIdentifiers": []
+    },
+    {
+      "id": "sp800-40r4",
+      "category": "Vulnerability and Patch Management",
+      "downloadUrl": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-40r4.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "Guide to Enterprise Patch Management Planning: Preventive Maintenance for Technology",
+      "organization": "National Institute of Standards and Technology (NIST)",
+      "identifier": "NIST SP 800-40",
+      "revision": "Revision 4",
+      "published": "2022-04",
+      "language": "en",
+      "sourcePage": "https://doi.org/10.6028/NIST.SP.800-40r4",
+      "license": "U.S. Government work (NIST); not subject to copyright protection in the United States; available free of charge.",
+      "description": "Enterprise patch management planning as preventive maintenance, including maintenance groups and risk responses. Publisher: National Institute of Standards and Technology (NIST). NIST SP 800-40, Revision 4; published 2022-04. Official source: https://doi.org/10.6028/NIST.SP.800-40r4. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "800-40r4",
+        "Patch Management"
+      ],
+      "history": [],
+      "publicationIdentifier": "NIST SP 800-40 Rev. 4",
+      "alternativeIdentifiers": []
+    },
+    {
+      "id": "sp800-115",
+      "category": "Vulnerability and Patch Management",
+      "downloadUrl": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-115.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "Technical Guide to Information Security Testing and Assessment",
+      "organization": "National Institute of Standards and Technology (NIST)",
+      "identifier": "NIST SP 800-115",
+      "revision": "Initial release",
+      "published": "2008-09",
+      "language": "en",
+      "sourcePage": "https://csrc.nist.gov/pubs/sp/800/115/final",
+      "license": "U.S. Government work (NIST); not subject to copyright protection in the United States; available free of charge.",
+      "description": "Technical testing and examination techniques (review, target identification, vulnerability validation, penetration testing). Publisher: National Institute of Standards and Technology (NIST). NIST SP 800-115, Initial release; published 2008-09. Official source: https://csrc.nist.gov/pubs/sp/800/115/final. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "800-115",
+        "Security Testing and Assessment"
+      ],
+      "history": [],
+      "publicationIdentifier": "NIST SP 800-115",
+      "alternativeIdentifiers": []
+    },
+    {
+      "id": "sp800-128",
+      "category": "Vulnerability and Patch Management",
+      "downloadUrl": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-128.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "Guide for Security-Focused Configuration Management of Information Systems",
+      "organization": "National Institute of Standards and Technology (NIST)",
+      "identifier": "NIST SP 800-128",
+      "revision": "Initial release (includes updates as of 2019-10-10)",
+      "published": "2011-08",
+      "language": "en",
+      "sourcePage": "https://doi.org/10.6028/NIST.SP.800-128",
+      "license": "U.S. Government work (NIST); not subject to copyright protection in the United States; available free of charge.",
+      "description": "Security-focused configuration management: baselines, change control and monitoring. Publisher: National Institute of Standards and Technology (NIST). NIST SP 800-128, Initial release (includes updates as of 2019-10-10); published 2011-08. Official source: https://doi.org/10.6028/NIST.SP.800-128. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "800-128",
+        "Configuration Management"
+      ],
+      "history": [],
+      "publicationIdentifier": "NIST SP 800-128",
+      "alternativeIdentifiers": []
+    },
+    {
+      "id": "sp800-70r5",
+      "category": "Vulnerability and Patch Management",
+      "downloadUrl": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-70r5.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "National Checklist Program for IT Products: Guidelines for Checklist Users and Developers",
+      "organization": "National Institute of Standards and Technology (NIST)",
+      "identifier": "NIST SP 800-70",
+      "revision": "Revision 5",
+      "published": "2026-05",
+      "language": "en",
+      "sourcePage": "https://doi.org/10.6028/NIST.SP.800-70r5",
+      "license": "U.S. Government work (NIST); not subject to copyright protection in the United States; available free of charge.",
+      "description": "National Checklist Program for security configuration checklists and their use and development. Publisher: National Institute of Standards and Technology (NIST). NIST SP 800-70, Revision 5; published 2026-05. Official source: https://doi.org/10.6028/NIST.SP.800-70r5. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "800-70",
+        "Checklist"
+      ],
+      "history": [
+        {
+          "id": "sp800-70r4",
+          "downloadUrl": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-70r4.pdf",
+          "title": "National Checklist Program for IT Products: Guidelines for Checklist Users and Developers",
+          "identifier": "NIST SP 800-70",
+          "revision": "Revision 4 (withdrawn; superseded by Revision 5)",
+          "published": "2018-02",
+          "language": "en",
+          "expect": [
+            "800-70",
+            "Withdrawn"
+          ]
+        }
+      ],
+      "publicationIdentifier": "NIST SP 800-70 Rev. 5",
+      "alternativeIdentifiers": []
+    },
+    {
+      "id": "cvss31",
+      "category": "Vulnerability and Patch Management",
+      "downloadUrl": "https://www.first.org/cvss/v3-1/cvss-v31-specification_r1.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "Common Vulnerability Scoring System version 3.1: Specification Document",
+      "organization": "Forum of Incident Response and Security Teams (FIRST)",
+      "identifier": "CVSS v3.1",
+      "revision": "Specification Revision 1",
+      "published": "2019-06",
+      "language": "en",
+      "sourcePage": "https://www.first.org/cvss/v3-1/specification-document",
+      "license": "© FIRST; specification freely available; may be used with attribution.",
+      "description": "CVSS v3.1 base, temporal and environmental metrics and scoring formulas. Publisher: Forum of Incident Response and Security Teams (FIRST). CVSS v3.1, Specification Revision 1; published 2019-06. Official source: https://www.first.org/cvss/v3-1/specification-document. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "Common Vulnerability Scoring System",
+        "3.1"
+      ],
+      "history": [],
+      "publicationIdentifier": "CVSS v3.1",
+      "alternativeIdentifiers": [
+        "Common Vulnerability Scoring System 3.1"
+      ]
+    },
+    {
+      "id": "cvss40",
+      "category": "Vulnerability and Patch Management",
+      "downloadUrl": "https://www.first.org/cvss/v4-0/cvss-v40-specification.pdf",
+      "classification": "Restricted",
+      "grantEmployee": true,
+      "title": "Common Vulnerability Scoring System version 4.0: Specification Document",
+      "organization": "Forum of Incident Response and Security Teams (FIRST)",
+      "identifier": "CVSS v4.0",
+      "revision": "Document version 1.2",
+      "published": "2023-11 (document version 1.2, 2024-06-18)",
+      "language": "en",
+      "sourcePage": "https://www.first.org/cvss/v4-0/specification-document",
+      "license": "© FIRST; specification freely available; may be used with attribution.",
+      "description": "CVSS v4.0 base, threat, environmental and supplemental metric groups and scoring. Publisher: Forum of Incident Response and Security Teams (FIRST). CVSS v4.0, Document version 1.2; published 2023-11 (document version 1.2, 2024-06-18). Official source: https://www.first.org/cvss/v4-0/specification-document. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "Common Vulnerability Scoring System",
+        "4.0"
+      ],
+      "history": [],
+      "publicationIdentifier": "CVSS v4.0",
+      "alternativeIdentifiers": [
+        "Common Vulnerability Scoring System 4.0"
+      ]
+    },
+    {
+      "id": "cisa-ssvc",
+      "category": "Vulnerability and Patch Management",
+      "downloadUrl": "https://www.cisa.gov/sites/default/files/publications/cisa-ssvc-guide%20508c.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "CISA Stakeholder-Specific Vulnerability Categorization Guide",
+      "organization": "Cybersecurity and Infrastructure Security Agency (CISA)",
+      "identifier": "CISA SSVC guide",
+      "revision": "—",
+      "published": "2022-11",
+      "language": "en",
+      "sourcePage": "https://www.cisa.gov/stakeholder-specific-vulnerability-categorization-ssvc",
+      "license": "U.S. Government publication (CISA), TLP:CLEAR; public distribution permitted.",
+      "description": "SSVC decision tree (track, track*, attend, act) for prioritizing vulnerability response. Publisher: Cybersecurity and Infrastructure Security Agency (CISA). CISA SSVC guide; published 2022-11. Official source: https://www.cisa.gov/stakeholder-specific-vulnerability-categorization-ssvc. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "Stakeholder-Specific Vulnerability Categorization"
+      ],
+      "history": [],
+      "publicationIdentifier": "CISA SSVC Guide",
+      "alternativeIdentifiers": [
+        "Stakeholder-Specific Vulnerability Categorization"
+      ]
+    },
+    {
+      "id": "rfc9116",
+      "category": "Vulnerability and Patch Management",
+      "downloadUrl": "https://www.rfc-editor.org/rfc/rfc9116.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "A File Format to Aid in Security Vulnerability Disclosure",
+      "organization": "Internet Engineering Task Force (IETF)",
+      "identifier": "RFC 9116",
+      "revision": "—",
+      "published": "2022-04",
+      "language": "en",
+      "sourcePage": "https://www.rfc-editor.org/info/rfc9116",
+      "license": "IETF Trust Legal Provisions (BCP 78); RFCs may be reproduced and distributed.",
+      "description": "The security.txt file format for publishing vulnerability disclosure contact information. Publisher: Internet Engineering Task Force (IETF). RFC 9116; published 2022-04. Official source: https://www.rfc-editor.org/info/rfc9116. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "RFC 9116",
+        "Vulnerability"
+      ],
+      "history": [],
+      "publicationIdentifier": "RFC 9116",
+      "alternativeIdentifiers": []
+    },
+    {
+      "id": "enisa-cvd",
+      "category": "Vulnerability and Patch Management",
+      "downloadUrl": "https://www.enisa.europa.eu/sites/default/files/publications/Coordinated%20Vulnerability%20Disclosure%20policies%20in%20the%20EU.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "Coordinated Vulnerability Disclosure Policies in the EU",
+      "organization": "European Union Agency for Cybersecurity (ENISA)",
+      "identifier": "ENISA report",
+      "revision": "—",
+      "published": "2022-04",
+      "language": "en",
+      "sourcePage": "https://www.enisa.europa.eu/publications/coordinated-vulnerability-disclosure-policies-in-the-eu",
+      "license": "© ENISA; reproduction is authorised provided the source is acknowledged.",
+      "description": "Overview of national coordinated vulnerability disclosure policies in EU member states. Publisher: European Union Agency for Cybersecurity (ENISA). ENISA report; published 2022-04. Official source: https://www.enisa.europa.eu/publications/coordinated-vulnerability-disclosure-policies-in-the-eu. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "COORDINATED VULNERABILITY DISCLOSURE"
+      ],
+      "history": [],
+      "publicationIdentifier": null,
+      "alternativeIdentifiers": []
+    },
+    {
+      "id": "enisa-vd-guide",
+      "category": "Vulnerability and Patch Management",
+      "downloadUrl": "https://www.enisa.europa.eu/sites/default/files/publications/Good%20practice%20guide%20on%20vulnerability%20disclosure.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "Good Practice Guide on Vulnerability Disclosure: From challenges to recommendations",
+      "organization": "European Union Agency for Cybersecurity (ENISA)",
+      "identifier": "ENISA good practice guide",
+      "revision": "—",
+      "published": "2015-11",
+      "language": "en",
+      "sourcePage": "https://www.enisa.europa.eu/publications/vulnerability-disclosure",
+      "license": "© ENISA; reproduction is authorised provided the source is acknowledged.",
+      "description": "Challenges of vulnerability disclosure and recommendations for good practice. Publisher: European Union Agency for Cybersecurity (ENISA). ENISA good practice guide; published 2015-11. Official source: https://www.enisa.europa.eu/publications/vulnerability-disclosure. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "Good Practice Guide on Vulnerability Disclosure"
+      ],
+      "history": [],
+      "publicationIdentifier": null,
+      "alternativeIdentifiers": []
+    },
+    {
+      "id": "sp800-144",
+      "category": "Cloud Security",
+      "downloadUrl": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-144.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "Guidelines on Security and Privacy in Public Cloud Computing",
+      "organization": "National Institute of Standards and Technology (NIST)",
+      "identifier": "NIST SP 800-144",
+      "revision": "Initial release",
+      "published": "2011-12",
+      "language": "en",
+      "sourcePage": "https://csrc.nist.gov/pubs/sp/800/144/final",
+      "license": "U.S. Government work (NIST); not subject to copyright protection in the United States; available free of charge.",
+      "description": "Security and privacy challenges of public cloud computing and outsourcing considerations. Publisher: National Institute of Standards and Technology (NIST). NIST SP 800-144, Initial release; published 2011-12. Official source: https://csrc.nist.gov/pubs/sp/800/144/final. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "800-144",
+        "Public Cloud Computing"
+      ],
+      "history": [],
+      "publicationIdentifier": "NIST SP 800-144",
+      "alternativeIdentifiers": []
+    },
+    {
+      "id": "sp800-145",
+      "category": "Cloud Security",
+      "downloadUrl": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-145.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "The NIST Definition of Cloud Computing",
+      "organization": "National Institute of Standards and Technology (NIST)",
+      "identifier": "NIST SP 800-145",
+      "revision": "Initial release",
+      "published": "2011-09",
+      "language": "en",
+      "sourcePage": "https://csrc.nist.gov/pubs/sp/800/145/final",
+      "license": "U.S. Government work (NIST); not subject to copyright protection in the United States; available free of charge.",
+      "description": "Definition of cloud computing: five essential characteristics, three service models and four deployment models. Publisher: National Institute of Standards and Technology (NIST). NIST SP 800-145, Initial release; published 2011-09. Official source: https://csrc.nist.gov/pubs/sp/800/145/final. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "800-145",
+        "Definition of Cloud Computing"
+      ],
+      "history": [],
+      "publicationIdentifier": "NIST SP 800-145",
+      "alternativeIdentifiers": []
+    },
+    {
+      "id": "sp800-210",
+      "category": "Cloud Security",
+      "downloadUrl": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-210.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "General Access Control Guidance for Cloud Systems",
+      "organization": "National Institute of Standards and Technology (NIST)",
+      "identifier": "NIST SP 800-210",
+      "revision": "Initial release",
+      "published": "2020-07",
+      "language": "en",
+      "sourcePage": "https://doi.org/10.6028/NIST.SP.800-210",
+      "license": "U.S. Government work (NIST); not subject to copyright protection in the United States; available free of charge.",
+      "description": "Access control considerations for IaaS, PaaS and SaaS cloud service models. Publisher: National Institute of Standards and Technology (NIST). NIST SP 800-210, Initial release; published 2020-07. Official source: https://doi.org/10.6028/NIST.SP.800-210. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "800-210",
+        "Access Control Guidance for Cloud"
+      ],
+      "history": [],
+      "publicationIdentifier": "NIST SP 800-210",
+      "alternativeIdentifiers": []
+    },
+    {
+      "id": "sp800-125ar1",
+      "category": "Cloud Security",
+      "downloadUrl": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-125Ar1.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "Security Recommendations for Server-based Hypervisor Platforms",
+      "organization": "National Institute of Standards and Technology (NIST)",
+      "identifier": "NIST SP 800-125A",
+      "revision": "Revision 1",
+      "published": "2018-06",
+      "language": "en",
+      "sourcePage": "https://doi.org/10.6028/NIST.SP.800-125Ar1",
+      "license": "U.S. Government work (NIST); not subject to copyright protection in the United States; available free of charge.",
+      "description": "Security recommendations for hypervisor baseline functions in server virtualization. Publisher: National Institute of Standards and Technology (NIST). NIST SP 800-125A, Revision 1; published 2018-06. Official source: https://doi.org/10.6028/NIST.SP.800-125Ar1. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "800-125A",
+        "Hypervisor"
+      ],
+      "history": [],
+      "publicationIdentifier": "NIST SP 800-125A Rev. 1",
+      "alternativeIdentifiers": []
+    },
+    {
+      "id": "sp800-190",
+      "category": "Cloud Security",
+      "downloadUrl": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-190.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "Application Container Security Guide",
+      "organization": "National Institute of Standards and Technology (NIST)",
+      "identifier": "NIST SP 800-190",
+      "revision": "Initial release",
+      "published": "2017-09",
+      "language": "en",
+      "sourcePage": "https://doi.org/10.6028/NIST.SP.800-190",
+      "license": "U.S. Government work (NIST); not subject to copyright protection in the United States; available free of charge.",
+      "description": "Risks and countermeasures for container images, registries, orchestrators, containers and host OSs. Publisher: National Institute of Standards and Technology (NIST). NIST SP 800-190, Initial release; published 2017-09. Official source: https://doi.org/10.6028/NIST.SP.800-190. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "800-190",
+        "Container Security"
+      ],
+      "history": [],
+      "publicationIdentifier": "NIST SP 800-190",
+      "alternativeIdentifiers": []
+    },
+    {
+      "id": "sp800-204",
+      "category": "Cloud Security",
+      "downloadUrl": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-204.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "Security Strategies for Microservices-based Application Systems",
+      "organization": "National Institute of Standards and Technology (NIST)",
+      "identifier": "NIST SP 800-204",
+      "revision": "Initial release",
+      "published": "2019-08",
+      "language": "en",
+      "sourcePage": "https://doi.org/10.6028/NIST.SP.800-204",
+      "license": "U.S. Government work (NIST); not subject to copyright protection in the United States; available free of charge.",
+      "description": "Security strategies for microservices: authentication, access management, service discovery and communication. Publisher: National Institute of Standards and Technology (NIST). NIST SP 800-204, Initial release; published 2019-08. Official source: https://doi.org/10.6028/NIST.SP.800-204. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "800-204",
+        "Microservices"
+      ],
+      "history": [],
+      "publicationIdentifier": "NIST SP 800-204",
+      "alternativeIdentifiers": []
+    },
+    {
+      "id": "cisa-cloud-tra",
+      "category": "Cloud Security",
+      "downloadUrl": "https://www.cisa.gov/sites/default/files/2023-02/cloud_security_technical_reference_architecture_2.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "Cloud Security Technical Reference Architecture",
+      "organization": "Cybersecurity and Infrastructure Security Agency (CISA)",
+      "identifier": "CISA Cloud Security TRA (with USDS and FedRAMP)",
+      "revision": "Version 2",
+      "published": "2022-06",
+      "language": "en",
+      "sourcePage": "https://www.cisa.gov/resources-tools/resources/cloud-security-technical-reference-architecture",
+      "license": "U.S. Government publication (CISA), TLP:CLEAR; public distribution permitted.",
+      "description": "Shared services, cloud migration and cloud security posture management guidance for federal agencies. Publisher: Cybersecurity and Infrastructure Security Agency (CISA). CISA Cloud Security TRA (with USDS and FedRAMP), Version 2; published 2022-06. Official source: https://www.cisa.gov/resources-tools/resources/cloud-security-technical-reference-architecture. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "Cloud Security Technical Reference Architecture"
+      ],
+      "history": [],
+      "publicationIdentifier": "CISA Cloud Security TRA 2.0",
+      "alternativeIdentifiers": [
+        "Cloud Security Technical Reference Architecture 2.0",
+        "Cloud Security TRA"
+      ]
+    },
+    {
+      "id": "csa-guidance-v4",
+      "category": "Cloud Security",
+      "downloadUrl": "https://downloads.cloudsecurityalliance.org/assets/research/security-guidance/security-guidance-v4-FINAL.pdf",
+      "classification": "Restricted",
+      "grantEmployee": false,
+      "title": "Security Guidance for Critical Areas of Focus in Cloud Computing v4.0",
+      "organization": "Cloud Security Alliance (CSA)",
+      "identifier": "CSA Security Guidance",
+      "revision": "Version 4.0",
+      "published": "2017",
+      "language": "en",
+      "sourcePage": "https://cloudsecurityalliance.org/research/guidance",
+      "license": "© Cloud Security Alliance; free download for personal, non-commercial use with attribution.",
+      "description": "Cloud security guidance across 14 domains, from governance and compliance to application security and encryption. Publisher: Cloud Security Alliance (CSA). CSA Security Guidance, Version 4.0; published 2017. Official source: https://cloudsecurityalliance.org/research/guidance. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "Security Guidance",
+        "v4.0"
+      ],
+      "history": [],
+      "publicationIdentifier": "CSA Security Guidance v4.0",
+      "alternativeIdentifiers": [
+        "CSA Guidance 4.0"
+      ]
+    },
+    {
+      "id": "nca-ccc2",
+      "category": "Cloud Security",
+      "downloadUrl": "https://cdn.nca.gov.sa/api/files/public/upload/bd85b958-45a7-4b65-8eb1-cc1361c91233_CCC-2-2024-.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "ضوابط الأمن السيبراني للحوسبة السحابية (Cloud Cybersecurity Controls CCC-2:2024)",
+      "organization": "National Cybersecurity Authority (NCA), Kingdom of Saudi Arabia",
+      "identifier": "CCC-2:2024",
+      "revision": "Version 2 (2024)",
+      "published": "2024",
+      "language": "ar",
+      "sourcePage": "https://nca.gov.sa/en/regulatory-documents/controls-list/ccc/",
+      "license": "Publicly published by NCA on its official website (document classification: Public).",
+      "description": "Saudi cybersecurity controls for cloud service providers and cloud service tenants (Arabic text with English title). Publisher: National Cybersecurity Authority (NCA), Kingdom of Saudi Arabia. CCC-2:2024, Version 2 (2024); published 2024. Official source: https://nca.gov.sa/en/regulatory-documents/controls-list/ccc/. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "CCC",
+        "2024"
+      ],
+      "history": [
+        {
+          "id": "nca-ccc1-ar",
+          "downloadUrl": "https://nca.gov.sa/ccc-ar.pdf",
+          "title": "ضوابط الأمن السيبراني للحوسبة السحابية (Cloud Cybersecurity Controls CCC-1:2020)",
+          "identifier": "CCC-1:2020",
+          "revision": "Version 1 (superseded by CCC-2:2024)",
+          "published": "2020",
+          "language": "ar",
+          "expect": [
+            "CCC",
+            "2020"
+          ]
+        }
+      ],
+      "publicationIdentifier": "CCC-2:2024",
+      "alternativeIdentifiers": [
+        "NCA CCC-2:2024"
+      ]
+    },
+    {
+      "id": "nca-gccc-cst-ar",
+      "category": "Cloud Security",
+      "downloadUrl": "https://cdn.nca.gov.sa/api/files/public/upload/96663229-7b3f-4a26-8858-cc69d4eb6966_CCC_CST_Implementation_Guideline_ar.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "الدليل الإرشادي لتطبيق ضوابط الأمن السيبراني للحوسبة السحابية للمشتركين (GCCC-CST-1:2023)",
+      "organization": "National Cybersecurity Authority (NCA), Kingdom of Saudi Arabia",
+      "identifier": "GCCC-CST-1:2023",
+      "revision": "Version 1 (2023)",
+      "published": "2023",
+      "language": "ar",
+      "sourcePage": "https://nca.gov.sa/en/regulatory-documents/controls-list/ccc/",
+      "license": "Publicly published by NCA on its official website (document classification: Public).",
+      "description": "Arabic implementation guide of the Cloud Cybersecurity Controls for cloud service tenants. Publisher: National Cybersecurity Authority (NCA), Kingdom of Saudi Arabia. GCCC-CST-1:2023, Version 1 (2023); published 2023. Official source: https://nca.gov.sa/en/regulatory-documents/controls-list/ccc/. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "GCCC",
+        "2023"
+      ],
+      "history": [],
+      "publicationIdentifier": "GCCC-CST-1:2023",
+      "alternativeIdentifiers": [
+        "NCA GCCC-CST-1:2023"
+      ]
+    },
+    {
+      "id": "sp800-30r1",
+      "category": "Risk Management and Compliance",
+      "downloadUrl": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-30r1.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "Guide for Conducting Risk Assessments",
+      "organization": "National Institute of Standards and Technology (NIST)",
+      "identifier": "NIST SP 800-30",
+      "revision": "Revision 1",
+      "published": "2012-09",
+      "language": "en",
+      "sourcePage": "https://csrc.nist.gov/pubs/sp/800/30/r1/final",
+      "license": "U.S. Government work (NIST); not subject to copyright protection in the United States; available free of charge.",
+      "description": "Risk assessment process, risk models, threat sources and likelihood and impact assessment scales. Publisher: National Institute of Standards and Technology (NIST). NIST SP 800-30, Revision 1; published 2012-09. Official source: https://csrc.nist.gov/pubs/sp/800/30/r1/final. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "800-30",
+        "Risk Assessment"
+      ],
+      "history": [],
+      "publicationIdentifier": "NIST SP 800-30 Rev. 1",
+      "alternativeIdentifiers": []
+    },
+    {
+      "id": "sp800-37r2",
+      "category": "Risk Management and Compliance",
+      "downloadUrl": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "Risk Management Framework for Information Systems and Organizations: A System Life Cycle Approach for Security and Privacy",
+      "organization": "National Institute of Standards and Technology (NIST)",
+      "identifier": "NIST SP 800-37",
+      "revision": "Revision 2",
+      "published": "2018-12",
+      "language": "en",
+      "sourcePage": "https://doi.org/10.6028/NIST.SP.800-37r2",
+      "license": "U.S. Government work (NIST); not subject to copyright protection in the United States; available free of charge.",
+      "description": "The seven-step Risk Management Framework: prepare, categorize, select, implement, assess, authorize, monitor. Publisher: National Institute of Standards and Technology (NIST). NIST SP 800-37, Revision 2; published 2018-12. Official source: https://doi.org/10.6028/NIST.SP.800-37r2. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "800-37",
+        "Risk Management Framework"
+      ],
+      "history": [],
+      "publicationIdentifier": "NIST SP 800-37 Rev. 2",
+      "alternativeIdentifiers": []
+    },
+    {
+      "id": "sp800-39",
+      "category": "Risk Management and Compliance",
+      "downloadUrl": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-39.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "Managing Information Security Risk: Organization, Mission, and Information System View",
+      "organization": "National Institute of Standards and Technology (NIST)",
+      "identifier": "NIST SP 800-39",
+      "revision": "Initial release",
+      "published": "2011-03",
+      "language": "en",
+      "sourcePage": "https://csrc.nist.gov/pubs/sp/800/39/final",
+      "license": "U.S. Government work (NIST); not subject to copyright protection in the United States; available free of charge.",
+      "description": "Organization-wide information security risk management across three tiers. Publisher: National Institute of Standards and Technology (NIST). NIST SP 800-39, Initial release; published 2011-03. Official source: https://csrc.nist.gov/pubs/sp/800/39/final. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "800-39",
+        "Managing Information Security Risk"
+      ],
+      "history": [],
+      "publicationIdentifier": "NIST SP 800-39",
+      "alternativeIdentifiers": []
+    },
+    {
+      "id": "sp800-161r1",
+      "category": "Risk Management and Compliance",
+      "downloadUrl": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-161r1-upd1.pdf",
+      "classification": "Restricted",
+      "grantEmployee": false,
+      "title": "Cybersecurity Supply Chain Risk Management Practices for Systems and Organizations",
+      "organization": "National Institute of Standards and Technology (NIST)",
+      "identifier": "NIST SP 800-161",
+      "revision": "Revision 1 (Update 1)",
+      "published": "2022-05 (updated 2024-11-01)",
+      "language": "en",
+      "sourcePage": "https://doi.org/10.6028/NIST.SP.800-161r1-upd1",
+      "license": "U.S. Government work (NIST); not subject to copyright protection in the United States; available free of charge.",
+      "description": "Cybersecurity supply chain risk management (C-SCRM) practices and controls. Publisher: National Institute of Standards and Technology (NIST). NIST SP 800-161, Revision 1 (Update 1); published 2022-05 (updated 2024-11-01). Official source: https://doi.org/10.6028/NIST.SP.800-161r1-upd1. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "800-161",
+        "Supply Chain Risk Management"
+      ],
+      "history": [],
+      "publicationIdentifier": "NIST SP 800-161 Rev. 1",
+      "alternativeIdentifiers": [
+        "NIST SP 800-161r1-upd1"
+      ]
+    },
+    {
+      "id": "ir8286r1",
+      "category": "Risk Management and Compliance",
+      "downloadUrl": "https://nvlpubs.nist.gov/nistpubs/ir/2025/NIST.IR.8286r1.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "Integrating Cybersecurity and Enterprise Risk Management (ERM)",
+      "organization": "National Institute of Standards and Technology (NIST)",
+      "identifier": "NIST IR 8286",
+      "revision": "Revision 1",
+      "published": "2025-12",
+      "language": "en",
+      "sourcePage": "https://doi.org/10.6028/NIST.IR.8286r1",
+      "license": "U.S. Government work (NIST); not subject to copyright protection in the United States; available free of charge.",
+      "description": "Integrating cybersecurity risk management with enterprise risk management using risk registers. Publisher: National Institute of Standards and Technology (NIST). NIST IR 8286, Revision 1; published 2025-12. Official source: https://doi.org/10.6028/NIST.IR.8286r1. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "8286",
+        "Enterprise Risk Management"
+      ],
+      "history": [
+        {
+          "id": "ir8286",
+          "downloadUrl": "https://nvlpubs.nist.gov/nistpubs/ir/2020/NIST.IR.8286.pdf",
+          "title": "Integrating Cybersecurity and Enterprise Risk Management (ERM)",
+          "identifier": "NISTIR 8286",
+          "revision": "Initial release (withdrawn; superseded by Revision 1)",
+          "published": "2020-10",
+          "language": "en",
+          "expect": [
+            "8286",
+            "Withdrawn"
+          ]
+        }
+      ],
+      "publicationIdentifier": "NIST IR 8286 Rev. 1",
+      "alternativeIdentifiers": [
+        "NISTIR 8286r1"
+      ]
+    },
+    {
+      "id": "sp800-221",
+      "category": "Risk Management and Compliance",
+      "downloadUrl": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-221.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "Enterprise Impact of Information and Communications Technology Risk: Governing and Managing ICT Risk Programs Within an Enterprise Risk Portfolio",
+      "organization": "National Institute of Standards and Technology (NIST)",
+      "identifier": "NIST SP 800-221",
+      "revision": "Initial release",
+      "published": "2023-11",
+      "language": "en",
+      "sourcePage": "https://doi.org/10.6028/NIST.SP.800-221",
+      "license": "U.S. Government work (NIST); not subject to copyright protection in the United States; available free of charge.",
+      "description": "Governing and managing ICT risk programs within an enterprise risk portfolio. Publisher: National Institute of Standards and Technology (NIST). NIST SP 800-221, Initial release; published 2023-11. Official source: https://doi.org/10.6028/NIST.SP.800-221. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "800-221",
+        "ICT Risk"
+      ],
+      "history": [],
+      "publicationIdentifier": "NIST SP 800-221",
+      "alternativeIdentifiers": []
+    },
+    {
+      "id": "sp800-137",
+      "category": "Risk Management and Compliance",
+      "downloadUrl": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-137.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "Information Security Continuous Monitoring (ISCM) for Federal Information Systems and Organizations",
+      "organization": "National Institute of Standards and Technology (NIST)",
+      "identifier": "NIST SP 800-137",
+      "revision": "Initial release",
+      "published": "2011-09",
+      "language": "en",
+      "sourcePage": "https://csrc.nist.gov/pubs/sp/800/137/final",
+      "license": "U.S. Government work (NIST); not subject to copyright protection in the United States; available free of charge.",
+      "description": "Developing and implementing an information security continuous monitoring program. Publisher: National Institute of Standards and Technology (NIST). NIST SP 800-137, Initial release; published 2011-09. Official source: https://csrc.nist.gov/pubs/sp/800/137/final. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "800-137",
+        "Continuous Monitoring"
+      ],
+      "history": [],
+      "publicationIdentifier": "NIST SP 800-137",
+      "alternativeIdentifiers": []
+    },
+    {
+      "id": "nca-nfcrm",
+      "category": "Risk Management and Compliance",
+      "downloadUrl": "https://cdn.nca.gov.sa/api/files/public/upload/d45a814c-17b4-43c4-ba45-4a52ae702ceb_2025-1-NFCRM.pdf",
+      "classification": "Restricted",
+      "grantEmployee": false,
+      "title": "الإطار الوطني لإدارة مخاطر الأمن السيبراني (National Framework for Cybersecurity Risk Management NFCRM-1:2025)",
+      "organization": "National Cybersecurity Authority (NCA), Kingdom of Saudi Arabia",
+      "identifier": "NFCRM-1:2025",
+      "revision": "Version 1 (2025)",
+      "published": "2025",
+      "language": "ar",
+      "sourcePage": "https://nca.gov.sa/en/regulatory-documents/",
+      "license": "Publicly published by NCA on its official website (document classification: Public).",
+      "description": "Arabic national framework for managing cybersecurity risks in Saudi entities. Publisher: National Cybersecurity Authority (NCA), Kingdom of Saudi Arabia. NFCRM-1:2025, Version 1 (2025); published 2025. Official source: https://nca.gov.sa/en/regulatory-documents/. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "NFCRM",
+        "2025"
+      ],
+      "history": [],
+      "publicationIdentifier": "NFCRM-1:2025",
+      "alternativeIdentifiers": [
+        "NCA NFCRM-1:2025"
+      ]
+    },
+    {
+      "id": "enisa-supplychain",
+      "category": "Risk Management and Compliance",
+      "downloadUrl": "https://www.enisa.europa.eu/sites/default/files/publications/Good%20Practices%20for%20Supply%20Chain%20Cybersecurity.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "Good Practices for Supply Chain Cybersecurity",
+      "organization": "European Union Agency for Cybersecurity (ENISA)",
+      "identifier": "ENISA report",
+      "revision": "—",
+      "published": "2023-06",
+      "language": "en",
+      "sourcePage": "https://www.enisa.europa.eu/publications/good-practices-for-supply-chain-cybersecurity",
+      "license": "© ENISA; reproduction is authorised provided the source is acknowledged.",
+      "description": "Good practices for managing cybersecurity risks in ICT supply chains. Publisher: European Union Agency for Cybersecurity (ENISA). ENISA report; published 2023-06. Official source: https://www.enisa.europa.eu/publications/good-practices-for-supply-chain-cybersecurity. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "SUPPLY CHAIN CYBERSECURITY"
+      ],
+      "history": [],
+      "publicationIdentifier": null,
+      "alternativeIdentifiers": []
+    },
+    {
+      "id": "itu-ncs-guide-ar",
+      "category": "Risk Management and Compliance",
+      "downloadUrl": "https://www.itu.int/dms_pub/itu-d/opb/str/D-STR-CYB_GUIDE.01-2018-PDF-A.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "دليل وضع استراتيجية وطنية للأمن السيبراني (Guide to developing a national cybersecurity strategy)",
+      "organization": "International Telecommunication Union (ITU)",
+      "identifier": "ITU D-STR-CYB_GUIDE.01-2018",
+      "revision": "2018 edition (Arabic)",
+      "published": "2018",
+      "language": "ar",
+      "sourcePage": "https://www.itu.int/pub/D-STR-CYB_GUIDE.01-2018",
+      "license": "© ITU; freely available publication from the ITU website for personal, non-commercial use.",
+      "description": "Arabic edition of the ITU-led multi-partner guide for developing and implementing a national cybersecurity strategy. Publisher: International Telecommunication Union (ITU). ITU D-STR-CYB_GUIDE.01-2018, 2018 edition (Arabic); published 2018. Official source: https://www.itu.int/pub/D-STR-CYB_GUIDE.01-2018. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "ComSec"
+      ],
+      "history": [],
+      "publicationIdentifier": "ITU D-STR-CYB_GUIDE.01-2018",
+      "alternativeIdentifiers": [
+        "National Cybersecurity Strategy Guide 2018"
+      ]
+    },
+    {
+      "id": "sp800-218",
+      "category": "Secure Software Development",
+      "downloadUrl": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-218.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "Secure Software Development Framework (SSDF) Version 1.1: Recommendations for Mitigating the Risk of Software Vulnerabilities",
+      "organization": "National Institute of Standards and Technology (NIST)",
+      "identifier": "NIST SP 800-218",
+      "revision": "Version 1.1",
+      "published": "2022-02",
+      "language": "en",
+      "sourcePage": "https://doi.org/10.6028/NIST.SP.800-218",
+      "license": "U.S. Government work (NIST); not subject to copyright protection in the United States; available free of charge.",
+      "description": "Secure software development practices grouped into Prepare, Protect, Produce and Respond. Publisher: National Institute of Standards and Technology (NIST). NIST SP 800-218, Version 1.1; published 2022-02. Official source: https://doi.org/10.6028/NIST.SP.800-218. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "800-218",
+        "Secure Software Development Framework"
+      ],
+      "history": [],
+      "publicationIdentifier": "NIST SP 800-218",
+      "alternativeIdentifiers": [
+        "SSDF 1.1",
+        "Secure Software Development Framework 1.1"
+      ]
+    },
+    {
+      "id": "sp800-218a",
+      "category": "Secure Software Development",
+      "downloadUrl": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-218A.pdf",
+      "classification": "Restricted",
+      "grantEmployee": false,
+      "title": "Secure Software Development Practices for Generative AI and Dual-Use Foundation Models: An SSDF Community Profile",
+      "organization": "National Institute of Standards and Technology (NIST)",
+      "identifier": "NIST SP 800-218A",
+      "revision": "Initial release",
+      "published": "2024-07",
+      "language": "en",
+      "sourcePage": "https://doi.org/10.6028/NIST.SP.800-218A",
+      "license": "U.S. Government work (NIST); not subject to copyright protection in the United States; available free of charge.",
+      "description": "SSDF community profile adding practices for AI model development. Publisher: National Institute of Standards and Technology (NIST). NIST SP 800-218A, Initial release; published 2024-07. Official source: https://doi.org/10.6028/NIST.SP.800-218A. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "800-218A",
+        "Generative AI"
+      ],
+      "history": [],
+      "publicationIdentifier": "NIST SP 800-218A",
+      "alternativeIdentifiers": []
+    },
+    {
+      "id": "sp800-204d",
+      "category": "Secure Software Development",
+      "downloadUrl": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-204D.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "Strategies for the Integration of Software Supply Chain Security in DevSecOps CI/CD Pipelines",
+      "organization": "National Institute of Standards and Technology (NIST)",
+      "identifier": "NIST SP 800-204D",
+      "revision": "Initial release",
+      "published": "2024-02",
+      "language": "en",
+      "sourcePage": "https://doi.org/10.6028/NIST.SP.800-204D",
+      "license": "U.S. Government work (NIST); not subject to copyright protection in the United States; available free of charge.",
+      "description": "Integrating software supply chain security measures into CI/CD pipelines. Publisher: National Institute of Standards and Technology (NIST). NIST SP 800-204D, Initial release; published 2024-02. Official source: https://doi.org/10.6028/NIST.SP.800-204D. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "800-204D",
+        "DevSecOps"
+      ],
+      "history": [],
+      "publicationIdentifier": "NIST SP 800-204D",
+      "alternativeIdentifiers": []
+    },
+    {
+      "id": "asvs403",
+      "category": "Secure Software Development",
+      "downloadUrl": "https://github.com/OWASP/ASVS/raw/v4.0.3/4.0/OWASP%20Application%20Security%20Verification%20Standard%204.0.3-en.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "OWASP Application Security Verification Standard 4.0.3",
+      "organization": "OWASP Foundation",
+      "identifier": "OWASP ASVS",
+      "revision": "4.0.3",
+      "published": "2021-10",
+      "language": "en",
+      "sourcePage": "https://owasp.org/www-project-application-security-verification-standard/",
+      "license": "© OWASP Foundation; Creative Commons Attribution-ShareAlike 4.0.",
+      "description": "Application security verification requirements (V1–V14) at three verification levels. Publisher: OWASP Foundation. OWASP ASVS, 4.0.3; published 2021-10. Official source: https://owasp.org/www-project-application-security-verification-standard/. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "Application Security Verification Standard",
+        "4.0.3"
+      ],
+      "history": [],
+      "publicationIdentifier": "OWASP ASVS 4.0.3",
+      "alternativeIdentifiers": [
+        "ASVS 4.0.3",
+        "ASVS 4.0"
+      ]
+    },
+    {
+      "id": "cisa-securebydesign",
+      "category": "Secure Software Development",
+      "downloadUrl": "https://www.cisa.gov/sites/default/files/2023-10/SecureByDesign_1025_508c.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "Shifting the Balance of Cybersecurity Risk: Principles and Approaches for Secure by Design Software",
+      "organization": "Cybersecurity and Infrastructure Security Agency (CISA) with international partners",
+      "identifier": "CISA Secure by Design",
+      "revision": "October 2023 update of the April 2023 guide",
+      "published": "2023-10",
+      "language": "en",
+      "sourcePage": "https://www.cisa.gov/resources-tools/resources/secure-by-design",
+      "license": "U.S. Government publication (CISA), TLP:CLEAR; public distribution permitted.",
+      "description": "Secure-by-design and secure-by-default principles and tactics for software manufacturers. Publisher: Cybersecurity and Infrastructure Security Agency (CISA) with international partners. CISA Secure by Design, October 2023 update of the April 2023 guide; published 2023-10. Official source: https://www.cisa.gov/resources-tools/resources/secure-by-design. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "SECURE BY DESIGN"
+      ],
+      "history": [],
+      "publicationIdentifier": "CISA Secure by Design",
+      "alternativeIdentifiers": [
+        "Secure by Design principles"
+      ]
+    },
+    {
+      "id": "sp800-34r1",
+      "category": "Business Continuity and Disaster Recovery",
+      "downloadUrl": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-34r1.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "Contingency Planning Guide for Federal Information Systems",
+      "organization": "National Institute of Standards and Technology (NIST)",
+      "identifier": "NIST SP 800-34",
+      "revision": "Revision 1",
+      "published": "2010-05",
+      "language": "en",
+      "sourcePage": "https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final",
+      "license": "U.S. Government work (NIST); not subject to copyright protection in the United States; available free of charge.",
+      "description": "Contingency planning process, business impact analysis and recovery strategies for information systems. Publisher: National Institute of Standards and Technology (NIST). NIST SP 800-34, Revision 1; published 2010-05. Official source: https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "800-34",
+        "Contingency Planning"
+      ],
+      "history": [],
+      "publicationIdentifier": "NIST SP 800-34 Rev. 1",
+      "alternativeIdentifiers": []
+    },
+    {
+      "id": "sp800-184",
+      "category": "Business Continuity and Disaster Recovery",
+      "downloadUrl": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-184.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "Guide for Cybersecurity Event Recovery",
+      "organization": "National Institute of Standards and Technology (NIST)",
+      "identifier": "NIST SP 800-184",
+      "revision": "Initial release",
+      "published": "2016-12",
+      "language": "en",
+      "sourcePage": "https://doi.org/10.6028/NIST.SP.800-184",
+      "license": "U.S. Government work (NIST); not subject to copyright protection in the United States; available free of charge.",
+      "description": "Planning and performing recovery from cybersecurity events. Publisher: National Institute of Standards and Technology (NIST). NIST SP 800-184, Initial release; published 2016-12. Official source: https://doi.org/10.6028/NIST.SP.800-184. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "800-184",
+        "Cybersecurity Event Recovery"
+      ],
+      "history": [],
+      "publicationIdentifier": "NIST SP 800-184",
+      "alternativeIdentifiers": []
+    },
+    {
+      "id": "sp800-160v2r1",
+      "category": "Business Continuity and Disaster Recovery",
+      "downloadUrl": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-160v2r1.pdf",
+      "classification": "Restricted",
+      "grantEmployee": false,
+      "title": "Developing Cyber-Resilient Systems: A Systems Security Engineering Approach",
+      "organization": "National Institute of Standards and Technology (NIST)",
+      "identifier": "NIST SP 800-160 Vol. 2",
+      "revision": "Revision 1",
+      "published": "2021-12",
+      "language": "en",
+      "sourcePage": "https://doi.org/10.6028/NIST.SP.800-160v2r1",
+      "license": "U.S. Government work (NIST); not subject to copyright protection in the United States; available free of charge.",
+      "description": "Cyber resiliency goals, objectives, techniques and design principles. Publisher: National Institute of Standards and Technology (NIST). NIST SP 800-160 Vol. 2, Revision 1; published 2021-12. Official source: https://doi.org/10.6028/NIST.SP.800-160v2r1. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "800-160",
+        "Cyber-Resilient Systems"
+      ],
+      "history": [],
+      "publicationIdentifier": "NIST SP 800-160 Vol. 2 Rev. 1",
+      "alternativeIdentifiers": [
+        "NIST SP 800-160 Volume 2 Rev. 1"
+      ]
+    },
+    {
+      "id": "ir8374r1",
+      "category": "Business Continuity and Disaster Recovery",
+      "downloadUrl": "https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8374r1.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "Ransomware Risk Management: A Cybersecurity Framework 2.0 Community Profile",
+      "organization": "National Institute of Standards and Technology (NIST)",
+      "identifier": "NIST IR 8374",
+      "revision": "Revision 1",
+      "published": "2026-06",
+      "language": "en",
+      "sourcePage": "https://doi.org/10.6028/NIST.IR.8374r1",
+      "license": "U.S. Government work (NIST); not subject to copyright protection in the United States; available free of charge.",
+      "description": "CSF-based profile for preventing, responding to and recovering from ransomware events. Publisher: National Institute of Standards and Technology (NIST). NIST IR 8374, Revision 1; published 2026-06. Official source: https://doi.org/10.6028/NIST.IR.8374r1. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "8374",
+        "Ransomware"
+      ],
+      "history": [
+        {
+          "id": "ir8374",
+          "downloadUrl": "https://nvlpubs.nist.gov/nistpubs/ir/2022/NIST.IR.8374.pdf",
+          "title": "Ransomware Risk Management: A Cybersecurity Framework Profile",
+          "identifier": "NISTIR 8374",
+          "revision": "Initial release (withdrawn; superseded by Revision 1)",
+          "published": "2022-02",
+          "language": "en",
+          "expect": [
+            "8374",
+            "Withdrawn"
+          ]
+        }
+      ],
+      "publicationIdentifier": "NIST IR 8374 Rev. 1",
+      "alternativeIdentifiers": [
+        "NISTIR 8374r1"
+      ]
+    },
+    {
+      "id": "ncsc-response-recovery",
+      "category": "Business Continuity and Disaster Recovery",
+      "downloadUrl": "https://www.ncsc.gov.uk/files/NCSC_A5%20Response%20and%20Recovery%20Guide_v3_OCT20.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "Cyber Security Response and Recovery: Small Business Guide",
+      "organization": "National Cyber Security Centre (NCSC), United Kingdom",
+      "identifier": "NCSC Small Business Guide collection",
+      "revision": "Version 3",
+      "published": "2020-10",
+      "language": "en",
+      "sourcePage": "https://www.ncsc.gov.uk/collection/small-business-guidance--response-and-recovery",
+      "license": "© Crown copyright; Open Government Licence v3.0.",
+      "description": "How small organisations prepare for a cyber incident, respond to it and recover. Publisher: National Cyber Security Centre (NCSC), United Kingdom. NCSC Small Business Guide collection, Version 3; published 2020-10. Official source: https://www.ncsc.gov.uk/collection/small-business-guidance--response-and-recovery. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "Response and Recovery"
+      ],
+      "history": [],
+      "publicationIdentifier": "NCSC Small Business Guide: Response and Recovery",
+      "alternativeIdentifiers": []
+    },
+    {
+      "id": "sp800-50r1",
+      "category": "Security Awareness and Best Practices",
+      "downloadUrl": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-50r1.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "Building a Cybersecurity and Privacy Learning Program",
+      "organization": "National Institute of Standards and Technology (NIST)",
+      "identifier": "NIST SP 800-50",
+      "revision": "Revision 1",
+      "published": "2024-09",
+      "language": "en",
+      "sourcePage": "https://doi.org/10.6028/NIST.SP.800-50r1",
+      "license": "U.S. Government work (NIST); not subject to copyright protection in the United States; available free of charge.",
+      "description": "Developing and managing a cybersecurity and privacy learning program (awareness, training, education). Publisher: National Institute of Standards and Technology (NIST). NIST SP 800-50, Revision 1; published 2024-09. Official source: https://doi.org/10.6028/NIST.SP.800-50r1. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "800-50r1",
+        "Learning Program"
+      ],
+      "history": [],
+      "publicationIdentifier": "NIST SP 800-50 Rev. 1",
+      "alternativeIdentifiers": []
+    },
+    {
+      "id": "sp800-181r1",
+      "category": "Security Awareness and Best Practices",
+      "downloadUrl": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-181r1.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "Workforce Framework for Cybersecurity (NICE Framework)",
+      "organization": "National Institute of Standards and Technology (NIST)",
+      "identifier": "NIST SP 800-181",
+      "revision": "Revision 1",
+      "published": "2020-11",
+      "language": "en",
+      "sourcePage": "https://doi.org/10.6028/NIST.SP.800-181r1",
+      "license": "U.S. Government work (NIST); not subject to copyright protection in the United States; available free of charge.",
+      "description": "NICE Framework building blocks: task, knowledge and skill statements, work roles and competencies. Publisher: National Institute of Standards and Technology (NIST). NIST SP 800-181, Revision 1; published 2020-11. Official source: https://doi.org/10.6028/NIST.SP.800-181r1. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "800-181",
+        "NICE Framework"
+      ],
+      "history": [],
+      "publicationIdentifier": "NIST SP 800-181 Rev. 1",
+      "alternativeIdentifiers": []
+    },
+    {
+      "id": "cisa-cyber-essentials",
+      "category": "Security Awareness and Best Practices",
+      "downloadUrl": "https://www.cisa.gov/sites/default/files/publications/Cyber%20Essentials%20Starter%20Kit_03.12.2021_508_0.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "Cyber Essentials Starter Kit: The Basics for Building a Culture of Cyber Readiness",
+      "organization": "Cybersecurity and Infrastructure Security Agency (CISA)",
+      "identifier": "CISA Cyber Essentials",
+      "revision": "Spring 2021",
+      "published": "2021-03",
+      "language": "en",
+      "sourcePage": "https://www.cisa.gov/resources-tools/resources/cyber-essentials-starter-kit",
+      "license": "U.S. Government publication (CISA), TLP:CLEAR; public distribution permitted.",
+      "description": "Starter kit of essential actions for leaders and staff to build a culture of cyber readiness. Publisher: Cybersecurity and Infrastructure Security Agency (CISA). CISA Cyber Essentials, Spring 2021; published 2021-03. Official source: https://www.cisa.gov/resources-tools/resources/cyber-essentials-starter-kit. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "Cyber Essentials",
+        "STARTER KIT"
+      ],
+      "history": [],
+      "publicationIdentifier": "CISA Cyber Essentials Starter Kit",
+      "alternativeIdentifiers": []
+    },
+    {
+      "id": "ncsc-sbg-v4",
+      "category": "Security Awareness and Best Practices",
+      "downloadUrl": "https://www.ncsc.gov.uk/files/NCSC_A5_Small_Business_Guide_v4_OCT20.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "Cyber Security: Small Business Guide",
+      "organization": "National Cyber Security Centre (NCSC), United Kingdom",
+      "identifier": "NCSC Small Business Guide",
+      "revision": "Version 4",
+      "published": "2020-10",
+      "language": "en",
+      "sourcePage": "https://www.ncsc.gov.uk/collection/small-business-guide",
+      "license": "© Crown copyright; Open Government Licence v3.0.",
+      "description": "Affordable, practical advice on backups, malware, mobile devices, passwords and phishing. Publisher: National Cyber Security Centre (NCSC), United Kingdom. NCSC Small Business Guide, Version 4; published 2020-10. Official source: https://www.ncsc.gov.uk/collection/small-business-guide. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "Small Business Guide"
+      ],
+      "history": [],
+      "publicationIdentifier": "NCSC Small Business Guide",
+      "alternativeIdentifiers": []
+    },
+    {
+      "id": "itu-d-sg2-ar",
+      "category": "Security Awareness and Best Practices",
+      "downloadUrl": "https://www.itu.int/dms_pub/itu-d/opb/stg/D-STG-SG02.03.2-2023-PDF-A.pdf",
+      "classification": "Internal",
+      "grantEmployee": false,
+      "title": "تأمين شبكات المعلومات والاتصالات: أفضل الممارسات من أجل بناء ثقافة الأمن السيبراني (ITU-D Study Group 2, Question 3/2 interim output 2023)",
+      "organization": "International Telecommunication Union (ITU)",
+      "identifier": "ITU-D SG2 Q3/2 output 2023",
+      "revision": "Interim output, study period 2022–2025",
+      "published": "2023-11",
+      "language": "ar",
+      "sourcePage": "https://www.itu.int/dms_pub/itu-d/opb/stg/D-STG-SG02.03.2-2023-PDF-A.pdf",
+      "license": "© ITU; freely available publication from the ITU website for personal, non-commercial use.",
+      "description": "Arabic ITU-D summary on securing ICT networks and best practices for building a culture of cybersecurity. Publisher: International Telecommunication Union (ITU). ITU-D SG2 Q3/2 output 2023, Interim output, study period 2022–2025; published 2023-11. Official source: https://www.itu.int/dms_pub/itu-d/opb/stg/D-STG-SG02.03.2-2023-PDF-A.pdf. External publication — not a VirtuThinko internal policy.",
+      "expect": [
+        "www.itu.int"
+      ],
+      "history": [],
+      "publicationIdentifier": "ITU-D SG2 Q3/2 2023",
+      "alternativeIdentifiers": [
+        "ITU-D Question 3/2 2023"
+      ]
+    }
+  ]
+}

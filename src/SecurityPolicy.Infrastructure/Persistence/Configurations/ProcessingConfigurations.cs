@@ -68,6 +68,8 @@ public sealed class DocumentProcessingResultConfiguration : IEntityTypeConfigura
                 "\"CharacterCount\" >= 0 AND \"EstimatedTokenCount\" >= 0 AND \"ContentBlockCount\" >= 0 AND \"ChunkCount\" >= 0 AND (\"PageCount\" IS NULL OR \"PageCount\" >= 0)");
             table.HasCheckConstraint("CK_DocumentProcessingResults_ActiveNotSuperseded",
                 "NOT \"IsActive\" OR \"SupersededAtUtc\" IS NULL");
+            table.HasCheckConstraint("CK_DocumentProcessingResults_OcrConfidence",
+                "\"OcrMeanConfidence\" IS NULL OR \"OcrMeanConfidence\" BETWEEN 0 AND 100");
         });
         builder.HasKey(r => r.Id);
         builder.Property(r => r.Id).ValueGeneratedNever();
@@ -76,6 +78,9 @@ public sealed class DocumentProcessingResultConfiguration : IEntityTypeConfigura
         builder.Property(r => r.ExtractionEngineVersion).HasMaxLength(60).IsRequired();
         builder.Property(r => r.Warnings).HasColumnType("text[]").IsRequired();
         builder.Property(r => r.PagesRequiringOcr).HasColumnType("integer[]").IsRequired();
+        builder.Property(r => r.OcrStatus).HasConversion<string>().HasMaxLength(20).HasDefaultValue(OcrStatus.NotRequired).HasSentinel(OcrStatus.NotRequired).IsRequired();
+        builder.Property(r => r.OcrPages).HasColumnType("integer[]").HasDefaultValueSql("'{}'::integer[]").IsRequired();
+        builder.Property(r => r.OcrEngine).HasMaxLength(OcrSummary.EngineMaxLength);
         builder.Property(r => r.DetectedTitle).HasMaxLength(DetectedDocumentMetadata.TitleMaxLength);
         builder.Property(r => r.DeclaredIdentifier).HasMaxLength(DetectedDocumentMetadata.IdentifierMaxLength);
         builder.Property(r => r.DeclaredVersion).HasMaxLength(DetectedDocumentMetadata.VersionMaxLength);
@@ -108,6 +113,7 @@ public sealed class ExtractedContentBlockConfiguration : IEntityTypeConfiguratio
             table.HasCheckConstraint("CK_ExtractedContentBlocks_Text_NotEmpty", "length(\"Text\") > 0");
             table.HasCheckConstraint("CK_ExtractedContentBlocks_Indexes",
                 "\"BlockIndex\" >= 0 AND (\"PageNumber\" IS NULL OR \"PageNumber\" > 0) AND (\"HeadingLevel\" IS NULL OR \"HeadingLevel\" BETWEEN 1 AND 9)");
+            table.HasCheckConstraint("CK_ExtractedContentBlocks_OcrConfidence", "\"OcrConfidence\" IS NULL OR \"OcrConfidence\" BETWEEN 0 AND 100");
         });
         builder.HasKey(b => b.Id);
         builder.Property(b => b.Id).ValueGeneratedNever();
@@ -133,6 +139,7 @@ public sealed class DocumentChunkConfiguration : IEntityTypeConfiguration<Docume
                 "(\"StartPage\" IS NULL AND \"EndPage\" IS NULL) OR (\"StartPage\" > 0 AND \"EndPage\" >= \"StartPage\")");
             table.HasCheckConstraint("CK_DocumentChunks_Tokens", "\"EstimatedTokenCount\" >= 0");
             table.HasCheckConstraint("CK_DocumentChunks_ContentHash", "\"ContentHash\" ~ '^[0-9a-f]{64}$'");
+            table.HasCheckConstraint("CK_DocumentChunks_OcrConfidence", "\"OcrConfidence\" IS NULL OR \"OcrConfidence\" BETWEEN 0 AND 100");
         });
         builder.HasKey(c => c.Id);
         builder.Property(c => c.Id).ValueGeneratedNever();

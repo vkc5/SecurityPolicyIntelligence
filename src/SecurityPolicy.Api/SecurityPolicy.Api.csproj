@@ -18,4 +18,26 @@
     <ProjectReference Include="..\SecurityPolicy.Contracts\SecurityPolicy.Contracts.csproj" />
   </ItemGroup>
 
+  <!--
+    OCR worker (separate process): built with the API and copied to the "ocr-worker" folder of the build and publish
+    output, where LocalOcrEngine looks for it. The API does not reference its assembly.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="../SecurityPolicy.OcrWorker/SecurityPolicy.OcrWorker.csproj" ReferenceOutputAssembly="false" Private="false" />
+  </ItemGroup>
+
+  <Target Name="CopyOcrWorkerToOutput" AfterTargets="Build">
+    <ItemGroup>
+      <OcrWorkerFiles Include="$(MSBuildThisFileDirectory)../SecurityPolicy.OcrWorker/bin/$(Configuration)/net9.0/**/*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(OcrWorkerFiles)" DestinationFiles="@(OcrWorkerFiles->'$(OutDir)ocr-worker/%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
+
+  <Target Name="CopyOcrWorkerToPublish" AfterTargets="Publish">
+    <ItemGroup>
+      <OcrWorkerPublishFiles Include="$(MSBuildThisFileDirectory)../SecurityPolicy.OcrWorker/bin/$(Configuration)/net9.0/**/*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(OcrWorkerPublishFiles)" DestinationFiles="@(OcrWorkerPublishFiles->'$(PublishDir)ocr-worker/%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
+
 </Project>

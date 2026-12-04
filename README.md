@@ -3,8 +3,8 @@
 VirtuThinko W.L.L. · University internship programming project
 
 A centralized platform for VirtuThinko's security policies, procedures, guidelines and internal knowledge documents.
-Phase 3 turns uploaded PDF/DOCX versions into normalized, citation-ready chunks. Later phases add permission-aware
-search and AI answers with verifiable citations.
+Phase 3 turns uploaded PDF/DOCX versions into normalized, citation-ready chunks. Phase 4 answers employees' questions
+with a local AI model, using only documents they may read, with verifiable citations.
 
 ## Status
 
@@ -13,7 +13,9 @@ search and AI answers with verifiable citations.
 | 1 | Solution foundation, PostgreSQL, health checks, MVC↔API, CI | Complete (2026-11-14) |
 | 2 | Identity and sessions, administrator bootstrap, Gmail SMTP, invitations, password reset, email verification, roles and user management, documents (categories, private storage, versions, permissions, downloads, archival), dashboards, audit logging, VirtuThinko design system | Implemented and verified 2026-11-29 — see [Phase 2 verification](docs/development/phase-2-verification.md) |
 | 3 | Document processing: durable PostgreSQL job queue and background worker, PDF (PdfPig) and DOCX (Open XML SDK) extraction, normalization, structure-aware chunking with citation metadata, version-aware generations, retry/recovery/backfill, administrator processing pages | Implemented and verified 2026-11-29 — see [Phase 3 verification](docs/development/phase-3-verification.md); refined 2026-12-01 (pipeline 2.0: PDF titles/levels, page furniture, right-to-left text, Word numbering, table headers, footnotes, section-aware chunking, multi-section citations) — see [Phase 3 refinement](docs/development/phase-3-refinement.md); pipeline 2.1 — see [production readiness](docs/development/phase-3-production-readiness.md), [benchmark](docs/development/document-processing-benchmark.md) |
-| 4+ | Search, embeddings, RAG, AI answers, citation rendering, OCR | **Not implemented** |
+| 4 | Local AI (Ollama: BGE-M3 embeddings, gemma4:e4b generation), pgvector, durable embedding indexing, hybrid retrieval (semantic + full-text + exact identifiers), grounded structured answers with server-validated citations, conversations, AI Assistant and AI administration pages, retrieval evaluation | Implemented 2026-12-01, awaiting owner acceptance — see [Phase 4 handover](docs/development/phase-4-handover.md), [evaluation](docs/development/phase-4-retrieval-evaluation.md), [verification](docs/development/phase-4-verification.md). Live-database migration is an owner step |
+| 4 final | Publication identifiers (metadata, search, retrieval, validation), local OCR for scanned PDF pages (Tesseract in a separate worker process), attribution of external publications, pipeline `spi-pipeline-3.0` | Implemented 2026-12-03, rehearsed on a disposable database copy; migration, reprocessing and acceptance are owner steps — see [Phase 4 final handover](docs/development/phase-4-final-handover.md) |
+| 5+ | Further hardening | **Not started** |
 
 Real Gmail authentication and delivery are **unverified** until you configure your App Password and confirm a test
 email in your inbox.
@@ -83,7 +85,10 @@ dotnet ef database update --project src/SecurityPolicy.Infrastructure --startup-
 # 3. First administrator (prompts for the password) — see docs/development/administrator-setup.md
 powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File scripts\Bootstrap-Administrator.ps1 -Email you@company.example
 
-# 4. Gmail SMTP (prompts for the App Password) — see docs/development/email-configuration.md
+# 4. Local AI runtime (Ollama in Docker, GPU if available; no API keys) — see docs/development/ai-configuration.md
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File scripts\Initialize-LocalAi.ps1
+
+# 5. Gmail SMTP (prompts for the App Password) — see docs/development/email-configuration.md
 powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File scripts\Configure-Gmail.ps1 -GmailAddress you@gmail.com
 ```
 
@@ -148,14 +153,14 @@ $env:SPI_REQUIRE_DOCKER = 'true'                        # fail instead of skip w
 dotnet test tests/SecurityPolicy.IntegrationTests --no-build --filter "Category=Database"
 ```
 
-Database tests start one disposable `postgres:17` container (random name, password and loopback port), create a fresh
+Database tests start one disposable `pgvector/pgvector:pg17-trixie` container (random name, password and loopback port), create a fresh
 database per test, never use the development database, send no real email (capturing fake sender) and remove only
 their own container. If Docker is not on the test host's PATH (e.g. a per-user Docker Desktop install with an IDE
 started earlier), the CLI is resolved from the Docker Desktop install folder.
 
 ## Known limitations and production requirements
 
-See [Phase 2 verification §P](docs/development/phase-2-verification.md) and [Phase 3 verification §P](docs/development/phase-3-verification.md). Phase 3: OCR is detection only;
+See [Phase 2 verification §P](docs/development/phase-2-verification.md), [Phase 3 verification §P](docs/development/phase-3-verification.md) and [AI security](docs/security/ai-security.md). Phase 4: small local models can still answer wrongly (evaluation 93.8 % pass), prompt-injection defences reduce but do not eliminate risk, HNSW recall above 50,000 vectors is unmeasured with real embeddings, no browser verification yet. Phase 3: OCR is detection only;
 PDF headings/reading order are heuristic; document parsers run in-process (isolate them in production); token counts
 are estimates. In short: supported .NET LTS upgrade;
 malware scanning is **not** implemented (required before accepting real uploads); single-instance in-memory MVC

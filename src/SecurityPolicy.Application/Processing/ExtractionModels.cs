@@ -15,6 +15,7 @@ public sealed record ExtractionLimits(
 /// determine reliably is set: DOCX blocks never have page numbers; PDF blocks have no paragraph/table indexes.
 /// <see cref="IsDocumentTitle"/> marks the heading that names the whole document (Word "Title" style, or the
 /// title typography of a PDF's first page); the extractor then levels the section headings below it.
+/// <see cref="OcrConfidence"/> is set only for text recognized by OCR (mean word confidence 0–100).
 /// </summary>
 public sealed record RawBlock(
     ContentBlockType Type,
@@ -25,7 +26,8 @@ public sealed record RawBlock(
     int? TableIndex = null,
     int? RowIndex = null,
     bool IsTableHeader = false,
-    bool IsDocumentTitle = false);
+    bool IsDocumentTitle = false,
+    double? OcrConfidence = null);
 
 public sealed record RawExtraction(
     string Engine,

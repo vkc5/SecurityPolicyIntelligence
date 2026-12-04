@@ -18,7 +18,7 @@ public sealed class DatabaseTests
     {
         await using var postgres = await DisposablePostgres.StartAsync();
         var options = new DbContextOptionsBuilder<ApplicationDbContext>()
-            .UseNpgsql(postgres.ConnectionString).Options;
+            .UseNpgsql(postgres.ConnectionString, npgsql => npgsql.UseVector()).Options;
         await using (var context = new ApplicationDbContext(options))
         {
             Assert.False(context.Database.HasPendingModelChanges());
@@ -30,7 +30,7 @@ public sealed class DatabaseTests
 
         await postgres.RestartAsync();
         options = new DbContextOptionsBuilder<ApplicationDbContext>()
-            .UseNpgsql(postgres.ConnectionString).Options;
+            .UseNpgsql(postgres.ConnectionString, npgsql => npgsql.UseVector()).Options;
         await using (var context = new ApplicationDbContext(options))
         {
             Assert.True(await context.Database.CanConnectAsync());
@@ -80,6 +80,9 @@ public sealed class DockerTheoryAttribute : TheoryAttribute
 
 internal sealed class DisposablePostgres : IAsyncDisposable
 {
+    /// <summary>PostgreSQL 17 with pgvector (Phase 4): same server build as the application container.</summary>
+    public const string PostgresImage = "pgvector/pgvector:pg17-trixie";
+
     private readonly string containerName = "securitypolicy-test-" + Guid.NewGuid().ToString("N");
     private bool ownsContainer;
     public string ConnectionString { get; private set; } = string.Empty;
@@ -170,7 +173,7 @@ internal sealed class DisposablePostgres : IAsyncDisposable
         {
             RunDocker(["run", "--rm", "-d", "--name", instance.containerName,
                 "-e", "POSTGRES_PASSWORD", "-e", "POSTGRES_DB=isolated_test",
-                "-p", "127.0.0.1::5432", "postgres:17"], password, timeoutSeconds: 180);
+                "-p", "127.0.0.1::5432", PostgresImage], password, timeoutSeconds: 180);
             instance.ownsContainer = true;
             string mapping = RunDocker(["port", instance.containerName, "5432/tcp"]).Trim();
             int port = int.Parse(mapping.Split(':')[^1], System.Globalization.CultureInfo.InvariantCulture);

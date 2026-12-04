@@ -8,6 +8,12 @@ public static class DocumentValues
     public static readonly IReadOnlyList<string> Statuses = ["Active", "Archived"];
     public static readonly IReadOnlyList<string> GrantLevels = ["View", "Download"];
     public static readonly IReadOnlyList<string> PrincipalTypes = ["User", "Role"];
+
+    /// <summary>Alternative identifiers typed in one field: one per line or separated by semicolons; blanks removed.</summary>
+    public static IReadOnlyList<string> SplitIdentifiers(string? text) =>
+        string.IsNullOrWhiteSpace(text)
+            ? []
+            : text.Split(['\n', '\r', ';'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 }
 
 public sealed record CategoryResponse(
@@ -17,6 +23,25 @@ public sealed record CategoryResponse(
 public sealed record CategoryRequest(
     [Required, StringLength(100)] string Name,
     [StringLength(500)] string? Description);
+
+/// <summary>What deleting a category would remove. Allowed only when every document in it is archived.</summary>
+/// <param name="ArchivedDocuments">Archived documents that would be permanently deleted together with the category.</param>
+/// <param name="BlockedReason">Why deletion is not possible now (active documents, processing or indexing in progress); null when allowed.</param>
+public sealed record CategoryDeletionImpactResponse(
+    Guid CategoryId,
+    string Name,
+    bool CanDelete,
+    string? BlockedReason,
+    int ActiveDocuments,
+    int ArchivedDocuments,
+    int Versions,
+    int AnswersRemoved,
+    IReadOnlyList<string> ArchivedDocumentTitles);
+
+/// <summary>Deletes a category and permanently deletes its archived documents; <see cref="ConfirmName"/> must equal the category name exactly.</summary>
+public sealed record DeleteCategoryRequest(string ConfirmName);
+
+public sealed record CategoryDeletedResponse(Guid CategoryId, int DocumentsDeleted, int AnswersRemoved, int FilesNotDeleted);
 
 public sealed record DocumentSummaryResponse(
     Guid Id,
@@ -32,7 +57,8 @@ public sealed record DocumentSummaryResponse(
     DateTimeOffset CreatedAtUtc,
     DateTimeOffset UpdatedAtUtc,
     string AccessLevel,
-    string? ProcessingStatus = null);
+    string? ProcessingStatus = null,
+    string? PublicationIdentifier = null);
 
 public sealed record DocumentVersionResponse(
     Guid Id,
@@ -63,13 +89,19 @@ public sealed record DocumentDetailsResponse(
     bool CanDownload,
     bool CanManage,
     DocumentVersionResponse? CurrentVersion,
-    IReadOnlyList<DocumentVersionResponse> Versions);
+    IReadOnlyList<DocumentVersionResponse> Versions,
+    string? PublicationIdentifier = null,
+    IReadOnlyList<string>? AlternativeIdentifiers = null);
 
+/// <param name="PublicationIdentifier">The publication's own identifier (e.g. "NIST SP 800-61 Rev. 3"); null clears it.</param>
+/// <param name="AlternativeIdentifiers">Other names of the publication (at most 10, each at most 100 characters); null clears them.</param>
 public sealed record UpdateDocumentRequest(
     [Required, StringLength(200)] string Title,
     [StringLength(2000)] string? Description,
     [Required] Guid CategoryId,
-    [Required, StringLength(20)] string Classification);
+    [Required, StringLength(20)] string Classification,
+    [StringLength(100)] string? PublicationIdentifier = null,
+    [MaxLength(10)] IReadOnlyList<string>? AlternativeIdentifiers = null);
 
 public sealed record DocumentPermissionResponse(
     Guid Id,
@@ -94,3 +126,24 @@ public sealed record GrantPermissionRequest(
     [Required, StringLength(10)] string PrincipalType,
     [Required] Guid PrincipalId,
     [Required, StringLength(10)] string AccessLevel);
+
+/// <summary>What a permanent deletion would remove (shown before the administrator confirms).</summary>
+/// <param name="BlockedReason">Why deletion is not possible now (not archived, processing or indexing in progress); null when allowed.</param>
+public sealed record DocumentDeletionImpactResponse(
+    Guid DocumentId,
+    string Title,
+    string Status,
+    bool CanDelete,
+    string? BlockedReason,
+    int Versions,
+    int Chunks,
+    int Vectors,
+    int Permissions,
+    int AnswersRemoved,
+    int ConversationsAffected);
+
+/// <summary>Permanent deletion of an archived document; <see cref="ConfirmTitle"/> must equal the document title exactly.</summary>
+public sealed record DeleteDocumentRequest(string ConfirmTitle);
+
+/// <param name="FilesNotDeleted">Stored files that could not be removed (left on disk and logged by identifier).</param>
+public sealed record DocumentDeletedResponse(Guid DocumentId, int VersionsDeleted, int AnswersRemoved, int FilesDeleted, int FilesNotDeleted);

@@ -67,6 +67,44 @@ else if (job.Status == "Failed")
                         @if (result.DeclaredIdentifier is not null) { <dt>Declared identifier</dt><dd dir="auto">@result.DeclaredIdentifier <span class="xsmall muted">(stated in the document)</span></dd> }
                         @if (result.DeclaredVersion is not null) { <dt>Declared version</dt><dd>@result.DeclaredVersion <span class="xsmall muted">(stated in the document; the system version is v@s.VersionNumber)</span></dd> }
                         <dt>Pages</dt><dd>@(result.PageCount?.ToString() ?? "Not applicable (DOCX has no fixed pages)")</dd>
+                        <dt>Searchable text</dt>
+                        <dd>
+                            @Html.Badge(result.TextCoverage)
+                            <span class="xsmall muted">@(result.TextCoverage switch
+                            {
+                                "ImageBased" => $"{result.PagesRequiringOcr.Count} of {result.PageCount} pages are images of text; the AI assistant can only use the remaining text.",
+                                "Partial" => $"{result.PagesRequiringOcr.Count} of {result.PageCount} pages are images without searchable text.",
+                                _ => "Text was extracted from every page."
+                            })</span>
+                        </dd>
+                        @if (result.OcrStatus != "NotRequired")
+                        {
+                            <dt>OCR</dt>
+                            <dd>
+                                @Html.Badge("Ocr" + result.OcrStatus, result.OcrStatus switch
+                                {
+                                    "Completed" => "OCR completed",
+                                    "Partial" => "OCR partial",
+                                    "Failed" => "OCR failed",
+                                    "Disabled" => "OCR disabled",
+                                    "Unavailable" => "OCR not installed",
+                                    "NoTextFound" => "OCR found no text",
+                                    _ => result.OcrStatus
+                                })
+                                @if (result.OcrPages is { Count: > 0 } ocrPages)
+                                {
+                                    <span class="xsmall muted">@ocrPages.Count page(s) recognized: @string.Join(", ", ocrPages.Take(40))@(ocrPages.Count > 40 ? ", …" : "")</span>
+                                }
+                                @if (result.OcrMeanConfidence is double confidence)
+                                {
+                                    <span class="xsmall muted">· mean confidence @confidence.ToString("0") / 100 (an indicator, not a guarantee of correctness)</span>
+                                }
+                                @if (result.OcrEngine is not null)
+                                {
+                                    <span class="xsmall muted">· @result.OcrEngine@(result.OcrMilliseconds is int ms ? $", {ms / 1000.0:0.0} s" : "")</span>
+                                }
+                            </dd>
+                        }
                         <dt>Extracted characters</dt><dd>@result.CharacterCount.ToString("N0")</dd>
                         <dt>Estimated tokens</dt><dd>@result.EstimatedTokenCount.ToString("N0") <span class="xsmall muted">(estimate, not a model tokenizer count)</span></dd>
                         <dt>Content blocks</dt><dd>@result.ContentBlockCount.ToString("N0")</dd>

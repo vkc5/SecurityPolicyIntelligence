@@ -183,6 +183,8 @@
                                 @if (r.Status is "Pending" or "Processing" && r.Stage is not null) { <span class="cell-sub">Stage: @r.Stage</span> }
                                 @if (r.FailureCode is not null && r.Status is "Failed" or "Pending") { <span class="cell-sub">@r.FailureCode</span> }
                                 @if (r.IsOutdated) { <span class="cell-sub" title="Processed with @r.ActivePipelineVersion">Older pipeline</span> }
+                                @if (r.TextCoverage is "Partial" or "ImageBased") { <span class="cell-sub">@Html.Badge(r.TextCoverage)</span> }
+                                @if (r.OcrStatus is "Completed" or "Partial") { <span class="cell-sub">@Html.Badge("Ocr" + r.OcrStatus, "Includes OCR text")</span> }
                             </td>
                             <td>@r.Attempts</td>
                             <td>@(r.ChunkCount?.ToString() ?? "—")</td>

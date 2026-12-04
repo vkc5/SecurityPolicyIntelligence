@@ -85,7 +85,8 @@ internal sealed class ProcessingService(
         public DateTimeOffset? LastProcessedAtUtc { get; init; }
     }
 
-    private sealed record ActiveSummary(Guid VersionId, int ChunkCount, int Generation, DateTimeOffset CreatedAtUtc, string PipelineVersion);
+    private sealed record ActiveSummary(Guid VersionId, int ChunkCount, int Generation, DateTimeOffset CreatedAtUtc, string PipelineVersion,
+        int? PageCount = null, int PagesRequiringOcr = 0, int OcrPages = 0, OcrStatus OcrStatus = OcrStatus.NotRequired);
 
     private sealed record OutdatedVersion(Guid VersionId, Guid DocumentId, int Generation);
 
@@ -200,7 +201,8 @@ internal sealed class ProcessingService(
         Dictionary<Guid, string> names = await NamesAsync(jobs.Where(j => j.RequestedByUserId is not null).Select(j => j.RequestedByUserId!.Value), cancellationToken);
         DocumentProcessingResult? active = results.FirstOrDefault(r => r.IsActive);
         ProcessingVersionRowResponse summary = ToRow(row, jobs.FirstOrDefault(),
-            active is null ? null : new ActiveSummary(versionId, active.ChunkCount, active.Generation, active.CreatedAtUtc, active.PipelineVersion));
+            active is null ? null : new ActiveSummary(versionId, active.ChunkCount, active.Generation, active.CreatedAtUtc, active.PipelineVersion,
+                active.PageCount, active.PagesRequiringOcr.Length, active.OcrPages.Length, active.OcrStatus));
         return new ProcessingVersionDetailsResponse(summary, row.OriginalFileName, row.ContentType, version.Sha256,
             row.CurrentVersionId, currentNumber,
             jobs.Count == 0 ? null : ToJob(jobs[0], names), active is null ? null : ToResult(active),
@@ -595,7 +597,7 @@ internal sealed class ProcessingService(
             .GroupBy(j => j.DocumentVersionId).ToDictionary(g => g.Key, g => g.MaxBy(j => j.Generation)!);
         Dictionary<Guid, ActiveSummary> active = (await db.ProcessingResults.AsNoTracking()
                 .Where(r => ids.Contains(r.DocumentVersionId) && r.IsActive)
-                .Select(r => new ActiveSummary(r.DocumentVersionId, r.ChunkCount, r.Generation, r.CreatedAtUtc, r.PipelineVersion)).ToListAsync(cancellationToken))
+                .Select(r => new ActiveSummary(r.DocumentVersionId, r.ChunkCount, r.Generation, r.CreatedAtUtc, r.PipelineVersion, r.PageCount, r.PagesRequiringOcr.Length, r.OcrPages.Length, r.OcrStatus)).ToListAsync(cancellationToken))
             .ToDictionary(r => r.VersionId);
         return items.Select(i => ToRow(i, latest.GetValueOrDefault(i.VersionId), active.GetValueOrDefault(i.VersionId))).ToList();
     }
@@ -613,7 +615,9 @@ internal sealed class ProcessingService(
             row.VersionNumber, row.CurrentVersionId == row.VersionId, ProcessingJobs.FileType(row.ContentType), row.FileSizeBytes,
             row.UploadedAtUtc, status?.ToString() ?? "NotScheduled", latest?.Stage.ToString(), latest?.AttemptCount ?? 0,
             active?.ChunkCount, active?.Generation, row.LastProcessedAtUtc, latest?.Id, latest?.FailureCode?.ToString(), actions,
-            active?.PipelineVersion, active is not null && active.PipelineVersion != options.Value.PipelineVersion);
+            active?.PipelineVersion, active is not null && active.PipelineVersion != options.Value.PipelineVersion,
+            active is null ? null : TextCoverage.Classify(active.PageCount, active.PagesRequiringOcr - active.OcrPages),
+            active?.OcrStatus.ToString());
     }
 
     private static ProcessingJobResponse ToJob(DocumentProcessingJob job, IReadOnlyDictionary<Guid, string> names) =>
@@ -629,7 +633,9 @@ internal sealed class ProcessingService(
         new(r.Id, r.JobId, r.Generation, r.IsActive, r.ExtractionEngine, r.ExtractionEngineVersion, r.PipelineVersion, r.PageCount,
             r.CharacterCount, r.EstimatedTokenCount, r.ContentBlockCount, r.ChunkCount, r.Warnings, r.PagesRequiringOcr,
             r.CreatedAtUtc, r.SupersededAtUtc,
-            r.DetectedTitle, r.DeclaredIdentifier, r.DeclaredVersion, r.PipelineVersion == options.Value.PipelineVersion);
+            r.DetectedTitle, r.DeclaredIdentifier, r.DeclaredVersion, r.PipelineVersion == options.Value.PipelineVersion,
+            TextCoverage.Classify(r.PageCount, r.PagesRequiringOcr.Except(r.OcrPages).Count()),
+            r.OcrStatus.ToString(), r.OcrPages, r.OcrMeanConfidence, r.OcrEngine, r.OcrMilliseconds);
 
     private async Task<Result<ResultContext>> ResolveResultAsync(Guid versionId, int? generation, string operation, CancellationToken cancellationToken)
     {

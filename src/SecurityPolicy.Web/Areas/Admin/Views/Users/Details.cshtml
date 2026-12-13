@@ -32,6 +32,7 @@
                 <dt>Deactivated</dt><dd>@Html.Utc(u.DeactivatedAtUtc)</dd>
                 <dt>Last sign-in</dt><dd>@Html.Utc(u.LastLoginAtUtc)</dd>
                 <dt>Active sessions</dt><dd>@u.ActiveSessionCount</dd>
+                <dt>Two-factor authentication</dt><dd>@(u.TwoFactorEnabled ? Html.Badge("Active", "Enrolled") : Html.Badge("Pending", "Not enrolled"))</dd>
             </dl>
         </div>
     </section>
@@ -55,6 +56,21 @@
                 <form method="post" asp-action="SendPasswordReset" asp-route-id="@u.Id" data-loading
                       data-confirm="A password reset link will be emailed to @u.Email. Their current password keeps working until they use it." data-confirm-title="Send password reset?" data-confirm-action="Send reset email">
                     <button type="submit" class="btn btn-outline btn-block" data-loading-text="Sending…">@Html.Icon("key") Send password reset email</button>
+                </form>
+            }
+            @if (!Model.IsSelf && u.TwoFactorEnabled)
+            {
+                <form method="post" asp-action="ResetMfa" asp-route-id="@u.Id" class="form-grid" data-loading novalidate>
+                    <p class="small">Lost device? Resetting turns off two-factor authentication for @u.FullName and signs them out everywhere. They can set it up again. You never see their key or recovery codes.</p>
+                    <div class="form-field">
+                        <label class="form-label" for="AdministratorPassword">Your password</label>
+                        <input class="form-control" id="AdministratorPassword" name="AdministratorPassword" type="password" autocomplete="current-password" required maxlength="256" />
+                    </div>
+                    <div class="form-field">
+                        <label class="form-label" for="Reason">Reason (recorded in the audit log)</label>
+                        <input class="form-control" id="Reason" name="Reason" maxlength="300" />
+                    </div>
+                    <button type="submit" class="btn btn-danger btn-block" data-loading-text="Resetting…">@Html.Icon("shield") Reset two-factor authentication</button>
                 </form>
             }
             @if (!Model.IsSelf && u.Status == "Deactivated")

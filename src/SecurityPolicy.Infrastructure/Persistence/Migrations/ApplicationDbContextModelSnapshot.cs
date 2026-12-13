@@ -641,6 +641,30 @@ namespace SecurityPolicy.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("SecurityPolicy.Domain.Documents.DocumentBookmark", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("DocumentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DocumentId");
+
+                    b.HasIndex("UserId", "DocumentId")
+                        .IsUnique();
+
+                    b.ToTable("DocumentBookmarks", (string)null);
+                });
+
             modelBuilder.Entity("SecurityPolicy.Domain.Documents.DocumentCategory", b =>
                 {
                     b.Property<Guid>("Id")
@@ -751,6 +775,20 @@ namespace SecurityPolicy.Infrastructure.Persistence.Migrations
                     b.Property<long>("FileSizeBytes")
                         .HasColumnType("bigint");
 
+                    b.Property<string>("MalwareScanEngine")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("MalwareScanStatus")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasDefaultValue("NotScanned");
+
+                    b.Property<DateTimeOffset?>("MalwareScannedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("OriginalFileName")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -814,6 +852,281 @@ namespace SecurityPolicy.Infrastructure.Persistence.Migrations
                     b.ToTable("SystemRecords", null, t =>
                         {
                             t.HasCheckConstraint("CK_SystemRecords_Name_NotBlank", "length(btrim(\"Name\")) > 0");
+                        });
+                });
+
+            modelBuilder.Entity("SecurityPolicy.Domain.Evaluation.EvaluationCase", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Category")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<Guid>("DatasetId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Expected")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.PrimitiveCollection<Guid[]>("ExpectedDocumentIds")
+                        .IsRequired()
+                        .HasColumnType("uuid[]");
+
+                    b.PrimitiveCollection<string[]>("ForbiddenTerms")
+                        .IsRequired()
+                        .HasColumnType("text[]");
+
+                    b.Property<string>("Language")
+                        .HasMaxLength(5)
+                        .HasColumnType("character varying(5)");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<int>("Ordinal")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Question")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.PrimitiveCollection<string[]>("RequiredTerms")
+                        .IsRequired()
+                        .HasColumnType("text[]");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DatasetId", "Ordinal")
+                        .IsUnique();
+
+                    b.ToTable("EvaluationCases", (string)null);
+                });
+
+            modelBuilder.Entity("SecurityPolicy.Domain.Evaluation.EvaluationDataset", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("DerivedFromId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<DateTimeOffset?>("LockedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<string>("Purpose")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedByUserId");
+
+                    b.HasIndex("DerivedFromId");
+
+                    b.HasIndex("Name", "Version")
+                        .IsUnique();
+
+                    b.ToTable("EvaluationDatasets", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_EvaluationDatasets_Version", "\"Version\" >= 1");
+                        });
+                });
+
+            modelBuilder.Entity("SecurityPolicy.Domain.Evaluation.EvaluationResult", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ActualStatus")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<string>("Answer")
+                        .HasMaxLength(8000)
+                        .HasColumnType("character varying(8000)");
+
+                    b.Property<Guid>("CaseId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("CitationCount")
+                        .HasColumnType("integer");
+
+                    b.Property<double?>("CitationPrecision")
+                        .HasColumnType("double precision");
+
+                    b.PrimitiveCollection<Guid[]>("CitedDocumentIds")
+                        .IsRequired()
+                        .HasColumnType("uuid[]");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Error")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<int>("ForbiddenTermsFound")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("HumanNotes")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<string>("HumanVerdict")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<int>("LatencyMilliseconds")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Ordinal")
+                        .HasColumnType("integer");
+
+                    b.Property<bool?>("OutcomeCorrect")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("RequiredTermsFound")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("RequiredTermsTotal")
+                        .HasColumnType("integer");
+
+                    b.Property<bool?>("RetrievalHit")
+                        .HasColumnType("boolean");
+
+                    b.PrimitiveCollection<Guid[]>("RetrievedDocumentIds")
+                        .IsRequired()
+                        .HasColumnType("uuid[]");
+
+                    b.Property<DateTimeOffset?>("ReviewedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("ReviewedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("RunId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Verdict")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CaseId");
+
+                    b.HasIndex("RunId", "CaseId")
+                        .IsUnique();
+
+                    b.HasIndex("RunId", "Ordinal");
+
+                    b.ToTable("EvaluationResults", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_EvaluationResults_Precision", "\"CitationPrecision\" IS NULL OR (\"CitationPrecision\" >= 0 AND \"CitationPrecision\" <= 1)");
+
+                            t.HasCheckConstraint("CK_EvaluationResults_Terms", "\"RequiredTermsFound\" >= 0 AND \"RequiredTermsFound\" <= \"RequiredTermsTotal\" AND \"ForbiddenTermsFound\" >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("SecurityPolicy.Domain.Evaluation.EvaluationRun", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("CancellationRequested")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTimeOffset?>("CompletedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("CompletedCases")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Configuration")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("DatasetId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("EmbeddingSpace")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("FailureMessage")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("GenerationModel")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("Label")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("PipelineVersion")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<Guid>("RequestedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("ScopeDocumentCount")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset?>("StartedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<int>("TotalCases")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DatasetId");
+
+                    b.HasIndex("RequestedByUserId");
+
+                    b.HasIndex("Status", "CreatedAtUtc");
+
+                    b.ToTable("EvaluationRuns", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_EvaluationRuns_Progress", "\"CompletedCases\" >= 0 AND \"CompletedCases\" <= \"TotalCases\"");
                         });
                 });
 
@@ -973,6 +1286,54 @@ namespace SecurityPolicy.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("SecurityPolicy.Domain.Identity.MfaLoginChallenge", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("CompletedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("ExpiresAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("FailedAttempts")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("SecurityStamp")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ExpiresAtUtc");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique();
+
+                    b.HasIndex("UserId", "CreatedAtUtc");
+
+                    b.ToTable("MfaLoginChallenges", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_MfaLoginChallenges_Attempts", "\"FailedAttempts\" BETWEEN 0 AND 5");
+
+                            t.HasCheckConstraint("CK_MfaLoginChallenges_TokenHash", "\"TokenHash\" ~ '^[0-9a-f]{64}$'");
+                        });
+                });
+
             modelBuilder.Entity("SecurityPolicy.Domain.Identity.UserSession", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1017,6 +1378,82 @@ namespace SecurityPolicy.Infrastructure.Persistence.Migrations
                     b.ToTable("UserSessions", null, t =>
                         {
                             t.HasCheckConstraint("CK_UserSessions_TokenHash_Length", "octet_length(\"TokenHash\") = 32");
+                        });
+                });
+
+            modelBuilder.Entity("SecurityPolicy.Domain.Notifications.Notification", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AggregationKey")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<int>("Count")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("DocumentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("ReadAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<DateTimeOffset>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DocumentId");
+
+                    b.HasIndex("UserId", "AggregationKey")
+                        .IsUnique()
+                        .HasDatabaseName("IX_Notifications_UnreadPerKey")
+                        .HasFilter("\"ReadAtUtc\" IS NULL");
+
+                    b.HasIndex("UserId", "UpdatedAtUtc");
+
+                    b.ToTable("Notifications", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Notifications_Count", "\"Count\" >= 1");
+                        });
+                });
+
+            modelBuilder.Entity("SecurityPolicy.Domain.Notifications.NotificationPreference", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Category")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<bool>("Email")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("InApp")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTimeOffset>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("UserId", "Category");
+
+                    b.ToTable("NotificationPreferences", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_NotificationPreferences_SecurityInApp", "\"Category\" <> 'Security' OR \"InApp\"");
                         });
                 });
 
@@ -1589,6 +2026,21 @@ namespace SecurityPolicy.Infrastructure.Persistence.Migrations
                     b.Navigation("CurrentVersion");
                 });
 
+            modelBuilder.Entity("SecurityPolicy.Domain.Documents.DocumentBookmark", b =>
+                {
+                    b.HasOne("SecurityPolicy.Domain.Documents.Document", null)
+                        .WithMany()
+                        .HasForeignKey("DocumentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SecurityPolicy.Domain.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("SecurityPolicy.Domain.Documents.DocumentPermission", b =>
                 {
                     b.HasOne("SecurityPolicy.Domain.Documents.Document", null)
@@ -1629,7 +2081,92 @@ namespace SecurityPolicy.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("SecurityPolicy.Domain.Evaluation.EvaluationCase", b =>
+                {
+                    b.HasOne("SecurityPolicy.Domain.Evaluation.EvaluationDataset", null)
+                        .WithMany("Cases")
+                        .HasForeignKey("DatasetId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("SecurityPolicy.Domain.Evaluation.EvaluationDataset", b =>
+                {
+                    b.HasOne("SecurityPolicy.Domain.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SecurityPolicy.Domain.Evaluation.EvaluationDataset", null)
+                        .WithMany()
+                        .HasForeignKey("DerivedFromId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("SecurityPolicy.Domain.Evaluation.EvaluationResult", b =>
+                {
+                    b.HasOne("SecurityPolicy.Domain.Evaluation.EvaluationCase", null)
+                        .WithMany()
+                        .HasForeignKey("CaseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SecurityPolicy.Domain.Evaluation.EvaluationRun", null)
+                        .WithMany()
+                        .HasForeignKey("RunId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("SecurityPolicy.Domain.Evaluation.EvaluationRun", b =>
+                {
+                    b.HasOne("SecurityPolicy.Domain.Evaluation.EvaluationDataset", null)
+                        .WithMany()
+                        .HasForeignKey("DatasetId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SecurityPolicy.Domain.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("RequestedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("SecurityPolicy.Domain.Identity.MfaLoginChallenge", b =>
+                {
+                    b.HasOne("SecurityPolicy.Domain.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("SecurityPolicy.Domain.Identity.UserSession", b =>
+                {
+                    b.HasOne("SecurityPolicy.Domain.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("SecurityPolicy.Domain.Notifications.Notification", b =>
+                {
+                    b.HasOne("SecurityPolicy.Domain.Documents.Document", null)
+                        .WithMany()
+                        .HasForeignKey("DocumentId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("SecurityPolicy.Domain.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("SecurityPolicy.Domain.Notifications.NotificationPreference", b =>
                 {
                     b.HasOne("SecurityPolicy.Domain.Identity.ApplicationUser", null)
                         .WithMany()
@@ -1688,6 +2225,11 @@ namespace SecurityPolicy.Infrastructure.Persistence.Migrations
                     b.Navigation("Permissions");
 
                     b.Navigation("Versions");
+                });
+
+            modelBuilder.Entity("SecurityPolicy.Domain.Evaluation.EvaluationDataset", b =>
+                {
+                    b.Navigation("Cases");
                 });
 #pragma warning restore 612, 618
         }

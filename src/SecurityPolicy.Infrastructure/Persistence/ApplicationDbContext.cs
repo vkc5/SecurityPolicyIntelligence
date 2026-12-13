@@ -33,6 +33,14 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
     public DbSet<Conversation> Conversations => Set<Conversation>();
     public DbSet<ConversationMessage> ConversationMessages => Set<ConversationMessage>();
     public DbSet<MessageCitation> MessageCitations => Set<MessageCitation>();
+    public DbSet<DocumentBookmark> DocumentBookmarks => Set<DocumentBookmark>();
+    public DbSet<Domain.Notifications.Notification> Notifications => Set<Domain.Notifications.Notification>();
+    public DbSet<Domain.Notifications.NotificationPreference> NotificationPreferences => Set<Domain.Notifications.NotificationPreference>();
+    public DbSet<MfaLoginChallenge> MfaLoginChallenges => Set<MfaLoginChallenge>();
+    public DbSet<Domain.Evaluation.EvaluationDataset> EvaluationDatasets => Set<Domain.Evaluation.EvaluationDataset>();
+    public DbSet<Domain.Evaluation.EvaluationCase> EvaluationCases => Set<Domain.Evaluation.EvaluationCase>();
+    public DbSet<Domain.Evaluation.EvaluationRun> EvaluationRuns => Set<Domain.Evaluation.EvaluationRun>();
+    public DbSet<Domain.Evaluation.EvaluationResult> EvaluationResults => Set<Domain.Evaluation.EvaluationResult>();
 
     public async Task AcquireAdministratorChangeLockAsync(CancellationToken cancellationToken)
     {

@@ -1,0 +1,28 @@
+@model EvaluationMetricsResponse
+@{
+    string Value(EvaluationMetricResponse m) => m.Value is { } v ? (m.Unit == "ratio" ? v.ToString("P1", System.Globalization.CultureInfo.InvariantCulture) : v.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)) : "Not applicable";
+}
+<div class="table-wrap">
+    <table class="data-table metric-table">
+        <caption class="visually-hidden">Evaluation metrics with definitions and denominators</caption>
+        <thead><tr><th scope="col">Metric</th><th scope="col" class="num">Value</th><th scope="col" class="num">Based on</th><th scope="col">Definition</th></tr></thead>
+        <tbody>
+            @foreach (var source in new[] { "Automated", "Human" })
+            {
+                <tr><th scope="rowgroup" colspan="4">@(source == "Automated" ? "Automated (deterministic rules, no AI grading)" : $"Human review ({Model.Reviewed} of {Model.Results} results reviewed)")</th></tr>
+                @foreach (var m in Model.Metrics.Where(m => m.Source == source))
+                {
+                    <tr>
+                        <td>@m.Name</td>
+                        <td class="num"><strong>@Value(m)</strong></td>
+                        <td class="num">@(m.Numerator is { } n ? $"{n:0.##} / {m.Denominator}" : $"{m.Denominator} answers")</td>
+                        <td class="small">@m.Definition</td>
+                    </tr>
+                }
+            }
+            <tr><th scope="rowgroup" colspan="4">Latency (questions without an error)</th></tr>
+            <tr><td>Median</td><td class="num">@(Model.LatencyMedianMs is { } med ? $"{med:N0} ms" : "Not applicable")</td><td></td><td class="small">Time to answer one question, including retrieval and generation.</td></tr>
+            <tr><td>95th percentile</td><td class="num">@(Model.LatencyP95Ms is { } p95 ? $"{p95:N0} ms" : "Not applicable")</td><td></td><td class="small">95% of questions were answered within this time.</td></tr>
+        </tbody>
+    </table>
+</div>

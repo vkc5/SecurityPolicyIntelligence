@@ -29,7 +29,10 @@
                 <div class="nav-section"><span class="nav-label">Workspace</span></div>
                 <a class="@Active("", "Dashboard")" aria-current="@Current("", "Dashboard")" asp-area="" asp-controller="Dashboard" asp-action="Index">@Html.Icon("dashboard") <span class="nav-label">Dashboard</span></a>
                 <a class="@Active("", "Documents")" aria-current="@Current("", "Documents")" asp-area="" asp-controller="Documents" asp-action="Index">@Html.Icon("file") <span class="nav-label">Document library</span></a>
+                <a class="@Active("", "Search")" aria-current="@Current("", "Search")" asp-area="" asp-controller="Search" asp-action="Index">@Html.Icon("search") <span class="nav-label">Search</span></a>
+                <a class="@Active("", "Bookmarks")" aria-current="@Current("", "Bookmarks")" asp-area="" asp-controller="Bookmarks" asp-action="Index">@Html.Icon("bookmark") <span class="nav-label">Saved documents</span></a>
                 <a class="@Active("", "Assistant")" aria-current="@Current("", "Assistant")" asp-area="" asp-controller="Assistant" asp-action="Index">@Html.Icon("chat") <span class="nav-label">AI Assistant</span></a>
+                <a class="@Active("", "Notifications")" aria-current="@Current("", "Notifications")" asp-area="" asp-controller="Notifications" asp-action="Index">@Html.Icon("bell") <span class="nav-label">Notifications</span></a>
                 <a class="@Active("", "Profile")" aria-current="@Current("", "Profile")" asp-area="" asp-controller="Profile" asp-action="Index">@Html.Icon("user") <span class="nav-label">My profile</span></a>
                 @if (isAdmin)
                 {
@@ -38,6 +41,7 @@
                     <a class="@Active("Admin", "Documents")" aria-current="@Current("Admin", "Documents")" asp-area="Admin" asp-controller="Documents" asp-action="Index">@Html.Icon("layers") <span class="nav-label">Document management</span></a>
                     <a class="@Active("Admin", "Processing")" aria-current="@Current("Admin", "Processing")" asp-area="Admin" asp-controller="Processing" asp-action="Index">@Html.Icon("cpu") <span class="nav-label">Document processing</span></a>
                     <a class="@Active("Admin", "Ai")" aria-current="@Current("Admin", "Ai")" asp-area="Admin" asp-controller="Ai" asp-action="Index">@Html.Icon("activity") <span class="nav-label">AI and indexing</span></a>
+                    <a class="@Active("Admin", "Evaluation")" aria-current="@Current("Admin", "Evaluation")" asp-area="Admin" asp-controller="Evaluation" asp-action="Index">@Html.Icon("chart") <span class="nav-label">AI evaluation</span></a>
                     <a class="@Active("Admin", "Categories")" aria-current="@Current("Admin", "Categories")" asp-area="Admin" asp-controller="Categories" asp-action="Index">@Html.Icon("folder") <span class="nav-label">Categories</span></a>
                     <a class="@Active("Admin", "Audit")" aria-current="@Current("Admin", "Audit")" asp-area="Admin" asp-controller="Audit" asp-action="Index">@Html.Icon("audit") <span class="nav-label">Audit logs</span></a>
                     <a class="@Active("Admin", "Email")" aria-current="@Current("Admin", "Email")" asp-area="Admin" asp-controller="Email" asp-action="Index">@Html.Icon("mail") <span class="nav-label">Email diagnostics</span></a>
@@ -52,6 +56,7 @@
 
         <div class="main">
             <header class="topbar">
+                <vc:notification-bell />
                 <div class="user-menu">
                     <button type="button" class="user-menu-button" data-dropdown aria-controls="user-menu" aria-expanded="false" aria-haspopup="true">
                         <span class="avatar" aria-hidden="true">@UiHelpers.Initials(name)</span>

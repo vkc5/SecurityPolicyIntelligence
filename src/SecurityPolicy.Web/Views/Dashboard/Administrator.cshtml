@@ -60,6 +60,102 @@
     </section>
 }
 
+@if (s.Details is { } x)
+{
+    <section class="grid grid-stats mt-6" aria-label="Repository, users and AI figures">
+        <a class="stat-card" asp-area="Admin" asp-controller="Documents" asp-action="Index">
+            <div><div class="stat-label">Document versions</div><div class="stat-value">@x.DocumentVersions</div><div class="stat-hint">All uploaded versions (@s.TotalDocuments documents)</div></div>
+            <span class="stat-icon">@Html.Icon("layers")</span>
+        </a>
+        <a class="stat-card" asp-area="Admin" asp-controller="Documents" asp-action="Index" asp-route-classification="Restricted">
+            <div><div class="stat-label">Restricted documents</div><div class="stat-value">@x.RestrictedDocuments</div><div class="stat-hint">Active · @x.ConfidentialDocuments confidential</div></div>
+            <span class="stat-icon">@Html.Icon("lock")</span>
+        </a>
+        <a class="stat-card" asp-area="Admin" asp-controller="Users" asp-action="Index">
+            <div><div class="stat-label">Two-factor authentication</div><div class="stat-value">@x.UsersWithMfa</div><div class="stat-hint">of @s.TotalUsers users · @x.Administrators administrators · @x.Employees employees</div></div>
+            <span class="stat-icon">@Html.Icon("shield")</span>
+        </a>
+        <a class="stat-card" asp-area="Admin" asp-controller="Processing" asp-action="Index">
+            <div><div class="stat-label">OCR</div><div class="stat-value">@x.VersionsWithOcr</div><div class="stat-hint">Current results using OCR · @x.OcrPartialOrFailed partial or failed</div></div>
+            <span class="stat-icon">@Html.Icon("text")</span>
+        </a>
+        <a class="stat-card" asp-area="Admin" asp-controller="Ai" asp-action="Index">
+            <div><div class="stat-label">Indexed versions</div><div class="stat-value">@x.IndexedVersions</div><div class="stat-hint">@x.IndexingPending queued · @x.IndexingFailed failed indexing jobs</div></div>
+            <span class="stat-icon">@Html.Icon("activity")</span>
+        </a>
+    </section>
+
+    <div class="grid grid-2 mt-6">
+        <section class="card" aria-labelledby="uploaded-heading">
+            <div class="card-header"><h2 id="uploaded-heading">Recently uploaded versions</h2></div>
+            <partial name="_DashboardDocuments" model="@((x.RecentlyUploaded, "Uploaded", "No uploads yet", "Uploaded versions will appear here."))" />
+        </section>
+        <section class="card" aria-labelledby="updated-heading">
+            <div class="card-header"><h2 id="updated-heading">Recently updated documents</h2></div>
+            <partial name="_DashboardDocuments" model="@((x.RecentlyUpdated, "Updated", "No documents yet", "Documents will appear here."))" />
+        </section>
+
+        <section class="card" aria-labelledby="ai-heading">
+            <div class="card-header">
+                <h2 id="ai-heading">AI overview</h2>
+                <a class="btn btn-ghost btn-sm" asp-area="Admin" asp-controller="Evaluation" asp-action="Index">AI evaluation @Html.Icon("chevron-right", "icon-sm")</a>
+            </div>
+            <div class="card-body">
+                <dl class="dl">
+                    <dt>AI features</dt>
+                    <dd>@(x.AiEnabled ? Html.Badge("Active", "Enabled in configuration") : Html.Badge("NotConfigured", "Disabled"))</dd>
+                    @if (x.AiEnabled)
+                    {
+                        <dt>Answer model</dt>
+                        <dd><code>@x.GenerationModel</code></dd>
+                        <dt>Embedding model</dt>
+                        <dd><code>@x.EmbeddingModel</code></dd>
+                    }
+                    <dt>Assistant replies (7 days)</dt>
+                    <dd>@x.AnswersLast7Days</dd>
+                    <dt>Evaluation datasets</dt>
+                    <dd>@x.EvaluationDatasets</dd>
+                    <dt>Latest evaluation run</dt>
+                    <dd>
+                        @if (x.LatestEvaluationRun is { } run)
+                        {
+                            <a asp-area="Admin" asp-controller="Evaluation" asp-action="Run" asp-route-id="@run.Id">@run.DatasetName v@(run.DatasetVersion)@(run.Label is null ? string.Empty : $" · {run.Label}")</a>
+                            @Html.Badge(run.Status) <span class="xsmall muted">@run.CompletedCases/@run.TotalCases · @Html.Utc(run.CreatedAtUtc)</span>
+                        }
+                        else
+                        {
+                            <span class="muted">No runs yet</span>
+                        }
+                    </dd>
+                </dl>
+                <p class="form-hint mt-4">“Enabled” describes the configuration only; this page does not check whether the model server is running. See AI and indexing for a live check.</p>
+            </div>
+        </section>
+
+        <section class="card" aria-labelledby="events-heading">
+            <div class="card-header">
+                <h2 id="events-heading">Security events (7 days)</h2>
+                <a class="btn btn-ghost btn-sm" asp-area="Admin" asp-controller="Audit" asp-action="Index">Audit log @Html.Icon("chevron-right", "icon-sm")</a>
+            </div>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <caption class="visually-hidden">Security event counts in the last seven days</caption>
+                    <thead><tr><th scope="col">Event</th><th scope="col" class="num">Count</th></tr></thead>
+                    <tbody>
+                        @foreach (var e in x.SecurityEventsLast7Days)
+                        {
+                            <tr>
+                                <td><a asp-area="Admin" asp-controller="Audit" asp-action="Index" asp-route-action="@e.Name"><code>@e.Name</code></a></td>
+                                <td class="num">@e.Count</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+}
+
 <div class="grid grid-main mt-6">
     <section class="card" aria-labelledby="activity-heading">
         <div class="card-header">
@@ -100,6 +196,8 @@
                 <a class="quick-link" asp-area="Admin" asp-controller="Documents" asp-action="Index">@Html.Icon("layers") Manage documents</a>
                 <a class="quick-link" asp-area="Admin" asp-controller="Processing" asp-action="Index">@Html.Icon("cpu") Document processing</a>
                 <a class="quick-link" asp-area="Admin" asp-controller="Categories" asp-action="Index">@Html.Icon("folder") Document categories</a>
+                <a class="quick-link" asp-area="Admin" asp-controller="Evaluation" asp-action="Index">@Html.Icon("chart") AI evaluation</a>
+                <a class="quick-link" asp-area="" asp-controller="Search" asp-action="Index">@Html.Icon("search") Search</a>
                 <a class="quick-link" asp-area="Admin" asp-controller="Email" asp-action="Index">@Html.Icon("mail") Email diagnostics</a>
                 <a class="quick-link" asp-area="" asp-controller="Documents" asp-action="Index">@Html.Icon("file") Document library</a>
             </div>

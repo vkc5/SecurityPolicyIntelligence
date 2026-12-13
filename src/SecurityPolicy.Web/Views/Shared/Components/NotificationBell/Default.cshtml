@@ -1,0 +1,12 @@
+@model int?
+@{
+    int count = Model ?? 0;
+    string label = count == 0 ? "Notifications, none unread" : count == 1 ? "Notifications, 1 unread" : $"Notifications, {(count > 99 ? "more than 99" : count.ToString())} unread";
+}
+<a class="notification-bell" asp-area="" asp-controller="Notifications" asp-action="Index" aria-label="@label" title="@label">
+    @Html.Icon("bell")
+    @if (count > 0)
+    {
+        <span class="notification-count" aria-hidden="true">@(count > 99 ? "99+" : count.ToString())</span>
+    }
+</a>

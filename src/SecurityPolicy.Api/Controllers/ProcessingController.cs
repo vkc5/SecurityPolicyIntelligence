@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using SecurityPolicy.Api.Extensions;
 using SecurityPolicy.Api.Security;
 using SecurityPolicy.Application.Processing;
@@ -51,18 +52,21 @@ public sealed class ProcessingController(IProcessingService processing) : Contro
         this.ToActionResult(await processing.GetJobAsync(jobId, cancellationToken));
 
     /// <summary>Schedules a version that has never been processed.</summary>
+    [EnableRateLimiting(RateLimitPolicies.Operations)]
     [HttpPost("versions/{versionId:guid}/schedule")]
     [ProducesResponseType<ProcessingJobResponse>(StatusCodes.Status202Accepted)]
     public Task<ActionResult<ProcessingJobResponse>> Schedule(Guid versionId, CancellationToken cancellationToken) =>
         RequestAsync(versionId, ProcessingTrigger.Schedule, cancellationToken);
 
     /// <summary>Creates a new job (next generation) after a failed or cancelled job.</summary>
+    [EnableRateLimiting(RateLimitPolicies.Operations)]
     [HttpPost("versions/{versionId:guid}/retry")]
     [ProducesResponseType<ProcessingJobResponse>(StatusCodes.Status202Accepted)]
     public Task<ActionResult<ProcessingJobResponse>> Retry(Guid versionId, CancellationToken cancellationToken) =>
         RequestAsync(versionId, ProcessingTrigger.Retry, cancellationToken);
 
     /// <summary>Creates a new generation for a completed (or OCR-required) version; the current result stays active until it succeeds.</summary>
+    [EnableRateLimiting(RateLimitPolicies.Operations)]
     [HttpPost("versions/{versionId:guid}/reprocess")]
     [ProducesResponseType<ProcessingJobResponse>(StatusCodes.Status202Accepted)]
     public Task<ActionResult<ProcessingJobResponse>> Reprocess(Guid versionId, CancellationToken cancellationToken) =>
@@ -78,6 +82,7 @@ public sealed class ProcessingController(IProcessingService processing) : Contro
         this.ToActionResult(await processing.GetBackfillPreviewAsync(cancellationToken));
 
     /// <summary>Schedules a bounded batch of existing, never-processed versions of active documents.</summary>
+    [EnableRateLimiting(RateLimitPolicies.Operations)]
     [HttpPost("backfill")]
     public async Task<ActionResult<BackfillResponse>> Backfill(BackfillRequest request, CancellationToken cancellationToken) =>
         this.ToActionResult(await processing.BackfillAsync(request, cancellationToken));

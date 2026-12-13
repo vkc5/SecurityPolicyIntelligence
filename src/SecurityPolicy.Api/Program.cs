@@ -142,6 +142,8 @@ public partial class Program
             await next(context);
         });
         app.UseHttpsRedirection();
+        app.UseRouting();
+        app.UseRequestBodyLimits();
         app.UseAuthentication();
         app.UseRateLimiter();
         app.UseAuthorization();
@@ -169,6 +171,10 @@ public partial class Program
         int resetPermits = limits.GetValue("PasswordResetPermitsPer15Minutes", 5);
         int tokenPermits = limits.GetValue("AccountTokenPermitsPer15Minutes", 20);
         int assistantPermits = builder.Configuration.GetValue("Ai:Assistant:RequestsPerMinutePerUser", 6);
+        int mfaPermits = limits.GetValue("MfaPermitsPer5Minutes", 10);
+        int searchPermits = limits.GetValue("SearchPermitsPerMinute", 30);
+        int operationPermits = limits.GetValue("DocumentOperationPermitsPerMinute", 20);
+        int evaluationPermits = limits.GetValue("EvaluationPermitsPer10Minutes", 10);
 
         builder.Services.AddRateLimiter(options =>
         {
@@ -180,6 +186,11 @@ public partial class Program
             options.AddPolicy(RateLimitPolicies.Assistant, context => RateLimitPartition.GetFixedWindowLimiter(
                 "user:" + (context.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? context.Connection.RemoteIpAddress?.ToString() ?? "unknown"),
                 _ => new FixedWindowRateLimiterOptions { PermitLimit = assistantPermits, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
+            // Phase 5. MFA: per user when signed in, otherwise per address (the sign-in second step is anonymous).
+            options.AddPolicy(RateLimitPolicies.Mfa, context => UserPartition(context, "mfa", mfaPermits, TimeSpan.FromMinutes(5)));
+            options.AddPolicy(RateLimitPolicies.Search, context => UserPartition(context, "search", searchPermits, TimeSpan.FromMinutes(1)));
+            options.AddPolicy(RateLimitPolicies.Operations, context => UserPartition(context, "operations", operationPermits, TimeSpan.FromMinutes(1)));
+            options.AddPolicy(RateLimitPolicies.Evaluation, context => UserPartition(context, "evaluation", evaluationPermits, TimeSpan.FromMinutes(10)));
             options.OnRejected = async (context, cancellationToken) =>
             {
                 if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out TimeSpan retryAfter))
@@ -196,6 +207,13 @@ public partial class Program
             };
         });
     }
+
+    private static RateLimitPartition<string> UserPartition(HttpContext context, string name, int permits, TimeSpan window) =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            name + ":" + (context.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value is { } user
+                ? "user:" + user
+                : "ip:" + (context.Connection.RemoteIpAddress?.ToString() ?? "unknown")),
+            _ => new FixedWindowRateLimiterOptions { PermitLimit = permits, Window = window, QueueLimit = 0 });
 
     private static RateLimitPartition<string> Partition(HttpContext context, int permits, TimeSpan window) =>
         RateLimitPartition.GetFixedWindowLimiter(

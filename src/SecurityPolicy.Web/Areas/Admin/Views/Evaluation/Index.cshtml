@@ -1,0 +1,85 @@
+@model EvaluationHomeViewModel
+@{
+    ViewData["Title"] = "AI evaluation";
+    ViewData["Breadcrumbs"] = QueryUrls.Crumbs(("Dashboard", "/Dashboard"), ("AI evaluation", null));
+}
+<header class="page-header">
+    <div>
+        <h1>AI evaluation</h1>
+        <p>Measure the assistant against fixed question sets. Runs use the same pipeline as employees, with your access, and are never stored as conversations.</p>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-primary" asp-action="CreateDataset">@Html.Icon("plus") New dataset</a>
+    </div>
+</header>
+<partial name="_Tabs" model="@("Index")" />
+
+<section class="card mb-4" aria-labelledby="datasets-heading">
+    <div class="card-header"><h2 id="datasets-heading">Datasets</h2></div>
+    @if (Model.Datasets.Count == 0)
+    {
+        <partial name="_EmptyState" model="@(new EmptyStateModel("chart", "No datasets yet", "Create a dataset of questions with the expected outcome and source documents.", "New dataset", Url.Action("CreateDataset")))" />
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="data-table">
+                <caption class="visually-hidden">Evaluation datasets</caption>
+                <thead><tr><th scope="col">Dataset</th><th scope="col">Purpose</th><th scope="col" class="num">Questions</th><th scope="col" class="num">Runs</th><th scope="col">Created</th><th scope="col">Start a run</th></tr></thead>
+                <tbody>
+                    @foreach (var d in Model.Datasets)
+                    {
+                        <tr>
+                            <td><a asp-action="Dataset" asp-route-id="@d.Id">@d.Name</a> <span class="xsmall muted">v@(d.Version)@(d.Locked ? " · locked" : string.Empty)</span></td>
+                            <td>@Html.Badge(d.Purpose)</td>
+                            <td class="num">@d.CaseCount</td>
+                            <td class="num">@d.RunCount</td>
+                            <td class="nowrap">@Html.UtcDate(d.CreatedAtUtc) <span class="xsmall muted d-block">@d.CreatedByName</span></td>
+                            <td>
+                                <form method="post" asp-action="StartRun" class="row-flex" data-loading>
+                                    <input type="hidden" name="datasetId" value="@d.Id" />
+                                    <label class="visually-hidden" for="label-@d.Id">Run label for @d.Name</label>
+                                    <input class="form-control form-control-sm" id="label-@d.Id" name="label" maxlength="100" placeholder="Label (optional)" />
+                                    <button type="submit" class="btn btn-outline btn-sm" data-loading-text="Queuing…">Run</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <p class="form-hint card-body mb-0">A dataset is locked once it has been run, so results stay comparable. To change questions, create a new version from the dataset page.</p>
+    }
+</section>
+
+<section class="card" aria-labelledby="runs-heading">
+    <div class="card-header"><h2 id="runs-heading">Runs</h2></div>
+    @if (Model.Runs.Items.Count == 0)
+    {
+        <partial name="_EmptyState" model="@(new EmptyStateModel("activity", "No runs yet", "Start a run from a dataset above. No scores are shown until a run has results."))" />
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="data-table">
+                <caption class="visually-hidden">Evaluation runs</caption>
+                <thead><tr><th scope="col">Run</th><th scope="col">Status</th><th scope="col">Progress</th><th scope="col" class="num">Automated pass rate</th><th scope="col">Model</th><th scope="col">Requested</th></tr></thead>
+                <tbody>
+                    @foreach (var r in Model.Runs.Items)
+                    {
+                        var pass = r.Metrics?.Metrics.FirstOrDefault(m => m.Name == "Automated pass rate");
+                        <tr>
+                            <td><a asp-action="Run" asp-route-id="@r.Id">@r.DatasetName v@(r.DatasetVersion)</a>@if (r.Label is not null) { <span class="xsmall muted d-block">@r.Label</span> }</td>
+                            <td>@Html.Badge(r.Status)</td>
+                            <td>@r.CompletedCases / @r.TotalCases</td>
+                            <td class="num">@(pass?.Value is { } v ? v.ToString("P1", System.Globalization.CultureInfo.InvariantCulture) : "—")</td>
+                            <td><code>@(r.GenerationModel ?? "—")</code></td>
+                            <td class="nowrap">@Html.Utc(r.CreatedAtUtc)<span class="xsmall muted d-block">@r.RequestedByName</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+<partial name="_Pagination" model="@Context.Request.Pager(Model.Runs)" />

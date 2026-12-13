@@ -96,6 +96,12 @@ internal sealed class DocumentDeletionService(
             await db.ProcessingResults.Where(r => r.DocumentId == id).ExecuteDeleteAsync(cancellationToken);
             await db.ProcessingJobs.Where(j => j.DocumentId == id).ExecuteDeleteAsync(cancellationToken);
             await db.DocumentPermissions.Where(p => p.DocumentId == id).ExecuteDeleteAsync(cancellationToken);
+            // Phase 5: personal references to the document (bookmarks, notifications) go with it.
+            await db.DocumentBookmarks.Where(b => b.DocumentId == id).ExecuteDeleteAsync(cancellationToken);
+            await db.Notifications.Where(n => n.DocumentId == id).ExecuteDeleteAsync(cancellationToken);
+            // Evaluation answers that cited the document may contain its text: the text is removed, the scores stay.
+            await db.EvaluationResults.Where(r => r.CitedDocumentIds.Contains(id))
+                .ExecuteUpdateAsync(s => s.SetProperty(r => r.Answer, "[Removed: a cited document was permanently deleted.]"), cancellationToken);
             await db.Documents.Where(d => d.Id == id).ExecuteUpdateAsync(s => s.SetProperty(d => d.CurrentVersionId, (Guid?)null), cancellationToken);
             await db.DocumentVersions.Where(v => v.DocumentId == id).ExecuteDeleteAsync(cancellationToken);
             await db.Documents.Where(d => d.Id == id).ExecuteDeleteAsync(cancellationToken);

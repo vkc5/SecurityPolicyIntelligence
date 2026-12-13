@@ -15,7 +15,7 @@ with a local AI model, using only documents they may read, with verifiable citat
 | 3 | Document processing: durable PostgreSQL job queue and background worker, PDF (PdfPig) and DOCX (Open XML SDK) extraction, normalization, structure-aware chunking with citation metadata, version-aware generations, retry/recovery/backfill, administrator processing pages | Implemented and verified 2026-11-29 — see [Phase 3 verification](docs/development/phase-3-verification.md); refined 2026-12-01 (pipeline 2.0: PDF titles/levels, page furniture, right-to-left text, Word numbering, table headers, footnotes, section-aware chunking, multi-section citations) — see [Phase 3 refinement](docs/development/phase-3-refinement.md); pipeline 2.1 — see [production readiness](docs/development/phase-3-production-readiness.md), [benchmark](docs/development/document-processing-benchmark.md) |
 | 4 | Local AI (Ollama: BGE-M3 embeddings, gemma4:e4b generation), pgvector, durable embedding indexing, hybrid retrieval (semantic + full-text + exact identifiers), grounded structured answers with server-validated citations, conversations, AI Assistant and AI administration pages, retrieval evaluation | Implemented 2026-12-01, awaiting owner acceptance — see [Phase 4 handover](docs/development/phase-4-handover.md), [evaluation](docs/development/phase-4-retrieval-evaluation.md), [verification](docs/development/phase-4-verification.md). Live-database migration is an owner step |
 | 4 final | Publication identifiers (metadata, search, retrieval, validation), local OCR for scanned PDF pages (Tesseract in a separate worker process), attribution of external publications, pipeline `spi-pipeline-3.0` | Implemented 2026-12-03, rehearsed on a disposable database copy; migration, reprocessing and acceptance are owner steps — see [Phase 4 final handover](docs/development/phase-4-final-handover.md) |
-| 5+ | Further hardening | **Not started** |
+| 5 | Security hardening (request limits, rate limits, headers, local malware-scanning integration — scanner not deployed), optional TOTP MFA, version comparison with optional AI summary, advanced search, notifications, bookmarks, employee and administrator dashboards, administrator AI evaluation and analytics | Implemented 2026-12-04, migration rehearsed (not applied); **not accepted** — see [Phase 5 handover](docs/development/phase-5-handover.md). 5.4, 5.6, 5.13–5.15 deferred |
 
 Real Gmail authentication and delivery are **unverified** until you configure your App Password and confirm a test
 email in your inbox.
@@ -142,6 +142,7 @@ and are listed in the OpenAPI document.
 | Processing (admin) | `GET processing/summary`, `GET processing/versions` (search, status, fileType, categoryId, scope, sort, paging), `GET processing/versions/{versionId}`, `/history`, `/preview`, `/blocks`, `/chunks` (`?generation=`), `GET processing/documents/{documentId}`, `GET processing/jobs/{jobId}`, `POST processing/versions/{versionId}/schedule`, `/retry`, `/reprocess`, `POST processing/jobs/{jobId}/cancel`, `GET/POST processing/backfill` |
 | Audit (admin) | `GET audit-logs`, `GET audit-logs/actions` |
 | Email diagnostics (admin, Development) | `GET/POST email-diagnostics` |
+| Phase 5 | `POST auth/login/mfa`*, `profile/mfa/*`, `POST users/{id}/mfa/reset` (admin), `notifications/*`, `bookmarks`, `PUT/DELETE documents/{id}/bookmark`, `GET documents/{id}/compare`, `POST documents/{id}/compare/summary`, `GET search`, `admin/evaluation/*` (admin) — see [Phase 5 features](docs/development/phase-5-features.md). `POST auth/login` returns 202 with a challenge when MFA is on. Requests are limited to 1 MiB except uploads and dataset creation |
 
 ## Tests
 
@@ -155,7 +156,7 @@ dotnet test tests/SecurityPolicy.IntegrationTests --no-build --filter "Category=
 
 Database tests start one disposable `pgvector/pgvector:pg17-trixie` container (random name, password and loopback port), create a fresh
 database per test, never use the development database, send no real email (capturing fake sender) and remove only
-their own container. If Docker is not on the test host's PATH (e.g. a per-user Docker Desktop install with an IDE
+their own container (including its anonymous volume). If Docker is not on the test host's PATH (e.g. a per-user Docker Desktop install with an IDE
 started earlier), the CLI is resolved from the Docker Desktop install folder.
 
 ## Known limitations and production requirements
@@ -163,7 +164,7 @@ started earlier), the CLI is resolved from the Docker Desktop install folder.
 See [Phase 2 verification §P](docs/development/phase-2-verification.md), [Phase 3 verification §P](docs/development/phase-3-verification.md) and [AI security](docs/security/ai-security.md). Phase 4: small local models can still answer wrongly (evaluation 93.8 % pass), prompt-injection defences reduce but do not eliminate risk, HNSW recall above 50,000 vectors is unmeasured with real embeddings, no browser verification yet. Phase 3: OCR is detection only;
 PDF headings/reading order are heuristic; document parsers run in-process (isolate them in production); token counts
 are estimates. In short: supported .NET LTS upgrade;
-malware scanning is **not** implemented (required before accepting real uploads); single-instance in-memory MVC
-session store and email queue; email addresses are immutable; localhost email links; no MFA; Gmail delivery not yet
+malware scanning is **not active** (a local ClamAV integration exists but is disabled until the owner approves deploying a scanner — required before accepting real uploads); single-instance in-memory MVC
+session store and email queue; email addresses are immutable; localhost email links; MFA is optional (not enforced); Gmail delivery not yet
 verified; visual/browser review not yet performed; production secret management, TLS, least-privilege database roles,
 backups and monitoring. Only fictional or sanitized documents may be used in development.

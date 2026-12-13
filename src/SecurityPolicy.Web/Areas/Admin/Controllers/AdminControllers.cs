@@ -2,6 +2,7 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SecurityPolicy.Contracts.Administration;
+using SecurityPolicy.Contracts.Auth;
 using SecurityPolicy.Contracts.Common;
 using SecurityPolicy.Contracts.Documents;
 using SecurityPolicy.Contracts.Users;
@@ -149,6 +150,22 @@ public sealed class UsersController(PortalApiClient api) : AdminController
         var result = await api.SendPasswordResetAsync(id, cancellationToken);
         if (!result.Succeeded) { return Failed(result.Problem!, nameof(Details), new { id }); }
         this.EmailOutcome(result.Value!, "Password reset:");
+        return RedirectToAction(nameof(Details), new { id });
+    }
+
+    /// <summary>Phase 5: administrator reset of a user's two-factor authentication (re-authentication with the administrator's password).</summary>
+    [HttpPost]
+    public async Task<IActionResult> ResetMfa(Guid id, AdminMfaResetViewModel model, CancellationToken cancellationToken)
+    {
+        if (!ModelState.IsValid)
+        {
+            this.Error("Enter your own password to confirm the reset.");
+            return RedirectToAction(nameof(Details), new { id });
+        }
+
+        var result = await api.ResetUserMfaAsync(id, new AdminMfaResetRequest(model.AdministratorPassword, model.Reason), cancellationToken);
+        if (!result.Succeeded) { return Failed(result.Problem!, nameof(Details), new { id }); }
+        this.Success("Two-factor authentication was reset. The user was signed out everywhere and notified.");
         return RedirectToAction(nameof(Details), new { id });
     }
 }

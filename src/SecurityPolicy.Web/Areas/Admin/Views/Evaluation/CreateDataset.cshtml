@@ -1,0 +1,62 @@
+@model CreateDatasetPageViewModel
+@{
+    ViewData["Title"] = "New evaluation dataset";
+    ViewData["Breadcrumbs"] = QueryUrls.Crumbs(("Dashboard", "/Dashboard"), ("AI evaluation", "/Admin/Evaluation"), ("New dataset", null));
+    var f = Model.Form;
+}
+<header class="page-header">
+    <div>
+        <h1>@(f.DerivedFromId is null ? "New evaluation dataset" : $"New version of {f.Name}")</h1>
+        <p>Use only fictional or approved public documents and questions. Keep tuning, regression and acceptance questions separate: a question that already exists in a dataset with another purpose is rejected.</p>
+    </div>
+</header>
+
+<section class="card">
+    <div class="card-body">
+        <form method="post" asp-action="CreateDataset" class="form-grid" data-loading novalidate>
+            <div asp-validation-summary="All" class="validation-summary-errors" role="alert"></div>
+            <input type="hidden" name="DerivedFromId" value="@f.DerivedFromId" />
+            <div class="filter-grid">
+                <div class="form-field">
+                    <label class="form-label" for="Name">Name</label>
+                    <input class="form-control" id="Name" name="Name" value="@f.Name" maxlength="120" readonly="@(f.DerivedFromId is not null)" />
+                </div>
+                <div class="form-field">
+                    <label class="form-label" for="Purpose">Purpose</label>
+                    <select class="form-control form-select" id="Purpose" name="Purpose">
+                        @foreach (var p in new[] { "Tuning", "Regression", "Acceptance" })
+                        {
+                            <option value="@p" selected="@(f.Purpose == p)">@p</option>
+                        }
+                    </select>
+                </div>
+            </div>
+            <div class="form-field">
+                <label class="form-label" for="Description">Description</label>
+                <input class="form-control" id="Description" name="Description" value="@f.Description" maxlength="1000" />
+            </div>
+            <div class="form-field">
+                <label class="form-label" for="CasesJson">Questions (JSON)</label>
+                <textarea class="form-control mono" id="CasesJson" name="CasesJson" rows="16" spellcheck="false">@f.CasesJson</textarea>
+                <span class="form-hint">An array of up to 500 questions. <code>expected</code> is <code>Answer</code> or <code>InsufficientEvidence</code>. <code>expectedDocuments</code> are document ids, publication identifiers or exact titles of active documents.</span>
+            </div>
+<pre class="answer-text">[
+  {
+    "question": "How long must passwords be?",
+    "expected": "Answer",
+    "expectedDocuments": ["Password Policy"],
+    "requiredTerms": ["12"],
+    "forbiddenTerms": [],
+    "category": "factual",
+    "language": "en",
+    "notes": "Fictional test document"
+  },
+  { "question": "What is the cafeteria menu?", "expected": "InsufficientEvidence" }
+]</pre>
+            <div class="form-actions">
+                <a class="btn btn-outline" asp-action="Index">Cancel</a>
+                <button type="submit" class="btn btn-primary" data-loading-text="Creating…">@Html.Icon("check") Create dataset</button>
+            </div>
+        </form>
+    </div>
+</section>

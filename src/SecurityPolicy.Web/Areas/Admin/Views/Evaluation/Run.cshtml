@@ -1,0 +1,138 @@
+@model RunPageViewModel
+@{
+    var r = Model.Run;
+    ViewData["Title"] = $"Run: {r.DatasetName} v{r.DatasetVersion}";
+    ViewData["Breadcrumbs"] = QueryUrls.Crumbs(("Dashboard", "/Dashboard"), ("AI evaluation", "/Admin/Evaluation"), ("Run", null));
+    bool active = r.Status is "Pending" or "Running";
+    int percent = r.TotalCases == 0 ? 0 : (int)Math.Round(100.0 * r.CompletedCases / r.TotalCases);
+}
+<header class="page-header">
+    <div>
+        <div class="row-flex mb-4">@Html.Badge(r.Status) @Html.Badge(r.Purpose)</div>
+        <h1>@r.DatasetName <span class="muted">v@(r.DatasetVersion)</span>@if (r.Label is not null) { <span> · @r.Label</span> }</h1>
+        <p class="small muted">Requested @Html.Utc(r.CreatedAtUtc) by @r.RequestedByName@if (r.CompletedAtUtc is not null) { <span> · finished @Html.Utc(r.CompletedAtUtc)</span> }</p>
+    </div>
+    <div class="page-actions">
+        @if (active)
+        {
+            <a class="btn btn-outline" asp-action="Run" asp-route-id="@r.Id">@Html.Icon("refresh") Refresh progress</a>
+            <form method="post" asp-action="CancelRun" asp-route-id="@r.Id" data-loading>
+                <button type="submit" class="btn btn-danger" disabled="@r.CancellationRequested">@Html.Icon("x") @(r.CancellationRequested ? "Cancellation requested" : "Cancel run")</button>
+            </form>
+        }
+        @if (r.CompletedCases > 0)
+        {
+            <a class="btn btn-outline" asp-action="ExportResults" asp-route-id="@r.Id">@Html.Icon("download") Export CSV</a>
+        }
+    </div>
+</header>
+<partial name="_Tabs" model="@("Index")" />
+
+<div class="grid grid-2 mb-4">
+    <section class="card" aria-labelledby="progress-heading">
+        <div class="card-header"><h2 id="progress-heading">Progress</h2></div>
+        <div class="card-body">
+            <p>@r.CompletedCases of @r.TotalCases questions answered (@percent%).</p>
+            <progress class="progress-bar" max="@Math.Max(1, r.TotalCases)" value="@r.CompletedCases" aria-label="Run progress">@percent%</progress>
+            @if (r.FailureMessage is not null)
+            {
+                <div class="alert alert-warning mt-4" role="note">@r.FailureMessage</div>
+            }
+            @if (active)
+            {
+                <p class="form-hint mt-4">The run continues in the background, one question at a time, and shares the AI model with employees. Refresh to see progress.</p>
+            }
+        </div>
+    </section>
+    <section class="card" aria-labelledby="config-heading">
+        <div class="card-header"><h2 id="config-heading">Configuration recorded for this run</h2></div>
+        <div class="card-body">
+            <dl class="dl">
+                <dt>Answer model</dt><dd><code>@(r.GenerationModel ?? "—")</code></dd>
+                <dt>Embedding space</dt><dd><code>@(r.EmbeddingSpace ?? "—")</code></dd>
+                <dt>Processing pipeline</dt><dd><code>@(r.PipelineVersion ?? "—")</code></dd>
+                <dt>Indexed documents in scope</dt><dd>@r.ScopeDocumentCount</dd>
+            </dl>
+            @if (r.Configuration is not null)
+            {
+                <details class="mt-4"><summary>Retrieval and assistant settings</summary><pre class="answer-text">@r.Configuration</pre></details>
+            }
+        </div>
+    </section>
+</div>
+
+@if (r.Metrics is { } metrics)
+{
+    <section class="card mb-4" aria-labelledby="metrics-heading">
+        <div class="card-header"><h2 id="metrics-heading">Metrics</h2></div>
+        <partial name="_Metrics" model="metrics" />
+        <p class="form-hint card-body mb-0">Automated results come from fixed rules (expected reply type, expected sources, required and forbidden terms). They do not judge whether an answer is correct in substance; that is what human review is for. Metrics without questions to count show “Not applicable”, never 0%.</p>
+    </section>
+}
+
+<section class="card" aria-labelledby="results-heading">
+    <div class="card-header">
+        <h2 id="results-heading">Results</h2>
+        <form method="get" asp-action="Run" class="row-flex">
+            <input type="hidden" name="id" value="@r.Id" />
+            <label class="visually-hidden" for="verdict">Automated verdict</label>
+            <select class="form-control form-control-sm form-select" id="verdict" name="verdict">
+                <option value="">All verdicts</option>
+                @foreach (var v in new[] { "Pass", "Fail", "Error" }) { <option value="@v" selected="@(Model.Verdict == v)">@v</option> }
+            </select>
+            <label class="visually-hidden" for="review">Review state</label>
+            <select class="form-control form-control-sm form-select" id="review" name="review">
+                <option value="">Reviewed and not reviewed</option>
+                <option value="unreviewed" selected="@(Model.Review == "unreviewed")">Not reviewed</option>
+                <option value="reviewed" selected="@(Model.Review == "reviewed")">Reviewed</option>
+            </select>
+            <button type="submit" class="btn btn-outline btn-sm">@Html.Icon("filter", "icon-sm") Filter</button>
+        </form>
+    </div>
+    @if (Model.Results.Items.Count == 0)
+    {
+        <partial name="_EmptyState" model="@(new EmptyStateModel("activity", active ? "No results yet" : "No matching results", active ? "Results appear as questions are answered." : "Change the filters to see other results."))" />
+    }
+    else
+    {
+        @foreach (var x in Model.Results.Items)
+        {
+            <article class="search-result diff-anchor" id="result-@x.Id.ToString("N")">
+                <h3>@x.Ordinal. <span dir="auto">@x.Question</span></h3>
+                <p class="row-flex small">
+                    <span>Expected: @Html.Badge(x.Expected)</span>
+                    <span>Reply: @Html.Badge(x.ActualStatus)</span>
+                    <span>Automated: @Html.Badge(x.Verdict)</span>
+                    @if (x.HumanVerdict is not null) { <span>Human: @Html.Badge(x.HumanVerdict)</span> }
+                    <span class="muted">@x.LatencyMs.ToString("N0") ms</span>
+                </p>
+                <p class="small mb-1">
+                    Retrieval hit: @(x.RetrievalHit is null ? "n/a" : x.RetrievalHit.Value ? "yes" : "no") ·
+                    citation precision: @(x.CitationPrecision is { } cp ? cp.ToString("P0", System.Globalization.CultureInfo.InvariantCulture) : "n/a") ·
+                    required terms: @x.RequiredTermsFound/@x.RequiredTermsTotal · forbidden terms found: @x.ForbiddenTermsFound
+                </p>
+                <p class="small mb-1">Expected sources: @(x.ExpectedDocuments.Count == 0 ? "none" : string.Join("; ", x.ExpectedDocuments.Select(d => d.Title)))</p>
+                <p class="small mb-1">Cited: @(x.CitedDocuments.Count == 0 ? "nothing" : string.Join("; ", x.CitedDocuments.Select(d => d.Title)))</p>
+                @if (x.Error is not null) { <div class="alert alert-danger" role="note">@x.Error</div> }
+                @if (x.Answer is not null)
+                {
+                    <details><summary>Answer (model output, shown as plain text)</summary><div class="answer-text" dir="auto">@x.Answer</div></details>
+                }
+                <form method="post" asp-action="Review" asp-route-id="@x.Id" class="row-flex mt-2">
+                    <input type="hidden" name="runId" value="@r.Id" />
+                    <input type="hidden" name="page" value="@Model.Results.Page" />
+                    <label class="visually-hidden" for="hv-@x.Id">Human verdict for question @x.Ordinal</label>
+                    <select class="form-control form-control-sm form-select" id="hv-@x.Id" name="humanVerdict">
+                        <option value="">Not reviewed</option>
+                        @foreach (var hv in new[] { "Correct", "PartiallyCorrect", "Incorrect", "Unsupported" }) { <option value="@hv" selected="@(x.HumanVerdict == hv)">@UiHelpers.Label(hv)</option> }
+                    </select>
+                    <label class="visually-hidden" for="hn-@x.Id">Review notes for question @x.Ordinal</label>
+                    <input class="form-control form-control-sm" id="hn-@x.Id" name="notes" value="@x.HumanNotes" maxlength="1000" placeholder="Notes (optional)" />
+                    <button type="submit" class="btn btn-outline btn-sm">Save review</button>
+                    @if (x.ReviewedByName is not null) { <span class="xsmall muted">Reviewed by @x.ReviewedByName, @Html.Utc(x.ReviewedAtUtc)</span> }
+                </form>
+            </article>
+        }
+    }
+</section>
+<partial name="_Pagination" model="@Context.Request.Pager(Model.Results)" />

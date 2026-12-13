@@ -22,6 +22,8 @@ public sealed class AccountController(PortalApiClient api) : Controller
 {
     private const string LinkUserKey = "link.userId";
     private const string LinkTokenKey = "link.token";
+    private const string MfaChallengeKey = "mfa.challenge";
+    private const string MfaReturnUrlKey = "mfa.returnUrl";
 
     [HttpGet]
     public IActionResult Login(string? returnUrl)
@@ -43,7 +45,7 @@ public sealed class AccountController(PortalApiClient api) : Controller
             return View(model);
         }
 
-        ApiResult<LoginResponse> result = await api.LoginAsync(new LoginRequest(model.Email.Trim(), model.Password), cancellationToken);
+        ApiResult<LoginStep> result = await api.LoginAsync(new LoginRequest(model.Email.Trim(), model.Password), cancellationToken);
         if (!result.Succeeded)
         {
             ModelState.AddModelError(string.Empty, result.Problem!.Status == StatusCodes.Status429TooManyRequests
@@ -53,9 +55,76 @@ public sealed class AccountController(PortalApiClient api) : Controller
             return View(model);
         }
 
+        if (result.Value!.Challenge is { } challenge)
+        {
+            // No session exists yet. The challenge token travels only in the encrypted TempData cookie.
+            TempData[MfaChallengeKey] = challenge.ChallengeToken;
+            TempData[MfaReturnUrlKey] = model.ReturnUrl;
+            return RedirectToAction(nameof(LoginMfa));
+        }
+
+        return await SignInAsync(result.Value.Session!, model.ReturnUrl);
+    }
+
+    /// <summary>Second sign-in step for accounts with two-factor authentication.</summary>
+    [HttpGet]
+    public IActionResult LoginMfa()
+    {
+        if (TempData.Peek(MfaChallengeKey) is not string)
+        {
+            this.Info("Your sign-in expired. Sign in again.");
+            return RedirectToAction(nameof(Login));
+        }
+
+        TempData.Keep();
+        return View(new LoginMfaViewModel());
+    }
+
+    [HttpPost]
+    [EnableRateLimiting("auth-forms")]
+    public async Task<IActionResult> LoginMfa(LoginMfaViewModel model, CancellationToken cancellationToken)
+    {
+        if (TempData.Peek(MfaChallengeKey) is not string token)
+        {
+            this.Info("Your sign-in expired. Sign in again.");
+            return RedirectToAction(nameof(Login));
+        }
+
+        TempData.Keep();
+        if (!ModelState.IsValid)
+        {
+            model.Code = string.Empty;
+            return View(model);
+        }
+
+        ApiResult<LoginResponse> result = await api.CompleteMfaLoginAsync(new MfaLoginRequest(token, model.Code.Trim()), cancellationToken);
+        if (!result.Succeeded)
+        {
+            if (result.Problem!.Code == ErrorCodes.MfaChallengeExpired)
+            {
+                TempData.Remove(MfaChallengeKey);
+                TempData.Remove(MfaReturnUrlKey);
+                this.Info("Your sign-in expired or had too many wrong codes. Sign in again.");
+                return RedirectToAction(nameof(Login));
+            }
+
+            ModelState.AddModelError(string.Empty, result.Problem.Status == StatusCodes.Status429TooManyRequests
+                ? "Too many attempts. Wait a few minutes and try again."
+                : result.Problem.Title);
+            model.Code = string.Empty;
+            return View(model);
+        }
+
+        string? returnUrl = TempData[MfaReturnUrlKey] as string;
+        TempData.Remove(MfaChallengeKey);
+        return await SignInAsync(result.Value!, returnUrl);
+    }
+
+    private async Task<IActionResult> SignInAsync(LoginResponse session, string? returnUrl)
+    {
         await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme,
-            PrincipalFactory.Create(result.Value!.User), PrincipalFactory.Properties(result.Value.SessionToken, result.Value.ExpiresAtUtc));
-        return LocalRedirect(SafeRedirect.Resolve(Url, model.ReturnUrl));
+            PrincipalFactory.Create(session.User), PrincipalFactory.Properties(session.SessionToken, session.ExpiresAtUtc));
+        return LocalRedirect(SafeRedirect.Resolve(Url, returnUrl));
     }
 
     [HttpPost]

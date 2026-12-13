@@ -1,6 +1,6 @@
-# Project handover (updated 2026-12-03, Phase 4 final)
+# Project handover (updated 2026-12-04, Phase 5)
 
-> Phase 4 final: start with [phase-4-final-handover.md](phase-4-final-handover.md) — it contains the consolidated owner procedure. Sections below describe earlier phases.
+> Phase 5: start with [phase-5-handover.md](phase-5-handover.md) (owner procedure, migration `Phase5SecurityAndFeatures`, backlog). Phase 4 final: [phase-4-final-handover.md](phase-4-final-handover.md). Sections below describe earlier phases.
 
 Read this first in a new session, then `CLAUDE.md`. It summarises state; details live in the linked documents.
 
@@ -14,6 +14,7 @@ Read this first in a new session, then `CLAUDE.md`. It summarises state; details
 | 3 refinement (pipeline 2.0: structure, chunking, citations) | Implemented and verified (267 tests, runtime + browser checks); awaiting the owner's manual acceptance | [phase-3-refinement.md](phase-3-refinement.md) |
 | 4 Local AI, embeddings, hybrid retrieval, RAG answers with citations, conversations | Implemented 2026-12-01; awaiting owner acceptance; live-DB migration is an owner step | [phase-4-handover.md](phase-4-handover.md) |
 | 4 final (publication identifiers, local OCR, attribution, pipeline `spi-pipeline-3.0`) | Implemented 2026-12-03 and rehearsed on a disposable copy; awaiting owner migration, reprocessing and acceptance | [phase-4-final-handover.md](phase-4-final-handover.md) |
+| 5 Security hardening, optional TOTP MFA, version comparison, advanced search, notifications, bookmarks, dashboards, administrator AI evaluation | Implemented 2026-12-04, migration rehearsed on a disposable copy (not applied); **not accepted** — owner migration and manual acceptance pending; 5.4, 5.6, 5.13–5.15 deferred | [phase-5-handover.md](phase-5-handover.md) |
 
 All Phase 3 work is **uncommitted** on `main`; the owner commits and pushes.
 

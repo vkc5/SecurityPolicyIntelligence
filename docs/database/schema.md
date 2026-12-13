@@ -109,3 +109,32 @@ used them as context) are replaced by a fixed notice and their citations removed
 `DocumentPermissions`, `Documents.CurrentVersionId` set to null, `DocumentVersions`, `Documents`. Stored files are deleted
 after the commit (a failure leaves an orphaned file, logged by identifier). Audit `document.deleted` records id, title
 and counts; earlier audit rows remain (they reference the id as text, without a foreign key).
+
+## Phase 5 (migration `20261204150934_Phase5SecurityAndFeatures`, additive)
+
+Rehearsed on a disposable restored copy of `securitypolicy_app_db` (up, down to `Phase4PublicationIdentifiersAndOcr`,
+up again; row counts unchanged); **not applied** to the development database — the owner applies it (see
+`docs/development/phase-5-handover.md`). Down drops only the Phase 5 objects.
+
+| Object | Columns / constraints | Notes |
+| --- | --- | --- |
+| `DocumentVersions` + 3 columns | `MalwareScanStatus` varchar(20) NOT NULL default `'NotScanned'`, `MalwareScanEngine` varchar(100), `MalwareScannedAtUtc` timestamptz | Existing versions become `NotScanned` (no retroactive scan claim) |
+| `DocumentBookmarks` | `Id`, `UserId` → users (cascade), `DocumentId` → documents (cascade), `CreatedAtUtc`; unique (`UserId`, `DocumentId`) | Personal; never grants access |
+| `Notifications` | `Id`, `UserId` → users (cascade), `Type` varchar(40), `DocumentId` → documents (cascade, nullable), `AggregationKey` varchar(200), `Count` ≥ 1, `CreatedAtUtc`, `UpdatedAtUtc`, `ReadAtUtc`; unique (`UserId`, `AggregationKey`) where unread; index (`UserId`, `UpdatedAtUtc`) | No titles or content stored; titles resolved at display time |
+| `NotificationPreferences` | PK (`UserId`, `Category`), `InApp`, `Email`, `UpdatedAtUtc`; check: Security ⇒ `InApp` | Missing row = defaults |
+| `MfaLoginChallenges` | `Id`, `UserId` → users (cascade), `TokenHash` char(64) hex (unique), `SecurityStamp`, `CreatedAtUtc`, `ExpiresAtUtc` (indexed), `FailedAttempts` 0–5, `CompletedAtUtc` | Only the SHA-256 of the challenge token is stored |
+| `EvaluationDatasets` | `Id`, `Name` varchar(120), `Description`, `Purpose` (`Tuning`/`Regression`/`Acceptance`), `Version` ≥ 1, `DerivedFromId` (self, restrict), `CreatedByUserId` (restrict), `CreatedAtUtc`, `LockedAtUtc`; unique (`Name`, `Version`) | Locked when first run is queued |
+| `EvaluationCases` | `Id`, `DatasetId` (cascade), `Ordinal` (unique per dataset), `Question` varchar(1000), `Expected`, `ExpectedDocumentIds` uuid[], `RequiredTerms` text[], `ForbiddenTerms` text[], `Category`, `Language`, `Notes` | Expected documents are ids without FK (shown as inactive if later removed) |
+| `EvaluationRuns` | `Id`, `DatasetId` (restrict), `Label`, `Status`, `RequestedByUserId` (restrict), timestamps, `TotalCases`, `CompletedCases` (0…Total), `CancellationRequested`, `FailureMessage`, `GenerationModel`, `EmbeddingSpace`, `PipelineVersion`, `Configuration` varchar(4000), `ScopeDocumentCount`; index (`Status`, `CreatedAtUtc`) | Configuration recorded per run |
+| `EvaluationResults` | `Id`, `RunId` (cascade), `CaseId` (restrict), `Ordinal`, `ActualStatus`, `Answer` varchar(8000), `CitedDocumentIds`, `RetrievedDocumentIds`, `CitationCount`, `OutcomeCorrect`, `RetrievalHit`, `CitationPrecision` (0–1), term counts (checked), `Verdict`, `Error`, `LatencyMilliseconds`, `CreatedAtUtc`, `HumanVerdict`, `HumanNotes`, `ReviewedByUserId`, `ReviewedAtUtc`; unique (`RunId`, `CaseId`) | Administrator only. Answers citing a permanently deleted document are replaced with a removal notice |
+
+MFA secrets use the existing `AspNetUserTokens` table (provider `[SPI.Mfa]`): encrypted authenticator key, pending
+key, SHA-256 recovery-code hashes, last accepted time step. Permanent document deletion (`DocumentDeletionService`)
+additionally deletes the document's bookmarks and notifications and redacts evaluation answers that cited it.
+
+Apply (owner, after a backup):
+
+```powershell
+$env:ASPNETCORE_ENVIRONMENT='Development'
+dotnet ef database update 20261204150934_Phase5SecurityAndFeatures --project src/SecurityPolicy.Infrastructure --startup-project src/SecurityPolicy.Api
+```

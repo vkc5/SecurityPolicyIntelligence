@@ -91,10 +91,34 @@ public sealed partial class TestChatProvider(IOptions<AiOptions> options) : ICha
             throw new AiProviderException(failure, "Simulated provider failure (test).");
         }
 
+        if (request.Messages.Count > 0 && request.Messages[0].Content.StartsWith(SummaryMarker, StringComparison.Ordinal))
+        {
+            string summary = SummaryOverride?.Invoke(request) ?? Summary(request);
+            return Task.FromResult(new ChatCompletionResult(summary, 100, 20, Model.Model, false, TimeSpan.FromMilliseconds(1)));
+        }
+
         string content = IsUnderstanding(request)
             ? UnderstandingOverride?.Invoke(request) ?? Plan(request)
             : Override?.Invoke(request) ?? Answer(request);
         return Task.FromResult(new ChatCompletionResult(content, 100, 20, Model.Model, false, TimeSpan.FromMilliseconds(1)));
+    }
+
+    /// <summary>When set, returned verbatim for change-summary requests (Phase 5).</summary>
+    public Func<ChatCompletionRequest, string?>? SummaryOverride { get; set; }
+
+    private const string SummaryMarker = "Summarize the changes. Input data (JSON):\n";
+
+    /// <summary>Deterministic change summary: one statement per change label (at most three).</summary>
+    private static string Summary(ChatCompletionRequest request)
+    {
+        JsonNode? input = JsonNode.Parse(request.Messages[0].Content[SummaryMarker.Length..]);
+        var labels = input?["changes"]?.AsArray().Select(c => c?["label"]?.GetValue<string>()).Where(l => l is not null).Take(3).ToList() ?? [];
+        var items = new JsonArray(labels.Select(l => (JsonNode)new JsonObject
+        {
+            ["text"] = $"Test summary of change {l}.",
+            ["changes"] = new JsonArray(JsonValue.Create(l))
+        }).ToArray());
+        return new JsonObject { ["items"] = items }.ToJsonString();
     }
 
     private const string PlanMarker = "Plan the search for the new message. Input data (JSON):\n";

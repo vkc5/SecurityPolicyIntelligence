@@ -1,0 +1,31 @@
+@model RecoveryCodesViewModel
+@{
+    ViewData["Title"] = "Recovery codes";
+    ViewData["Breadcrumbs"] = QueryUrls.Crumbs(("Dashboard", "/Dashboard"), ("Sign-in security", "/Security"), ("Recovery codes", null));
+}
+<header class="page-header">
+    <div>
+        <h1>@(Model.FirstSetup ? "Two-factor authentication is on" : "New recovery codes")</h1>
+        <p>Save these recovery codes now. They are shown only once.</p>
+    </div>
+</header>
+
+<section class="card" aria-labelledby="codes-heading">
+    <div class="card-header"><h2 id="codes-heading">Your recovery codes</h2></div>
+    <div class="card-body">
+        <div class="alert alert-warning" role="note">Each code works once, in place of a code from your app. Store them somewhere safe (for example a password manager). Anyone with these codes and your password can sign in as you.</div>
+        <ul class="recovery-codes mt-4" aria-label="Recovery codes">
+            @foreach (string code in Model.Codes)
+            {
+                <li>@code</li>
+            }
+        </ul>
+        @if (!Model.FirstSetup)
+        {
+            <p class="form-hint mt-4">Your previous recovery codes no longer work.</p>
+        }
+        <div class="form-actions mt-4">
+            <a class="btn btn-primary" asp-action="Index">@Html.Icon("check") I have saved my codes</a>
+        </div>
+    </div>
+</section>

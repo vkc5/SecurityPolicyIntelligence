@@ -1,0 +1,45 @@
+@model EvaluationDatasetResponse
+@{
+    var s = Model.Summary;
+    ViewData["Title"] = $"{s.Name} v{s.Version}";
+    ViewData["Breadcrumbs"] = QueryUrls.Crumbs(("Dashboard", "/Dashboard"), ("AI evaluation", "/Admin/Evaluation"), ($"{s.Name} v{s.Version}", null));
+}
+<header class="page-header">
+    <div>
+        <div class="row-flex mb-4">@Html.Badge(s.Purpose) @if (s.Locked) { @Html.Badge("Pending", "Locked") }</div>
+        <h1>@s.Name <span class="muted">v@(s.Version)</span></h1>
+        @if (s.Description is not null) { <p>@s.Description</p> }
+        <p class="small muted">@s.CaseCount questions · created @Html.Utc(s.CreatedAtUtc) by @s.CreatedByName · @s.RunCount runs</p>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-outline" asp-action="CreateDataset" asp-route-derivedFromId="@s.Id">@Html.Icon("plus") New version</a>
+        <form method="post" asp-action="StartRun" data-loading>
+            <input type="hidden" name="datasetId" value="@s.Id" />
+            <button type="submit" class="btn btn-primary" data-loading-text="Queuing…">@Html.Icon("activity") Start a run</button>
+        </form>
+    </div>
+</header>
+
+<section class="card">
+    <div class="table-wrap">
+        <table class="data-table">
+            <caption class="visually-hidden">Questions in this dataset</caption>
+            <thead><tr><th scope="col">#</th><th scope="col">Question</th><th scope="col">Expected</th><th scope="col">Expected sources</th><th scope="col">Required / forbidden terms</th></tr></thead>
+            <tbody>
+                @foreach (var c in Model.Cases)
+                {
+                    <tr>
+                        <td>@c.Ordinal</td>
+                        <td dir="auto">@c.Question @if (c.Category is not null || c.Language is not null) { <span class="xsmall muted d-block">@c.Category @c.Language</span> }</td>
+                        <td>@Html.Badge(c.Expected)</td>
+                        <td>@foreach (var d in c.ExpectedDocuments) { <span class="d-block small">@d.Title @if (!d.Active) { @Html.Badge("Failure", "not active") }</span> }</td>
+                        <td class="small">
+                            @if (c.RequiredTerms.Count > 0) { <span class="d-block">Required: @string.Join(", ", c.RequiredTerms)</span> }
+                            @if (c.ForbiddenTerms.Count > 0) { <span class="d-block">Forbidden: @string.Join(", ", c.ForbiddenTerms)</span> }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

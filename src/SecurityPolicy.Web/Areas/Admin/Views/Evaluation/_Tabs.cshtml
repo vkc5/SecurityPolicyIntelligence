@@ -1,0 +1,6 @@
+@model string
+<nav class="tabs mb-4" aria-label="AI evaluation sections">
+    <a class="tab" asp-action="Index" aria-current="@(Model == "Index" ? "page" : null)">Datasets and runs</a>
+    <a class="tab" asp-action="Compare" aria-current="@(Model == "Compare" ? "page" : null)">Compare runs</a>
+    <a class="tab" asp-action="Analytics" aria-current="@(Model == "Analytics" ? "page" : null)">Assistant usage</a>
+</nav>

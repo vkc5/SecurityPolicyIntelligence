@@ -70,7 +70,8 @@ public sealed record DocumentVersionResponse(
     string UploadedByName,
     DateTimeOffset UploadedAtUtc,
     string? ChangeNote,
-    bool IsCurrent);
+    bool IsCurrent,
+    string MalwareScanStatus = "NotScanned");
 
 public sealed record DocumentDetailsResponse(
     Guid Id,
@@ -91,7 +92,8 @@ public sealed record DocumentDetailsResponse(
     DocumentVersionResponse? CurrentVersion,
     IReadOnlyList<DocumentVersionResponse> Versions,
     string? PublicationIdentifier = null,
-    IReadOnlyList<string>? AlternativeIdentifiers = null);
+    IReadOnlyList<string>? AlternativeIdentifiers = null,
+    bool IsBookmarked = false);
 
 /// <param name="PublicationIdentifier">The publication's own identifier (e.g. "NIST SP 800-61 Rev. 3"); null clears it.</param>
 /// <param name="AlternativeIdentifiers">Other names of the publication (at most 10, each at most 100 characters); null clears them.</param>

@@ -92,7 +92,7 @@ internal sealed class UserManagementService(
         return new PagedResponse<UserSummaryResponse>(items.Select(r => new UserSummaryResponse(
             r.User.Id, r.User.Email ?? string.Empty, r.User.FirstName, r.User.LastName, r.User.FullName,
             r.Role ?? SystemRoles.Employee, r.User.Status.ToString(), r.User.EmailConfirmed,
-            r.User.LockoutEnd > now, r.User.CreatedAtUtc, r.User.LastLoginAtUtc)).ToList(), page, pageSize, total);
+            r.User.LockoutEnd > now, r.User.CreatedAtUtc, r.User.LastLoginAtUtc, r.User.TwoFactorEnabled)).ToList(), page, pageSize, total);
     }
 
     public async Task<Result<UserDetailsResponse>> GetAsync(Guid id, CancellationToken cancellationToken)
@@ -424,7 +424,7 @@ internal sealed class UserManagementService(
         new(user.Id, user.Email ?? string.Empty, user.FirstName, user.LastName, user.FullName,
             role ?? SystemRoles.Employee, user.Status.ToString(), user.EmailConfirmed, user.LockoutEnd > clock.GetUtcNow(),
             user.CreatedAtUtc, user.UpdatedAtUtc, user.LastLoginAtUtc, user.ActivatedAtUtc, user.DeactivatedAtUtc,
-            user.InvitationSentAtUtc, await sessions.CountActiveAsync(user.Id, cancellationToken));
+            user.InvitationSentAtUtc, await sessions.CountActiveAsync(user.Id, cancellationToken), user.TwoFactorEnabled);
 
     private static AppError LastAdministrator() =>
         Errors.Conflict("This is the last active administrator. Assign another active administrator first.", ErrorCodes.LastAdministrator);

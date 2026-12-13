@@ -93,3 +93,12 @@ public sealed class EditProfileViewModel
 }
 
 public sealed record ProfilePageViewModel(ProfileResponse Profile, EditProfileViewModel Edit);
+
+/// <summary>Second sign-in step: a 6-digit authenticator code or a recovery code.</summary>
+public sealed class LoginMfaViewModel
+{
+    [Required(ErrorMessage = "Enter the code from your authenticator app or a recovery code.")]
+    [StringLength(32)]
+    [Display(Name = "Authentication code")]
+    public string Code { get; set; } = string.Empty;
+}

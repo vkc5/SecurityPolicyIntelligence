@@ -1,0 +1,71 @@
+@model NotificationPreferencesPageViewModel
+@{
+    ViewData["Title"] = "Notification settings";
+    ViewData["Breadcrumbs"] = QueryUrls.Crumbs(("Dashboard", "/Dashboard"), ("Notifications", "/Notifications"), ("Settings", null));
+}
+<header class="page-header">
+    <div>
+        <h1>Notification settings</h1>
+        <p>Choose which notifications you see in the portal and which are also sent by email.</p>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-outline" asp-action="Index">@Html.Icon("bell") Back to notifications</a>
+    </div>
+</header>
+
+@if (!Model.Preferences.EmailConfigured)
+{
+    <div class="alert alert-info mb-4" role="note">@Html.Icon("info")<div class="alert-body">Email is not configured on this server, so no notification emails are sent at the moment. Your email choices are saved and apply once email is available.</div></div>
+}
+
+<form method="post" asp-action="Preferences" data-loading>
+    <section class="card" aria-labelledby="pref-heading">
+        <div class="card-header">
+            <h2 id="pref-heading">Notification categories</h2>
+            <span class="xsmall muted">@Model.Preferences.Preferences.Count @(Model.Preferences.Preferences.Count == 1 ? "category" : "categories")</span>
+        </div>
+        <div class="table-wrap">
+            <table class="data-table pref-table">
+                <caption class="visually-hidden">Notification settings by category</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Category</th>
+                        <th scope="col" class="pref-toggle">In the portal</th>
+                        <th scope="col" class="pref-toggle">Email</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (int i = 0; i < Model.Preferences.Preferences.Count; i++)
+                    {
+                        var p = Model.Preferences.Preferences[i];
+                        <tr>
+                            <th scope="row" class="pref-category">
+                                <span class="cell-primary">@p.Category</span>
+                                <span class="cell-sub">@p.Description</span>
+                                <input type="hidden" name="preferences[@i].Category" value="@p.Category" />
+                            </th>
+                            <td class="pref-toggle">
+                                @if (p.InAppRequired)
+                                {
+                                    <input type="hidden" name="preferences[@i].InApp" value="true" />
+                                    @Html.Badge("Active", "Always on")
+                                }
+                                else
+                                {
+                                    <label class="checkbox"><input type="checkbox" name="preferences[@i].InApp" value="true" checked="@p.InApp" /> <span class="visually-hidden">Show @p.Category notifications in the portal</span></label>
+                                }
+                            </td>
+                            <td class="pref-toggle">
+                                <label class="checkbox"><input type="checkbox" name="preferences[@i].Email" value="true" checked="@p.Email" /> <span class="visually-hidden">Email @p.Category notifications</span></label>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="card-footer pref-footer">
+            <p class="form-hint mb-0">Security notifications (for example a password change or two-factor authentication changes) always appear in the portal. Emails never contain document text, only a short notice and a link to the portal.</p>
+            <button type="submit" class="btn btn-primary" data-loading-text="Saving…">@Html.Icon("check") Save settings</button>
+        </div>
+    </section>
+</form>

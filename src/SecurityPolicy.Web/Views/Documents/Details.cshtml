@@ -11,6 +11,25 @@
         @if (!string.IsNullOrWhiteSpace(Model.Description)) { <p>@Model.Description</p> }
     </div>
     <div class="page-actions">
+        @if (Model.Status == "Active")
+        {
+            @if (Model.IsBookmarked)
+            {
+                <form method="post" asp-area="" asp-controller="Bookmarks" asp-action="Remove" asp-route-id="@Model.Id">
+                    <button type="submit" class="btn btn-outline" aria-pressed="true">@Html.Icon("bookmark") Saved · remove</button>
+                </form>
+            }
+            else
+            {
+                <form method="post" asp-area="" asp-controller="Bookmarks" asp-action="Add" asp-route-id="@Model.Id">
+                    <button type="submit" class="btn btn-outline" aria-pressed="false">@Html.Icon("bookmark") Save</button>
+                </form>
+            }
+        }
+        @if (Model.CanDownload && Model.Versions.Count > 1)
+        {
+            <a class="btn btn-outline" asp-area="" asp-controller="Compare" asp-action="Index" asp-route-id="@Model.Id">@Html.Icon("compare") Compare versions</a>
+        }
         @if (Model.CanManage)
         {
             <a class="btn btn-outline" asp-area="Admin" asp-controller="Documents" asp-action="Details" asp-route-id="@Model.Id">@Html.Icon("pencil") Manage</a>

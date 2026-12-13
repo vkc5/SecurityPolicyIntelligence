@@ -116,6 +116,28 @@ public static class AuditActions
     public const string ConversationAccessDenied = "ai.conversation.access_denied";
     public const string RetrievalDiagnosticsRun = "ai.retrieval.diagnostics";
 
+    // Phase 5 (metadata only — never codes, keys, recovery codes, questions, answers or document text).
+    public const string MfaChallengeIssued = "auth.mfa.challenge_issued";
+    public const string MfaSucceeded = "auth.mfa.succeeded";
+    public const string MfaFailed = "auth.mfa.failed";
+    public const string MfaRecoveryCodeUsed = "auth.mfa.recovery_code_used";
+    public const string MfaEnabled = "auth.mfa.enabled";
+    public const string MfaDisabled = "auth.mfa.disabled";
+    public const string MfaRecoveryCodesRegenerated = "auth.mfa.recovery_codes_regenerated";
+    public const string MfaReset = "auth.mfa.reset_by_administrator";
+    public const string UploadMalwareDetected = "document.upload.malware_detected";
+    public const string UploadScanUnavailable = "document.upload.scan_unavailable";
+    public const string VersionsCompared = "document.versions.compared";
+    public const string ChangeSummaryGenerated = "ai.change_summary.generated";
+    public const string EvaluationDatasetCreated = "ai.evaluation.dataset_created";
+    public const string EvaluationRunRequested = "ai.evaluation.run_requested";
+    public const string EvaluationRunFinished = "ai.evaluation.run_finished";
+    public const string EvaluationRunCancelled = "ai.evaluation.run_cancelled";
+    public const string EvaluationResultReviewed = "ai.evaluation.result_reviewed";
+    public const string EvaluationExported = "ai.evaluation.exported";
+    public const string AnalyticsExported = "ai.analytics.exported";
+    public const string NotificationPreferencesChanged = "notification.preferences.changed";
+
     public const string EmailDispatched = "email.dispatch";
     public const string EmailDiagnosticsRun = "email.diagnostics.run";
 }

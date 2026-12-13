@@ -340,6 +340,11 @@ internal sealed class EmbeddingIndexingWorker(
                 outcome == IndexingOutcome.Completed ? AuditOutcome.Success : AuditOutcome.Failure, "Document", documentId.ToString(),
                 new Dictionary<string, string?> { ["jobId"] = job.JobId.ToString(), ["attempt"] = job.AttemptCount.ToString(CultureInfo.InvariantCulture) },
                 System, CancellationToken.None);
+            if (outcome == IndexingOutcome.Failed)
+            {
+                await scope.ServiceProvider.GetRequiredService<Application.Notifications.INotificationPublisher>()
+                    .PublishAdministratorsAsync(Domain.Notifications.NotificationType.IndexingFailed, documentId, CancellationToken.None);
+            }
         }
     }
 

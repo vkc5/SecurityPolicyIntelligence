@@ -93,6 +93,16 @@ public sealed class EmailTemplates(IOptions<ApplicationOptions> options, AppLink
             actionUrl: links.Login(),
             footnote: "This is an automated security notification.");
 
+    /// <summary>
+    /// Phase 5 notification email. Contains only a fixed description of the event — never document titles, text or
+    /// identifiers, codes or keys — and a link to sign in, where access is checked again.
+    /// </summary>
+    public EmailMessage Notice(string email, string firstName, string category, string subject, string heading, string message) =>
+        Compose(email, firstName, "notification-" + category, subject, heading,
+            [$"Hello {firstName},", message, "Sign in to see the details. Only content you are allowed to read is shown."],
+            actionText: "Sign in", actionUrl: links.Login(),
+            footnote: "You can change which notifications you receive by email under My profile > Notifications.");
+
     public EmailMessage AccountStatusChanged(string email, string firstName, bool activated, DateTimeOffset changedAtUtc) =>
         Compose(email, firstName, activated ? "account-activated" : "account-deactivated",
             activated ? $"Your {SystemName} account has been reactivated" : $"Your {SystemName} account has been deactivated",

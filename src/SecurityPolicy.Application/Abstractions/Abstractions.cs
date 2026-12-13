@@ -31,6 +31,14 @@ public interface IApplicationDbContext
     DbSet<Conversation> Conversations { get; }
     DbSet<ConversationMessage> ConversationMessages { get; }
     DbSet<MessageCitation> MessageCitations { get; }
+    DbSet<DocumentBookmark> DocumentBookmarks { get; }
+    DbSet<Domain.Notifications.Notification> Notifications { get; }
+    DbSet<Domain.Notifications.NotificationPreference> NotificationPreferences { get; }
+    DbSet<MfaLoginChallenge> MfaLoginChallenges { get; }
+    DbSet<Domain.Evaluation.EvaluationDataset> EvaluationDatasets { get; }
+    DbSet<Domain.Evaluation.EvaluationCase> EvaluationCases { get; }
+    DbSet<Domain.Evaluation.EvaluationRun> EvaluationRuns { get; }
+    DbSet<Domain.Evaluation.EvaluationResult> EvaluationResults { get; }
     DatabaseFacade Database { get; }
     Microsoft.EntityFrameworkCore.ChangeTracking.ChangeTracker ChangeTracker { get; }
 

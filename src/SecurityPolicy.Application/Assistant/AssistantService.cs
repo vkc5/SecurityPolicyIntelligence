@@ -31,7 +31,16 @@ public interface IAssistantService
     Task<Result<AskQuestionResponse>> AskAsync(Guid conversationId, AskQuestionRequest request, CancellationToken cancellationToken);
     Task<Result> FeedbackAsync(Guid messageId, AnswerFeedbackRequest request, CancellationToken cancellationToken);
     Task<Result<EvidencePreviewResponse>> GetEvidenceAsync(Guid citationId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Phase 5 (AI evaluation): answers one question for the given subject through exactly the same pipeline as the
+    /// assistant (scope, understanding, retrieval, generation, validation) without storing a conversation.
+    /// </summary>
+    Task<SingleAnswer> AnswerOnceAsync(string question, AccessSubject subject, CancellationToken cancellationToken);
 }
+
+/// <param name="CitedDocumentIds">Documents of the validated citations, in citation order (may repeat).</param>
+public sealed record SingleAnswer(AnswerStatus Status, string Content, IReadOnlyList<Guid> CitedDocumentIds, string Model, string EmbeddingSpace);
 
 /// <summary>Limits concurrent generations on the local GPU; waiting requests time out instead of piling up.</summary>
 public sealed class GenerationGate(IOptions<AiOptions> options) : IDisposable
@@ -175,6 +184,15 @@ internal sealed class AssistantService(
         message.SetFeedback(feedback);
         await db.SaveChangesAsync(cancellationToken);
         return Result.Success();
+    }
+
+    public async Task<SingleAnswer> AnswerOnceAsync(string question, AccessSubject subject, CancellationToken cancellationToken)
+    {
+        string cleaned = AnswerValidator.Clean(question);
+        RetrievalScope scope = await scopes.ResolveAsync(subject, cancellationToken);
+        Outcome outcome = await AnswerAsync(cleaned, [], scope, subject, cancellationToken);
+        return new SingleAnswer(outcome.Status, outcome.Content, [.. outcome.Cited.Select(c => c.Chunk.DocumentId)],
+            outcome.Metrics.GenerationModel ?? generator.Model.Model, embeddings.Model.Space);
     }
 
     public async Task<Result<AskQuestionResponse>> AskAsync(Guid conversationId, AskQuestionRequest request, CancellationToken cancellationToken)

@@ -1,0 +1,74 @@
+@model NotificationsPageViewModel
+@{
+    ViewData["Title"] = "Notifications";
+    ViewData["Breadcrumbs"] = QueryUrls.Crumbs(("Dashboard", "/Dashboard"), ("Notifications", null));
+    var list = Model.List;
+    var pager = new PagerModel(list.Page, list.PageSize, list.TotalCount, list.TotalPages,
+        p => Context.Request.With(("page", Math.Clamp(p, 1, Math.Max(1, list.TotalPages)).ToString(System.Globalization.CultureInfo.InvariantCulture))));
+}
+<header class="page-header">
+    <div>
+        <h1>Notifications</h1>
+        <p>@(list.UnreadCount == 0 ? "No unread notifications." : list.UnreadCount == 1 ? "1 unread notification." : $"{list.UnreadCount} unread notifications.")</p>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-outline" asp-action="Preferences">@Html.Icon("bell") Settings</a>
+        @if (list.UnreadCount > 0)
+        {
+            <form method="post" asp-action="ReadAll" data-loading>
+                <button type="submit" class="btn btn-outline" data-loading-text="Marking…">@Html.Icon("check") Mark all as read</button>
+            </form>
+        }
+    </div>
+</header>
+
+<nav class="tabs mb-4" aria-label="Filter notifications">
+    <a class="tab" asp-action="Index" aria-current="@(!Model.UnreadOnly ? "page" : null)">All</a>
+    <a class="tab" asp-action="Index" asp-route-unreadOnly="true" aria-current="@(Model.UnreadOnly ? "page" : null)">Unread</a>
+</nav>
+
+<section class="card">
+    @if (list.Items.Count == 0)
+    {
+        <div class="card-body">
+            <partial name="_EmptyState" model="@(new EmptyStateModel("bell", Model.UnreadOnly ? "Nothing unread" : "No notifications yet",
+                "You will be told here about new and updated documents you can read, access you are given and changes to your sign-in security."))" />
+        </div>
+    }
+    else
+    {
+        <ul class="notification-list">
+            @foreach (var n in list.Items)
+            {
+                <li class="notification-item@(n.IsRead ? string.Empty : " is-unread")">
+                    <span aria-hidden="true">@Html.Icon(n.Category switch { "Security" => "lock", "Access" => "key", "Operations" => "alert", _ => "file" })</span>
+                    <div class="notification-body">
+                        @if (!n.IsRead)
+                        {
+                            <span class="unread-marker">Unread</span>
+                        }
+                        <strong class="d-block">@n.Title</strong>
+                        <p class="mb-1">@n.Message</p>
+                        @if (n.DocumentTitle is not null)
+                        {
+                            <p class="small mb-1">Document: @n.DocumentTitle</p>
+                        }
+                        <span class="xsmall muted">@Html.Badge(n.Category) @Html.Utc(n.UpdatedAtUtc)@(n.Count > 1 ? $" · {n.Count} events" : string.Empty)</span>
+                    </div>
+                    <div class="notification-actions">
+                        @if (n.Target is not null)
+                        {
+                            <form method="post" asp-action="Open" asp-route-id="@n.Id">
+                                <button type="submit" class="btn btn-outline btn-sm">Open</button>
+                            </form>
+                        }
+                        <form method="post" asp-action="Mark" asp-route-id="@n.Id" asp-route-read="@(!n.IsRead)" asp-route-unreadOnly="@Model.UnreadOnly" asp-route-page="@list.Page">
+                            <button type="submit" class="btn btn-ghost btn-sm">@(n.IsRead ? "Mark as unread" : "Mark as read")</button>
+                        </form>
+                    </div>
+                </li>
+            }
+        </ul>
+    }
+</section>
+<partial name="_Pagination" model="pager" />

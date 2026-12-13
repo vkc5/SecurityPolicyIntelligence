@@ -14,6 +14,8 @@
     </div>
     <div class="page-actions">
         <a class="btn btn-outline" asp-action="ChangePassword">@Html.Icon("key") Change password</a>
+        <a class="btn btn-outline" asp-controller="Security" asp-action="Index">@Html.Icon("lock") Sign-in security</a>
+        <a class="btn btn-outline" asp-controller="Notifications" asp-action="Preferences">@Html.Icon("bell") Notification settings</a>
     </div>
 </header>
 
@@ -46,6 +48,8 @@
                 <dd>@Html.UtcDate(p.CreatedAtUtc)</dd>
                 <dt>Last sign-in</dt>
                 <dd>@Html.Utc(p.LastLoginAtUtc)</dd>
+                <dt>Two-factor authentication</dt>
+                <dd class="row-flex">@(p.TwoFactorEnabled ? Html.Badge("Active", "On") : Html.Badge("Pending", "Off")) <a class="btn btn-outline btn-sm" asp-controller="Security" asp-action="Index">@Html.Icon("lock", "icon-sm") Manage</a></dd>
             </dl>
             <p class="form-hint mt-4">Your email address is your sign-in identifier and cannot be changed here. Ask an administrator if it must change. Roles are managed by administrators.</p>
         </div>

@@ -1,0 +1,100 @@
+@model SecurityPageViewModel
+@{
+    ViewData["Title"] = "Sign-in security";
+    ViewData["Breadcrumbs"] = QueryUrls.Crumbs(("Dashboard", "/Dashboard"), ("My profile", "/Profile"), ("Sign-in security", null));
+    var s = Model.Status;
+}
+<header class="page-header">
+    <div>
+        <h1>Sign-in security</h1>
+        <p>Two-factor authentication asks for a code from an authenticator app on your phone after your password. It is optional.</p>
+    </div>
+</header>
+
+<div asp-validation-summary="ModelOnly" class="validation-summary-errors" role="alert"></div>
+
+<div class="grid grid-2">
+    <section class="card" aria-labelledby="status-heading">
+        <div class="card-header"><h2 id="status-heading">Two-factor authentication</h2></div>
+        <div class="card-body">
+            <dl class="dl">
+                <dt>Status</dt>
+                <dd>@(s.Enabled ? Html.Badge("Active", "On") : Html.Badge("Pending", "Off"))</dd>
+                @if (s.Enabled)
+                {
+                    <dt>Recovery codes left</dt>
+                    <dd>@s.RecoveryCodesRemaining of 10 @if (s.RecoveryCodesRemaining <= 3) { @Html.Badge("Partial", "Running low") }</dd>
+                }
+            </dl>
+            @if (!s.Enabled)
+            {
+                <p class="mt-4">You need an authenticator app (for example Microsoft Authenticator or Google Authenticator). Confirm your password to start.</p>
+                @if (s.SetupPending)
+                {
+                    <p class="form-hint">A setup was started and not finished. <a asp-action="Setup">Continue the setup</a> or start again.</p>
+                }
+                <form method="post" asp-action="BeginSetup" class="form-grid mt-4" data-loading novalidate>
+                    <div class="form-field">
+                        <label class="form-label" asp-for="Setup.CurrentPassword"></label>
+                        <input class="form-control" asp-for="Setup.CurrentPassword" autocomplete="current-password" />
+                        <span class="field-error" asp-validation-for="Setup.CurrentPassword"></span>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary" data-loading-text="Starting…">@Html.Icon("lock") Set up two-factor authentication</button>
+                    </div>
+                </form>
+            }
+            else
+            {
+                <p class="form-hint mt-4">If you lose your phone, sign in with a recovery code. If you have no recovery codes left, an administrator can reset two-factor authentication for your account; administrators never see your codes or key.</p>
+            }
+        </div>
+    </section>
+
+    @if (s.Enabled)
+    {
+        <section class="card" aria-labelledby="regen-heading">
+            <div class="card-header"><h2 id="regen-heading">New recovery codes</h2></div>
+            <div class="card-body">
+                <p>Creates 10 new recovery codes. The old codes stop working.</p>
+                <form method="post" asp-action="Regenerate" class="form-grid" data-loading novalidate>
+                    <div class="form-field">
+                        <label class="form-label" asp-for="Regenerate.CurrentPassword"></label>
+                        <input class="form-control" asp-for="Regenerate.CurrentPassword" autocomplete="current-password" />
+                        <span class="field-error" asp-validation-for="Regenerate.CurrentPassword"></span>
+                    </div>
+                    <div class="form-field">
+                        <label class="form-label" asp-for="Regenerate.Code"></label>
+                        <input class="form-control" asp-for="Regenerate.Code" autocomplete="one-time-code" spellcheck="false" maxlength="32" />
+                        <span class="field-error" asp-validation-for="Regenerate.Code"></span>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-outline" data-loading-text="Creating…">@Html.Icon("refresh") Create new recovery codes</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <section class="card" aria-labelledby="disable-heading">
+            <div class="card-header"><h2 id="disable-heading">Turn off two-factor authentication</h2></div>
+            <div class="card-body">
+                <p>Your account will be protected by your password only. Other signed-in sessions will be signed out.</p>
+                <form method="post" asp-action="Disable" class="form-grid" data-loading novalidate>
+                    <div class="form-field">
+                        <label class="form-label" asp-for="Disable.CurrentPassword"></label>
+                        <input class="form-control" asp-for="Disable.CurrentPassword" autocomplete="current-password" />
+                        <span class="field-error" asp-validation-for="Disable.CurrentPassword"></span>
+                    </div>
+                    <div class="form-field">
+                        <label class="form-label" asp-for="Disable.Code"></label>
+                        <input class="form-control" asp-for="Disable.Code" autocomplete="one-time-code" spellcheck="false" maxlength="32" />
+                        <span class="field-error" asp-validation-for="Disable.Code"></span>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-danger" data-loading-text="Turning off…">@Html.Icon("x") Turn off</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+    }
+</div>

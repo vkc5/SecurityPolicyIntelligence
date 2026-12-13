@@ -52,7 +52,10 @@ internal sealed class DocumentService(
     IOptions<DocumentProcessingOptions> processingOptions,
     IProcessingSignal processingSignal,
     TimeProvider clock,
-    ILogger<DocumentService> logger) : IDocumentService
+    ILogger<DocumentService> logger,
+    Notifications.INotificationPublisher notifications,
+    Security.IMalwareScanner scanner,
+    IOptions<Security.MalwareScanningOptions> scanning) : IDocumentService
 {
     private sealed class DocumentRow
     {
@@ -181,7 +184,7 @@ internal sealed class DocumentService(
             return FieldError(exception);
         }
 
-        Result<(StagedFile File, FileValidationResult Validation)> staged = await StageAsync(command.File, null, cancellationToken);
+        Result<(StagedFile File, FileValidationResult Validation, MalwareScanStatus Scan, string? Engine)> staged = await StageAsync(command.File, null, cancellationToken);
         if (!staged.Succeeded)
         {
             return staged.Error!;
@@ -200,6 +203,7 @@ internal sealed class DocumentService(
                 version = document.AddVersion(1, staged.Value.Validation.SafeFileName!, staged.Value.File.StoredFileIdentifier,
                     staged.Value.Validation.CanonicalContentType!, staged.Value.File.Length, staged.Value.File.Sha256,
                     subject.UserId, command.ChangeNote, clock.GetUtcNow());
+                version.RecordMalwareScan(staged.Value.Scan, staged.Value.Engine, clock.GetUtcNow());
             }
             catch (ArgumentException exception)
             {
@@ -230,6 +234,7 @@ internal sealed class DocumentService(
             cancellationToken: cancellationToken);
         await AuditVersionAsync(document, version, cancellationToken);
         await AuditScheduledAsync(document.Id, job, cancellationToken);
+        await notifications.PublishDocumentAsync(document.Id, Domain.Notifications.NotificationType.DocumentAdded, subject.UserId, CancellationToken.None);
         return await GetAsync(document.Id, cancellationToken);
     }
 
@@ -291,6 +296,12 @@ internal sealed class DocumentService(
                 ["classificationFrom"] = before.Classification.ToString(),
                 ["classificationTo"] = document.Classification.ToString()
             }, cancellationToken: cancellationToken);
+        if (changed.Count > 0)
+        {
+            await notifications.PublishDocumentAsync(id, Domain.Notifications.NotificationType.DocumentUpdated,
+                (await subjects.ResolveAsync(cancellationToken)).UserId, CancellationToken.None);
+        }
+
         return await GetAsync(id, cancellationToken);
     }
 
@@ -308,7 +319,7 @@ internal sealed class DocumentService(
             return ArchivedError();
         }
 
-        Result<(StagedFile File, FileValidationResult Validation)> staged = await StageAsync(file, id, cancellationToken);
+        Result<(StagedFile File, FileValidationResult Validation, MalwareScanStatus Scan, string? Engine)> staged = await StageAsync(file, id, cancellationToken);
         if (!staged.Succeeded)
         {
             return staged.Error!;
@@ -322,6 +333,7 @@ internal sealed class DocumentService(
             version = document.AddVersion(next, staged.Value.Validation.SafeFileName!, staged.Value.File.StoredFileIdentifier,
                 staged.Value.Validation.CanonicalContentType!, staged.Value.File.Length, staged.Value.File.Sha256,
                 subject.UserId, changeNote, clock.GetUtcNow());
+            version.RecordMalwareScan(staged.Value.Scan, staged.Value.Engine, clock.GetUtcNow());
         }
         catch (ArgumentException exception)
         {
@@ -339,6 +351,7 @@ internal sealed class DocumentService(
 
         await AuditVersionAsync(document, version, cancellationToken);
         await AuditScheduledAsync(id, job, cancellationToken);
+        await notifications.PublishDocumentAsync(id, Domain.Notifications.NotificationType.DocumentVersionAdded, subject.UserId, CancellationToken.None);
         return await GetAsync(id, cancellationToken);
     }
 
@@ -524,6 +537,12 @@ internal sealed class DocumentService(
                 ["accessLevel"] = level.ToString(),
                 ["previousLevel"] = previous
             }, cancellationToken: cancellationToken);
+        if (previous is null)
+        {
+            await notifications.PublishAccessGrantedAsync(id, principalType == PermissionPrincipalType.User ? request.PrincipalId : null,
+                principalType == PermissionPrincipalType.Role ? request.PrincipalId : null, subject.UserId, CancellationToken.None);
+        }
+
         return await GetPermissionsAsync(id, cancellationToken);
     }
 
@@ -554,7 +573,7 @@ internal sealed class DocumentService(
         return await GetPermissionsAsync(id, cancellationToken);
     }
 
-    private async Task<Result<(StagedFile File, FileValidationResult Validation)>> StageAsync(
+    private async Task<Result<(StagedFile File, FileValidationResult Validation, MalwareScanStatus Scan, string? Engine)>> StageAsync(
         DocumentUpload upload, Guid? documentId, CancellationToken cancellationToken)
     {
         long max = options.Value.MaxUploadBytes;
@@ -584,7 +603,54 @@ internal sealed class DocumentService(
                 new Dictionary<string, string[]> { ["File"] = [validation.Error!] });
         }
 
-        return (file, validation);
+        if (!scanning.Value.Enabled)
+        {
+            return (file, validation, MalwareScanStatus.NotScanned, null);
+        }
+
+        // Phase 5: local malware scan before the file is committed to storage. Infected files are never stored.
+        Security.MalwareScanResult scan;
+        await using (Stream stream = file.OpenRead())
+        {
+            scan = await scanner.ScanAsync(stream, cancellationToken);
+        }
+
+        if (scan.Verdict == Security.MalwareScanVerdict.Infected)
+        {
+            await storage.DiscardAsync(file);
+            await audit.RecordAsync(AuditActions.UploadMalwareDetected, AuditOutcome.Denied, "Document", documentId?.ToString(),
+                new Dictionary<string, string?>
+                {
+                    ["engine"] = scan.Engine,
+                    ["signature"] = scan.Signature,
+                    ["fileName"] = FileNameSanitizer.Sanitize(upload.FileName)
+                }, cancellationToken: cancellationToken);
+            const string Message = "The file was rejected because the malware scanner reported a threat. It was not stored.";
+            return new AppError(ErrorKind.Validation, ErrorCodes.MalwareDetected, Message,
+                new Dictionary<string, string[]> { ["File"] = [Message] });
+        }
+
+        if (scan.Verdict == Security.MalwareScanVerdict.Error)
+        {
+            await audit.RecordAsync(AuditActions.UploadScanUnavailable, scanning.Value.FailClosed ? AuditOutcome.Failure : AuditOutcome.Success,
+                "Document", documentId?.ToString(), new Dictionary<string, string?>
+                {
+                    ["engine"] = scan.Engine,
+                    ["reason"] = scan.SafeError,
+                    ["failClosed"] = scanning.Value.FailClosed.ToString()
+                }, cancellationToken: cancellationToken);
+            if (scanning.Value.FailClosed)
+            {
+                await storage.DiscardAsync(file);
+                return new AppError(ErrorKind.Unavailable, ErrorCodes.ScanUnavailable,
+                    "The file could not be scanned for malware, so it was not stored. Try again later or contact an administrator.");
+            }
+
+            logger.LogWarning("Malware scanning was unavailable; the upload was stored as not scanned (fail-open configuration).");
+            return (file, validation, MalwareScanStatus.NotScanned, scan.Engine);
+        }
+
+        return (file, validation, MalwareScanStatus.Clean, scan.Engine);
     }
 
     /// <summary>
@@ -714,20 +780,22 @@ internal sealed class DocumentService(
 
     private async Task<DocumentDetailsResponse> ToDetailsAsync(Document document, DocumentAccessLevel level, CancellationToken cancellationToken)
     {
+        Guid currentUserId = (await subjects.ResolveAsync(cancellationToken)).UserId;
         var userIds = document.Versions.Select(v => v.UploadedByUserId).Append(document.OwnerUserId).Distinct().ToList();
         Dictionary<Guid, string> names = await NamesAsync(userIds, cancellationToken);
         List<DocumentVersionResponse> versions = document.Versions
             .OrderByDescending(v => v.VersionNumber)
             .Select(v => new DocumentVersionResponse(v.Id, v.VersionNumber, v.OriginalFileName, v.ContentType, v.FileSizeBytes,
                 v.Sha256, names.GetValueOrDefault(v.UploadedByUserId, "Unknown user"), v.UploadedAtUtc, v.ChangeNote,
-                v.Id == document.CurrentVersionId))
+                v.Id == document.CurrentVersionId, v.MalwareScanStatus.ToString()))
             .ToList();
         return new DocumentDetailsResponse(document.Id, document.Title, document.Description, document.CategoryId,
             document.Category?.Name ?? string.Empty, document.Classification.ToString(), document.Status.ToString(),
             document.OwnerUserId, names.GetValueOrDefault(document.OwnerUserId, "Unknown user"),
             document.CreatedAtUtc, document.UpdatedAtUtc, document.ArchivedAtUtc, level.ToString(),
             level >= DocumentAccessLevel.Download, level == DocumentAccessLevel.Manage,
-            versions.FirstOrDefault(v => v.IsCurrent), versions, document.PublicationIdentifier, document.AlternativeIdentifiers);
+            versions.FirstOrDefault(v => v.IsCurrent), versions, document.PublicationIdentifier, document.AlternativeIdentifiers,
+            await db.DocumentBookmarks.AnyAsync(b => b.DocumentId == document.Id && b.UserId == currentUserId, cancellationToken));
     }
 
     private async Task<DocumentPermissionsResponse> ToPermissionsAsync(Document document, CancellationToken cancellationToken)
@@ -794,8 +862,17 @@ internal sealed class DashboardService(
     IAccessSubjectResolver subjects,
     IDocumentService documents,
     IProcessingService processing,
+    Notifications.INotificationService notifications,
+    IBookmarkService bookmarks,
+    IOptions<Ai.AiOptions> aiOptions,
     TimeProvider clock) : IDashboardService
 {
+    private static readonly string[] SecurityEvents =
+    [
+        AuditActions.LoginFailed, AuditActions.MfaFailed, AuditActions.DocumentAccessDenied, AuditActions.ConversationAccessDenied,
+        AuditActions.UploadMalwareDetected, AuditActions.UploadScanUnavailable, AuditActions.MfaReset, AuditActions.AssistantRateLimited
+    ];
+
     public async Task<Contracts.Administration.AdminDashboardResponse> GetAdministratorAsync(CancellationToken cancellationToken)
     {
         var userCounts = await db.Users.GroupBy(u => u.Status)
@@ -803,7 +880,8 @@ internal sealed class DashboardService(
         var documentCounts = await db.Documents.GroupBy(d => d.Status)
             .Select(g => new { Status = g.Key, Count = g.Count() }).ToListAsync(cancellationToken);
         int categories = await db.DocumentCategories.CountAsync(cancellationToken);
-        DateTimeOffset since = clock.GetUtcNow().AddHours(-24);
+        DateTimeOffset now = clock.GetUtcNow();
+        DateTimeOffset since = now.AddHours(-24);
         int failedLogins = await db.AuditLogs.CountAsync(a => a.Action == AuditActions.LoginFailed && a.TimestampUtc >= since, cancellationToken);
         List<AuditLog> recent = await db.AuditLogs.AsNoTracking().OrderByDescending(a => a.Id).Take(8).ToListAsync(cancellationToken);
 
@@ -812,7 +890,61 @@ internal sealed class DashboardService(
         return new Contracts.Administration.AdminDashboardResponse(
             userCounts.Sum(c => c.Count), Users(AccountStatus.Active), Users(AccountStatus.PendingActivation), Users(AccountStatus.Deactivated),
             documentCounts.Sum(c => c.Count), Docs(DocumentStatus.Active), Docs(DocumentStatus.Archived), categories, failedLogins,
-            recent.Select(AuditService.ToResponse).ToList(), await processing.GetSummaryAsync(cancellationToken));
+            recent.Select(AuditService.ToResponse).ToList(), await processing.GetSummaryAsync(cancellationToken),
+            await AdministratorDetailsAsync(now, cancellationToken));
+    }
+
+    /// <summary>Phase 5 (milestone 5.9): one aggregate query per figure; lists are bounded to five rows.</summary>
+    private async Task<Contracts.Administration.AdminDashboardDetailsResponse> AdministratorDetailsAsync(DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        int versions = await db.DocumentVersions.CountAsync(cancellationToken);
+        var classifications = await db.Documents.Where(d => d.Status == DocumentStatus.Active).GroupBy(d => d.Classification)
+            .Select(g => new { g.Key, Count = g.Count() }).ToListAsync(cancellationToken);
+        var uploaded = await (from v in db.DocumentVersions.AsNoTracking()
+                              join d in db.Documents.AsNoTracking() on v.DocumentId equals d.Id
+                              orderby v.UploadedAtUtc descending
+                              select new { d.Id, d.Title, Category = d.Category!.Name, d.Classification, v.VersionNumber, v.UploadedAtUtc })
+            .Take(5).ToListAsync(cancellationToken);
+        var updated = await db.Documents.AsNoTracking().OrderByDescending(d => d.UpdatedAtUtc)
+            .Select(d => new { d.Id, d.Title, Category = d.Category!.Name, d.Classification, Version = (int?)d.CurrentVersion!.VersionNumber, d.UpdatedAtUtc })
+            .Take(5).ToListAsync(cancellationToken);
+
+        var roles = await (from ur in db.UserRoles
+                           join r in db.Roles on ur.RoleId equals r.Id
+                           group ur by r.Name into g
+                           select new { Role = g.Key, Count = g.Count() }).ToListAsync(cancellationToken);
+        int mfaUsers = await db.Users.CountAsync(u => u.TwoFactorEnabled, cancellationToken);
+
+        IQueryable<Domain.Processing.DocumentProcessingResult> active = db.ProcessingResults.Where(r => r.IsActive);
+        int withOcr = await active.CountAsync(r => r.OcrStatus != OcrStatus.NotRequired, cancellationToken);
+        int ocrIssues = await active.CountAsync(r => r.OcrStatus == OcrStatus.Partial || r.OcrStatus == OcrStatus.Failed, cancellationToken);
+        var jobs = await db.EmbeddingJobs.GroupBy(j => j.Status).Select(g => new { g.Key, Count = g.Count() }).ToListAsync(cancellationToken);
+        int indexed = await db.EmbeddingJobs.Where(j => j.Status == Domain.Ai.EmbeddingJobStatus.Completed)
+            .Select(j => j.DocumentVersionId).Distinct().CountAsync(cancellationToken);
+
+        DateTimeOffset week = now.AddDays(-7);
+        int answers = await db.ConversationMessages.CountAsync(m => m.Role == Domain.Ai.ConversationRole.Assistant && m.CreatedAtUtc >= week, cancellationToken);
+        int datasets = await db.EvaluationDatasets.CountAsync(cancellationToken);
+        var run = await (from r in db.EvaluationRuns.AsNoTracking()
+                         join d in db.EvaluationDatasets.AsNoTracking() on r.DatasetId equals d.Id
+                         orderby r.CreatedAtUtc descending
+                         select new Contracts.Administration.DashboardEvaluationRunResponse(r.Id, d.Name, d.Version, r.Label, r.Status.ToString(),
+                             r.CreatedAtUtc, r.CompletedCases, r.TotalCases)).FirstOrDefaultAsync(cancellationToken);
+        var events = await db.AuditLogs.Where(a => a.TimestampUtc >= week && SecurityEvents.Contains(a.Action))
+            .GroupBy(a => a.Action).Select(g => new { g.Key, Count = g.Count() }).ToListAsync(cancellationToken);
+
+        Ai.AiOptions ai = aiOptions.Value;
+        int Jobs(Domain.Ai.EmbeddingJobStatus status) => jobs.FirstOrDefault(j => j.Key == status)?.Count ?? 0;
+        int Classified(DocumentClassification c) => classifications.FirstOrDefault(x => x.Key == c)?.Count ?? 0;
+        return new Contracts.Administration.AdminDashboardDetailsResponse(
+            versions, Classified(DocumentClassification.Restricted), Classified(DocumentClassification.Confidential),
+            uploaded.Select(u => new Contracts.Administration.DashboardDocumentResponse(u.Id, u.Title, u.Category, u.Classification.ToString(), u.VersionNumber, u.UploadedAtUtc)).ToList(),
+            updated.Select(u => new Contracts.Administration.DashboardDocumentResponse(u.Id, u.Title, u.Category, u.Classification.ToString(), u.Version, u.UpdatedAtUtc)).ToList(),
+            roles.FirstOrDefault(r => r.Role == SystemRoles.Administrator)?.Count ?? 0, roles.FirstOrDefault(r => r.Role == SystemRoles.Employee)?.Count ?? 0,
+            mfaUsers, withOcr, ocrIssues, indexed, Jobs(Domain.Ai.EmbeddingJobStatus.Pending) + Jobs(Domain.Ai.EmbeddingJobStatus.Running),
+            Jobs(Domain.Ai.EmbeddingJobStatus.Failed), ai.Enabled, ai.Enabled ? ai.Generation.Model : null, ai.Enabled ? ai.Embedding.Model : null,
+            answers, datasets, run,
+            SecurityEvents.Select(e => new Contracts.Administration.DashboardCountResponse(e, events.FirstOrDefault(x => x.Key == e)?.Count ?? 0)).ToList());
     }
 
     public async Task<Contracts.Administration.EmployeeDashboardResponse> GetEmployeeAsync(CancellationToken cancellationToken)
@@ -825,6 +957,25 @@ internal sealed class DashboardService(
         int categories = await readable.Select(d => d.CategoryId).Distinct().CountAsync(cancellationToken);
         PagedResponse<DocumentSummaryResponse> recent = await documents.ListAsync(
             new DocumentQuery(Status: nameof(DocumentStatus.Active), Sort: "created", Direction: "desc", PageSize: 5), cancellationToken);
-        return new Contracts.Administration.EmployeeDashboardResponse(accessible, categories, recent.Items);
+
+        // Phase 5 (milestone 5.10): every list below is filtered by the caller's current access.
+        var updated = await readable.Where(d => d.UpdatedAtUtc > d.CreatedAtUtc.AddMinutes(1)).OrderByDescending(d => d.UpdatedAtUtc)
+            .Select(d => new { d.Id, d.Title, Category = d.Category!.Name, d.Classification, Version = (int?)d.CurrentVersion!.VersionNumber, d.UpdatedAtUtc })
+            .Take(5).ToListAsync(cancellationToken);
+        var byCategory = await readable.GroupBy(d => d.Category!.Name).Select(g => new { Name = g.Key, Count = g.Count() })
+            .OrderBy(c => c.Name).Take(12).ToListAsync(cancellationToken);
+        List<Contracts.Administration.DashboardConversationResponse> conversations = await db.Conversations.AsNoTracking()
+            .Where(c => c.OwnerUserId == subject.UserId).OrderByDescending(c => c.LastActivityAtUtc).Take(5)
+            .Select(c => new Contracts.Administration.DashboardConversationResponse(c.Id, c.Title, c.LastActivityAtUtc)).ToListAsync(cancellationToken);
+        PagedResponse<Contracts.Documents.BookmarkResponse> saved = await bookmarks.ListAsync(1, 5, cancellationToken);
+        int unread = await notifications.UnreadCountAsync(cancellationToken);
+
+        var details = new Contracts.Administration.EmployeeDashboardDetailsResponse(
+            updated.Select(u => new Contracts.Administration.DashboardDocumentResponse(u.Id, u.Title, u.Category, u.Classification.ToString(), u.Version, u.UpdatedAtUtc)).ToList(),
+            byCategory.Select(c => new Contracts.Administration.DashboardCountResponse(c.Name, c.Count)).ToList(),
+            conversations,
+            saved.Items.Select(b => new Contracts.Administration.DashboardDocumentResponse(b.DocumentId, b.Title, b.CategoryName, b.Classification, null, b.BookmarkedAtUtc)).ToList(),
+            saved.TotalCount, unread, aiOptions.Value.Enabled);
+        return new Contracts.Administration.EmployeeDashboardResponse(accessible, categories, recent.Items, details);
     }
 }

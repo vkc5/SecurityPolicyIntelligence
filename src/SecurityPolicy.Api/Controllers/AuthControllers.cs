@@ -14,15 +14,36 @@ namespace SecurityPolicy.Api.Controllers;
 [Produces("application/json")]
 public sealed class AuthController(IAuthService auth, IAccountService accounts) : ControllerBase
 {
-    /// <summary>Validates credentials and issues a server-side session token for the MVC host.</summary>
+    /// <summary>
+    /// Validates credentials and issues a server-side session token for the MVC host (200). For accounts with
+    /// two-factor authentication it returns 202 with a short-lived challenge instead — no session exists yet.
+    /// </summary>
     [AllowAnonymous]
     [EnableRateLimiting(RateLimitPolicies.Login)]
     [HttpPost("login")]
     [ProducesResponseType<LoginResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<MfaChallengeResponse>(StatusCodes.Status202Accepted)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
-    public async Task<ActionResult<LoginResponse>> Login(LoginRequest request, CancellationToken cancellationToken) =>
-        this.ToActionResult(await auth.LoginAsync(request.Email, request.Password, cancellationToken));
+    public async Task<IActionResult> Login(LoginRequest request, CancellationToken cancellationToken)
+    {
+        var result = await auth.LoginAsync(request.Email, request.Password, cancellationToken);
+        if (!result.Succeeded)
+        {
+            return this.Problem(result.Error!);
+        }
+
+        return result.Value.Challenge is { } challenge ? Accepted(challenge) : Ok(result.Value.Session);
+    }
+
+    /// <summary>Second step of a sign-in with two-factor authentication: authenticator code or recovery code.</summary>
+    [AllowAnonymous]
+    [EnableRateLimiting(RateLimitPolicies.Mfa)]
+    [HttpPost("login/mfa")]
+    [ProducesResponseType<LoginResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    public async Task<ActionResult<LoginResponse>> LoginMfa(MfaLoginRequest request, CancellationToken cancellationToken) =>
+        this.ToActionResult(await auth.CompleteMfaLoginAsync(request, cancellationToken));
 
     /// <summary>Revokes the caller's current session.</summary>
     [HttpPost("logout")]
@@ -111,10 +132,54 @@ public sealed class ProfileController(IAccountService accounts) : ControllerBase
         this.ToActionResult(await accounts.SendEmailVerificationAsync(this.RequiredUserId(), cancellationToken));
 }
 
+/// <summary>
+/// Phase 5: the caller's own two-factor authentication. Secrets (the authenticator key while setting up, recovery codes
+/// once) are returned only here, only to the account owner, and never logged. Changes need re-authentication.
+/// </summary>
+[ApiController]
+[Route("api/v1/profile/mfa")]
+[Produces("application/json")]
+[EnableRateLimiting(RateLimitPolicies.Mfa)]
+public sealed class MfaController(IMfaService mfa) : ControllerBase
+{
+    [HttpGet]
+    [DisableRateLimiting]
+    public async Task<ActionResult<MfaStatusResponse>> Status(CancellationToken cancellationToken) =>
+        this.ToActionResult(await mfa.GetStatusAsync(this.RequiredUserId(), cancellationToken));
+
+    /// <summary>Starts setup (password required); returns the key and otpauth URI for the authenticator app.</summary>
+    [HttpPost("setup")]
+    public async Task<ActionResult<MfaSetupResponse>> BeginSetup(MfaSetupRequest request, CancellationToken cancellationToken) =>
+        this.ToActionResult(await mfa.BeginSetupAsync(this.RequiredUserId(), request, cancellationToken));
+
+    [HttpGet("setup")]
+    public async Task<ActionResult<MfaSetupResponse>> PendingSetup(CancellationToken cancellationToken) =>
+        this.ToActionResult(await mfa.GetPendingSetupAsync(this.RequiredUserId(), cancellationToken));
+
+    /// <summary>Activates MFA after a valid code; returns the recovery codes once. Other sessions are signed out.</summary>
+    [HttpPost("setup/confirm")]
+    public async Task<ActionResult<MfaRecoveryCodesResponse>> ConfirmSetup(MfaConfirmRequest request, CancellationToken cancellationToken) =>
+        this.ToActionResult(await mfa.ConfirmSetupAsync(this.RequiredUserId(), this.RequiredSessionId(), request, cancellationToken));
+
+    [HttpPost("disable")]
+    public async Task<IActionResult> Disable(MfaVerifyRequest request, CancellationToken cancellationToken) =>
+        this.ToNoContent(await mfa.DisableAsync(this.RequiredUserId(), this.RequiredSessionId(), request, cancellationToken));
+
+    [HttpPost("recovery-codes")]
+    public async Task<ActionResult<MfaRecoveryCodesResponse>> RegenerateRecoveryCodes(MfaVerifyRequest request, CancellationToken cancellationToken) =>
+        this.ToActionResult(await mfa.RegenerateRecoveryCodesAsync(this.RequiredUserId(), request, cancellationToken));
+}
+
 public static class RateLimitPolicies
 {
     public const string Login = "login";
     public const string PasswordReset = "password-reset";
     public const string Tokens = "account-tokens";
     public const string Assistant = "ai-assistant";
+
+    // Phase 5
+    public const string Mfa = "mfa";
+    public const string Search = "search";
+    public const string Operations = "document-operations";
+    public const string Evaluation = "evaluation";
 }

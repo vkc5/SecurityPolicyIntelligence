@@ -1,0 +1,103 @@
+@model CompareRunsPageViewModel
+@{
+    ViewData["Title"] = "Compare evaluation runs";
+    ViewData["Breadcrumbs"] = QueryUrls.Crumbs(("Dashboard", "/Dashboard"), ("AI evaluation", "/Admin/Evaluation"), ("Compare runs", null));
+    var cmp = Model.Comparison;
+    string Pct(double? v) => v is { } x ? x.ToString("P1", System.Globalization.CultureInfo.InvariantCulture) : "n/a";
+    string Delta(double? v) => v is { } x ? (x >= 0 ? "+" : "−") + Math.Abs(x * 100).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " points" : "n/a";
+}
+<header class="page-header">
+    <div>
+        <h1>Compare evaluation runs</h1>
+        <p>Runs are compared only when they used the same dataset version and both completed. Configuration differences are listed so that changes in scores are not attributed to the wrong cause.</p>
+    </div>
+</header>
+<partial name="_Tabs" model="@("Compare")" />
+
+<section class="card mb-4">
+    <div class="card-body">
+        <form method="get" asp-action="Compare" class="filter-grid">
+            @foreach (var (name, label, selected) in new[] { ("baseline", "Baseline run", Model.Baseline), ("candidate", "Candidate run", Model.Candidate) })
+            {
+                <div class="form-field">
+                    <label class="form-label" for="@name">@label</label>
+                    <select class="form-control form-select" id="@name" name="@name">
+                        <option value="">Choose a run</option>
+                        @foreach (var r in Model.Runs.Items)
+                        {
+                            <option value="@r.Id" selected="@(selected == r.Id)">@r.DatasetName v@(r.DatasetVersion)@(r.Label is null ? string.Empty : $" · {r.Label}") · @r.Status · @Html.UtcDate(r.CreatedAtUtc)</option>
+                        }
+                    </select>
+                </div>
+            }
+            <div class="form-field">
+                <span class="form-label" aria-hidden="true">&nbsp;</span>
+                <button type="submit" class="btn btn-primary">@Html.Icon("compare") Compare</button>
+            </div>
+        </form>
+        <p class="form-hint mb-0">The lists show the 20 most recent runs.</p>
+    </div>
+</section>
+
+@if (Model.Error is not null)
+{
+    <div class="alert alert-danger" role="alert">@Model.Error</div>
+}
+else if (cmp is null)
+{
+    <partial name="_EmptyState" model="@(new EmptyStateModel("compare", "Choose two runs", "Pick a baseline and a candidate run to compare their metrics."))" />
+}
+else
+{
+    @foreach (string b in cmp.Blocking)
+    {
+        <div class="alert alert-danger" role="alert">@Html.Icon("alert") <div class="alert-body"><strong>Not comparable:</strong> @b</div></div>
+    }
+    @foreach (string d in cmp.Differences)
+    {
+        <div class="alert alert-warning" role="note">@Html.Icon("info") <div class="alert-body">@d</div></div>
+    }
+
+    @if (cmp.Comparable)
+    {
+        <section class="card mb-4" aria-labelledby="delta-heading">
+            <div class="card-header"><h2 id="delta-heading">Metric changes</h2></div>
+            <div class="table-wrap">
+                <table class="data-table metric-table">
+                    <caption class="visually-hidden">Metric values for both runs and the difference</caption>
+                    <thead><tr><th scope="col">Metric</th><th scope="col">Source</th><th scope="col" class="num">Baseline</th><th scope="col" class="num">Candidate</th><th scope="col" class="num">Change</th></tr></thead>
+                    <tbody>
+                        @foreach (var m in cmp.Metrics)
+                        {
+                            <tr><td>@m.Name</td><td><span class="metric-source">@m.Source</span></td><td class="num">@Pct(m.Baseline)</td><td class="num">@Pct(m.Candidate)</td><td class="num">@Delta(m.Delta)</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <p class="form-hint card-body mb-0">Small datasets make small differences unreliable: one question can move a rate by several points. Human metrics depend on how many results were reviewed in each run.</p>
+        </section>
+
+        <section class="card" aria-labelledby="cases-heading">
+            <div class="card-header"><h2 id="cases-heading">Questions whose automated verdict changed (@cmp.CaseChanges.Count)</h2></div>
+            @if (cmp.CaseChanges.Count == 0)
+            {
+                <partial name="_EmptyState" model="@(new EmptyStateModel("check", "No verdict changed", "Every question has the same automated verdict in both runs."))" />
+            }
+            else
+            {
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <caption class="visually-hidden">Questions with a changed verdict</caption>
+                        <thead><tr><th scope="col">#</th><th scope="col">Question</th><th scope="col">Baseline</th><th scope="col">Candidate</th></tr></thead>
+                        <tbody>
+                            @foreach (var c in cmp.CaseChanges)
+                            {
+                                <tr><td>@c.Ordinal</td><td dir="auto">@c.Question</td><td>@Html.Badge(c.BaselineVerdict)</td><td>@Html.Badge(c.CandidateVerdict)</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+    }
+}

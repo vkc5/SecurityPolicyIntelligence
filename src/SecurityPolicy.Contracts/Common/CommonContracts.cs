@@ -43,4 +43,14 @@ public static class ErrorCodes
     public const string ConversationLimit = "conversation_limit";
     public const string DocumentNotDeletable = "document_not_deletable";
     public const string CategoryNotDeletable = "category_not_deletable";
+
+    // Phase 5
+    public const string InvalidMfaCode = "invalid_mfa_code";
+    public const string MfaChallengeExpired = "mfa_challenge_expired";
+    public const string MfaState = "mfa_state_conflict";
+    public const string MalwareDetected = "malware_detected";
+    public const string ScanUnavailable = "malware_scan_unavailable";
+    public const string ComparisonUnavailable = "comparison_unavailable";
+    public const string EvaluationState = "evaluation_state_conflict";
+    public const string DatasetContamination = "dataset_contamination";
 }

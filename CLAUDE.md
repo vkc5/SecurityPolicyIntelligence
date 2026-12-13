@@ -14,6 +14,9 @@ conversational follow-ups, document-aware retrieval, structured answers, chat UI
 `docs/development/phase-4-refinement-report.md`. Phase 4 final (2026-12-03, awaiting owner acceptance): publication identifiers,
 local OCR (Tesseract out of process), attribution and requested-publication handling — see
 `docs/development/phase-4-final-handover.md`. Arabic retrieval/answer optimization is deferred (keep Arabic support).
+Phase 5 implemented 2026-12-04, **not accepted** (owner migration `Phase5SecurityAndFeatures` + manual acceptance pending): hardening,
+optional TOTP MFA, version comparison, advanced search, notifications, bookmarks, dashboards, administrator AI evaluation — see
+`docs/development/phase-5-handover.md`. 5.4, 5.6, 5.13–5.15 deferred; do not start Phase 6 without the owner.
 
 ## Phase 4 rules
 
@@ -40,6 +43,20 @@ local OCR (Tesseract out of process), attribution and requested-publication hand
   labelled in citations; confidence is an indicator, not a guarantee. Never use an external OCR service.
 - Evaluate with `tests/SecurityPolicy.Evaluation` (`questions.json` and `conversations.json`); `chat`/`explain` accept
   `--connection` only for restored copies (port 5433 and the dev databases are refused).
+
+## Phase 5 rules
+
+- MFA stays optional (no enforcement without owner approval). Authenticator keys only via `IMfaSecretProtector`, recovery codes only as
+  hashes; administrators never see keys or codes; never log or audit codes. Login with MFA issues no session before the second factor.
+- Malware scanning: local only (`IMalwareScanner`, loopback clamd), disabled until the owner approves deploying a scanner; never claim
+  uploads are scanned while `MalwareScanning:Enabled=false`; file-signature validation is not malware scanning.
+- New features reuse `DocumentAccessPolicy` / `RetrievalScopeResolver`: bookmarks never grant access, notifications are re-authorized on
+  display, comparison needs Download level, search applies scope before results and counts and never shows scores. Historical versions
+  stay out of normal RAG; the AI change summary is never stored.
+- Evaluation: administrator only; deterministic scoring rules in `docs/architecture/ai-evaluation.md` must not be changed to raise scores;
+  human review never overwrites automated verdicts; analytics are aggregates only (no access to private conversations); CSV exports go
+  through `Csv.Field` (formula injection).
+- Request bodies are limited to 1 MiB unless the endpoint has `[LargeRequestBody]`.
 
 ## Architecture (Clean Architecture, acyclic)
 
@@ -87,7 +104,7 @@ document in it is archived and deletes them through `DocumentDeletionService`. N
 - Uploaded files are untrusted: no client paths, checksum checks, limits, no DTD/external fetches, no execution.
 - Never log or audit passwords, tokens, links with tokens, secrets or document/chunk text. Never print User Secrets.
 - No real emails in tests (capturing sender) or verification (`Email__Enabled=false`). Use only fictional documents.
-- Malware scanning is NOT implemented — never claim otherwise.
+- Malware scanning is NOT active (integration exists, scanner not deployed, disabled) — never claim uploads are scanned.
 - Chunk text is the citation source of truth: never alter it or its offsets; context for embeddings goes through
   `EmbeddingInput`. Changing extraction/chunking rules means bumping `PipelineVersion`; never reprocess automatically.
 
@@ -114,12 +131,14 @@ Leave changes unstaged. Reference repos (VirtuThinko portals) are read-only.
 `docs/architecture/{architecture,authorization-model,authentication-flow,document-processing-pipeline,processing-job-queue,document-chunking}.md` ·
 `docs/database/schema.md` · `docs/security/security-design.md` · `docs/design/design-system.md` ·
 Phase 4: `docs/development/{phase-4-plan,phase-4-progress,phase-4-handover,phase-4-verification,phase-4-retrieval-evaluation,phase-4-refinement-report,phase-4-real-world-dataset-report,phase-4-final-handover,phase-4-manual-acceptance-tests,ai-configuration}.md` ·
-`docs/architecture/{ai-provider-architecture,embedding-indexing,hybrid-retrieval,rag-pipeline,ocr,publication-identifiers}.md` · `docs/security/ai-security.md`
+`docs/architecture/{ai-provider-architecture,embedding-indexing,hybrid-retrieval,rag-pipeline,ocr,publication-identifiers}.md` · `docs/security/ai-security.md` ·
+Phase 5: `docs/development/{phase-5-plan,phase-5-progress,phase-5-features,phase-5-manual-acceptance-tests,phase-5-handover}.md` ·
+`docs/architecture/ai-evaluation.md` · `docs/security/{phase-5-security-assessment,malware-scanning}.md`
 
 ## Known production limitations
 
 .NET 9 out of support; no malware scanning; in-process document parsers (isolate in production); in-memory MVC
-ticket store and email queue; no MFA; development secrets in User Secrets; database TLS, least-privilege roles,
+ticket store and email queue; MFA optional (not enforced); malware scanner not deployed; development secrets in User Secrets; database TLS, least-privilege roles,
 backups, monitoring and dependency reviews outstanding; OCR worker is process-isolated, not sandboxed; OCR text can be wrong
 (Arabic-Indic numbers especially); Phase 4: small local models can answer wrongly, prompt-injection
 defences are not complete, Ollama runs on the API host, HNSW recall at scale unmeasured, query understanding adds ~1–1.5 s per message.

@@ -80,6 +80,9 @@ public sealed class DocumentVersionConfiguration : IEntityTypeConfiguration<Docu
         builder.HasIndex(v => new { v.DocumentId, v.VersionNumber }).IsUnique();
         builder.HasIndex(v => v.StoredFileIdentifier).IsUnique();
         builder.HasOne<ApplicationUser>().WithMany().HasForeignKey(v => v.UploadedByUserId).OnDelete(DeleteBehavior.Restrict);
+        // Phase 5: upload malware-scan provenance (existing rows default to NotScanned).
+        builder.Property(v => v.MalwareScanStatus).HasConversion<string>().HasMaxLength(20).IsRequired().HasDefaultValue(MalwareScanStatus.NotScanned).HasSentinel((MalwareScanStatus)(-1));
+        builder.Property(v => v.MalwareScanEngine).HasMaxLength(100);
     }
 }
 

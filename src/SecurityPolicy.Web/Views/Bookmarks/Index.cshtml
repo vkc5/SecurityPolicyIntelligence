@@ -1,0 +1,68 @@
+@model BookmarksPageViewModel
+@{
+    ViewData["Title"] = "Saved documents";
+    ViewData["Breadcrumbs"] = QueryUrls.Crumbs(("Dashboard", "/Dashboard"), ("Saved documents", null));
+    var b = Model.Bookmarks;
+}
+<header class="page-header">
+    <div>
+        <h1>Saved documents</h1>
+        <p>Documents you saved for quick access. Documents you can no longer open are not listed.</p>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-outline" asp-controller="Documents" asp-action="Index">@Html.Icon("file") Document library</a>
+    </div>
+</header>
+
+<section class="card" aria-labelledby="saved-heading">
+    <div class="card-header">
+        <h2 id="saved-heading">Your saved documents</h2>
+        <span class="xsmall muted">@b.TotalCount @(b.TotalCount == 1 ? "document" : "documents")</span>
+    </div>
+    @if (b.Items.Count == 0)
+    {
+        <partial name="_EmptyState" model="@(new EmptyStateModel("bookmark", "No saved documents", "Open a document and choose “Save” to keep it here.", "Browse documents", Url.Action("Index", "Documents")))" />
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="data-table bookmark-table">
+                <caption class="visually-hidden">Saved documents, @b.TotalCount in total</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Document</th>
+                        <th scope="col">Category</th>
+                        <th scope="col">Classification</th>
+                        <th scope="col">Last updated</th>
+                        <th scope="col">Saved on</th>
+                        <th scope="col" class="cell-actions"><span class="visually-hidden">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in b.Items)
+                    {
+                        <tr>
+                            <td class="cell-title">
+                                <a class="cell-primary" asp-controller="Documents" asp-action="Details" asp-route-id="@item.DocumentId" dir="auto">@Html.Icon("bookmark", "icon-sm") @item.Title</a>
+                                @if (!string.IsNullOrWhiteSpace(item.PublicationIdentifier)) { <span class="cell-sub" dir="auto">@item.PublicationIdentifier</span> }
+                            </td>
+                            <td>@item.CategoryName</td>
+                            <td>@Html.Badge(item.Classification)</td>
+                            <td class="nowrap">@Html.UtcDate(item.DocumentUpdatedAtUtc)</td>
+                            <td class="nowrap">@Html.UtcDate(item.BookmarkedAtUtc)</td>
+                            <td class="cell-actions">
+                                <div class="actions">
+                                    <a class="btn btn-ghost btn-sm" asp-controller="Documents" asp-action="Details" asp-route-id="@item.DocumentId">Open</a>
+                                    <form method="post" asp-action="Remove" asp-route-id="@item.DocumentId" asp-route-from="list">
+                                        <button type="submit" class="btn btn-outline btn-sm" aria-label="Remove @item.Title from saved documents">@Html.Icon("x", "icon-sm") Remove</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <partial name="_Pagination" model="@Context.Request.Pager(b)" />
+    }
+</section>

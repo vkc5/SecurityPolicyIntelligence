@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Net.Http.Headers;
 using SecurityPolicy.Api.Extensions;
 using SecurityPolicy.Api.Security;
@@ -117,6 +118,8 @@ public sealed class DocumentsController(IDocumentService documents, IProcessingS
         DownloadAsync(id, versionId, cancellationToken);
 
     [Authorize(Policy = Policies.Administrator)]
+    [EnableRateLimiting(RateLimitPolicies.Operations)]
+    [LargeRequestBody]
     [HttpPost]
     [Consumes("multipart/form-data")]
     [ProducesResponseType<DocumentDetailsResponse>(StatusCodes.Status201Created)]
@@ -135,6 +138,8 @@ public sealed class DocumentsController(IDocumentService documents, IProcessingS
         this.ToActionResult(await documents.UpdateAsync(id, request, cancellationToken));
 
     [Authorize(Policy = Policies.Administrator)]
+    [EnableRateLimiting(RateLimitPolicies.Operations)]
+    [LargeRequestBody]
     [HttpPost("{id:guid}/versions")]
     [Consumes("multipart/form-data")]
     public async Task<ActionResult<DocumentDetailsResponse>> UploadVersion(Guid id, [FromForm] UploadVersionForm form, CancellationToken cancellationToken)

@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 using Npgsql;
 using SecurityPolicy.Application.Abstractions;
@@ -75,6 +76,18 @@ public static class DependencyInjection
         services.AddSingleton<IEmailSender, SmtpEmailSender>();
         services.AddScoped<IEmailDiagnostics, EmailDiagnostics>();
 
+        // Phase 5: MFA key protection and local malware scanning (ClamAV only when enabled and loopback).
+        services.AddSingleton<Application.Auth.IMfaSecretProtector, Security.DataProtectionMfaSecretProtector>();
+        bool scanningEnabled = configuration.GetValue<bool>($"{Application.Security.MalwareScanningOptions.SectionName}:Enabled");
+        if (scanningEnabled)
+        {
+            services.TryAddSingleton<Application.Security.IMalwareScanner, Security.ClamAvScanner>();
+        }
+        else
+        {
+            services.TryAddSingleton<Application.Security.IMalwareScanner, Security.DisabledMalwareScanner>();
+        }
+
         services.AddSingleton<IProcessingSignal, ProcessingSignal>();
         services.AddScoped<IProcessingJobQueue, ProcessingJobQueue>();
         services.AddSingleton<IDocumentTextExtractor, PdfTextExtractor>();
@@ -132,6 +145,7 @@ public static class DependencyInjection
         services.AddSingleton<ISearchIndex, PostgresSearchIndex>();
         services.AddScoped<IEmbeddingJobQueue, EmbeddingJobQueue>();
         services.AddSingleton<IEmbeddingSignal, EmbeddingSignal>();
+        services.AddSingleton<Application.Evaluation.IEvaluationSignal, EvaluationSignal>();
     }
 
     /// <summary>Hosts the Phase 4 background workers (embedding indexing and conversation retention).</summary>
@@ -139,6 +153,7 @@ public static class DependencyInjection
     {
         services.AddHostedService<EmbeddingIndexingWorker>();
         services.AddHostedService<ConversationRetentionWorker>();
+        services.AddHostedService<EvaluationWorker>();
         return services;
     }
 
@@ -165,6 +180,12 @@ public static class DependencyInjection
         services.AddOptions<AiOptions>().BindConfiguration(AiOptions.SectionName).ValidateOnStart();
         // Email is optional: missing or invalid settings never block startup; sends report NotConfigured.
         services.AddOptions<EmailOptions>().BindConfiguration(EmailOptions.SectionName);
+        services.AddOptions<Application.Security.MalwareScanningOptions>().BindConfiguration(Application.Security.MalwareScanningOptions.SectionName)
+            .Validate(o => !o.Enabled || Security.ClamAvScanner.IsLoopback(o.Host), "MalwareScanning:Host must be a loopback address (files must not leave this host).")
+            .ValidateOnStart();
+        services.AddOptions<Application.Evaluation.EvaluationOptions>().BindConfiguration(Application.Evaluation.EvaluationOptions.SectionName);
+        services.AddOptions<Application.Auth.MfaOptions>().BindConfiguration(Application.Auth.MfaOptions.SectionName);
+        services.AddOptions<Application.Search.SearchOptions>().BindConfiguration(Application.Search.SearchOptions.SectionName);
     }
 
     private static void AddIdentity(IServiceCollection services, IConfiguration configuration)

@@ -18,6 +18,9 @@ public interface ISessionService
     Task<ValidatedSession?> ValidateAsync(string token, CancellationToken cancellationToken);
     Task RevokeAsync(Guid sessionId, string reason, CancellationToken cancellationToken);
     Task<int> RevokeAllAsync(Guid userId, string reason, CancellationToken cancellationToken);
+
+    /// <summary>Revokes every session of the user except <paramref name="keepSessionId"/> (Phase 5: security changes).</summary>
+    Task<int> RevokeOthersAsync(Guid userId, Guid? keepSessionId, string reason, CancellationToken cancellationToken);
     Task<int> CountActiveAsync(Guid userId, CancellationToken cancellationToken);
 }
 
@@ -95,6 +98,21 @@ internal sealed class SessionService(
         DateTimeOffset now = clock.GetUtcNow();
         List<UserSession> sessions = await db.UserSessions
             .Where(s => s.UserId == userId && s.RevokedAtUtc == null && s.ExpiresAtUtc > now)
+            .ToListAsync(cancellationToken);
+        foreach (UserSession session in sessions)
+        {
+            session.Revoke(now, reason);
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
+        return sessions.Count;
+    }
+
+    public async Task<int> RevokeOthersAsync(Guid userId, Guid? keepSessionId, string reason, CancellationToken cancellationToken)
+    {
+        DateTimeOffset now = clock.GetUtcNow();
+        List<UserSession> sessions = await db.UserSessions
+            .Where(s => s.UserId == userId && s.Id != keepSessionId && s.RevokedAtUtc == null && s.ExpiresAtUtc > now)
             .ToListAsync(cancellationToken);
         foreach (UserSession session in sessions)
         {

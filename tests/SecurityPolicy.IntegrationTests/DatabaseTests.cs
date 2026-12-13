@@ -237,7 +237,7 @@ internal sealed class DisposablePostgres : IAsyncDisposable
         if (ownsContainer)
         {
             // Only the random container created by this instance may be removed.
-            RunDocker(["rm", "-f", containerName], timeoutSeconds: 30);
+            RunDocker(["rm", "-f", "-v", containerName], timeoutSeconds: 30);
             ownsContainer = false;
         }
 

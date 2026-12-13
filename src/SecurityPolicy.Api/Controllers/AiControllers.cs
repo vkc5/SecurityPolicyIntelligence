@@ -88,6 +88,7 @@ public sealed class AiAdministrationController(IAiStatusService status, IIndexin
         CancellationToken cancellationToken) =>
         this.ToActionResult(await indexing.ListJobsAsync(status, page, cancellationToken));
 
+    [EnableRateLimiting(RateLimitPolicies.Operations)]
     [HttpPost("indexing/versions/{versionId:guid}")]
     [ProducesResponseType<IndexingJobResponse>(StatusCodes.Status202Accepted)]
     public async Task<ActionResult<IndexingJobResponse>> Index(Guid versionId, CancellationToken cancellationToken)
@@ -96,6 +97,7 @@ public sealed class AiAdministrationController(IAiStatusService status, IIndexin
         return result.Succeeded ? Accepted(result.Value) : this.Problem(result.Error!);
     }
 
+    [EnableRateLimiting(RateLimitPolicies.Operations)]
     [HttpPost("indexing/jobs/{jobId:guid}/retry")]
     [ProducesResponseType<IndexingJobResponse>(StatusCodes.Status202Accepted)]
     public async Task<ActionResult<IndexingJobResponse>> Retry(Guid jobId, CancellationToken cancellationToken)
@@ -108,6 +110,7 @@ public sealed class AiAdministrationController(IAiStatusService status, IIndexin
     public async Task<ActionResult<IndexingJobResponse>> Cancel(Guid jobId, CancellationToken cancellationToken) =>
         this.ToActionResult(await indexing.CancelAsync(jobId, cancellationToken));
 
+    [EnableRateLimiting(RateLimitPolicies.Operations)]
     [HttpPost("indexing/batch")]
     public async Task<ActionResult<IndexingBatchResponse>> Batch(IndexingBatchRequest request, CancellationToken cancellationToken) =>
         this.ToActionResult(await indexing.BatchAsync(request, cancellationToken));

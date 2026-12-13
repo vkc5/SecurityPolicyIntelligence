@@ -19,9 +19,9 @@ public static class UiHelpers
     {
         string tone = value switch
         {
-            "Active" or "Success" or "Passed" or "Download" or "Sent" or "Completed" or "Indexed" or "Answered" or "Ready" or "Available" => "success",
-            "OcrPartial" or "OcrDisabled" or "OcrUnavailable" or "OcrNoTextFound" or "Partial" or "PendingActivation" or "Denied" or "Confidential" or "View" or "Queued" or "Skipped" or "RequiresOcr" or "InsufficientEvidence" or "Conflict" or "Outdated" or "ModelMissing" => "warning",
-            "OcrFailed" or "ImageBased" or "Deactivated" or "Failure" or "Failed" or "Restricted" or "NotConfigured" or "Unavailable" or "Unreachable" => "danger",
+            "Pass" or "Correct" or "Added" or "Clean" or "Active" or "Success" or "Passed" or "Download" or "Sent" or "Completed" or "Indexed" or "Answered" or "Ready" or "Available" => "success",
+            "PartiallyCorrect" or "Modified" or "Cancelled" or "OcrPartial" or "OcrDisabled" or "OcrUnavailable" or "OcrNoTextFound" or "Partial" or "PendingActivation" or "Denied" or "Confidential" or "View" or "Queued" or "Skipped" or "RequiresOcr" or "InsufficientEvidence" or "Conflict" or "Outdated" or "ModelMissing" => "warning",
+            "Fail" or "Error" or "Incorrect" or "Unsupported" or "Removed" or "OcrFailed" or "ImageBased" or "Deactivated" or "Failure" or "Failed" or "Restricted" or "NotConfigured" or "Unavailable" or "Unreachable" => "danger",
             "OcrCompleted" or "Public" or "Administrator" or "Manage" or "Pending" or "Processing" or "Running" or "ClarificationNeeded" or "Test" => "info",
             _ => "neutral"
         };
@@ -33,6 +33,9 @@ public static class UiHelpers
     public static string Label(string? value) => value switch
     {
         "PendingActivation" => "Pending activation",
+        "PartiallyCorrect" => "Partially correct",
+        "NotScanned" => "Not scanned",
+        "InApp" => "In the portal",
         "NotConfigured" => "Not configured",
         "RequiresOcr" => "Requires OCR",
         "RecognizingText" => "Recognizing text (OCR)",

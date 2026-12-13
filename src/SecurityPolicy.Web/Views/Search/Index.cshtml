@@ -1,0 +1,170 @@
+@model SearchPageViewModel
+@{
+    ViewData["Title"] = "Search";
+    ViewData["Breadcrumbs"] = QueryUrls.Crumbs(("Dashboard", "/Dashboard"), ("Search", null));
+    var f = Model.Filter;
+    var r = Model.Results;
+}
+<header class="page-header">
+    <div>
+        <h1>Search documents</h1>
+        <p>Find documents by words, meaning or both. Results only include documents you are allowed to read.</p>
+    </div>
+</header>
+
+<section class="card mb-4">
+    <div class="card-body">
+        <form method="get" asp-action="Index" class="form-grid" role="search">
+            <div class="form-field">
+                <label class="form-label" for="q">Search for</label>
+                <input class="form-control" id="q" name="q" value="@f.Q" maxlength="300" placeholder="For example: password length, incident reporting, SP 800-53" autofocus />
+            </div>
+            <div class="filter-grid">
+                <div class="form-field">
+                    <label class="form-label" for="mode">Search type</label>
+                    <select class="form-control form-select" id="mode" name="mode">
+                        <option value="hybrid" selected="@(f.Mode is null or "hybrid")">Words and meaning (recommended)</option>
+                        <option value="keyword" selected="@(f.Mode == "keyword")">Exact words</option>
+                        <option value="semantic" selected="@(f.Mode == "semantic")">Meaning (AI)</option>
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label class="form-label" for="categoryId">Category</label>
+                    <select class="form-control form-select" id="categoryId" name="categoryId">
+                        <option value="">All categories</option>
+                        @foreach (var c in Model.Categories)
+                        {
+                            <option value="@c.Id" selected="@(f.CategoryId == c.Id)">@c.Name</option>
+                        }
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label class="form-label" for="format">Format</label>
+                    <select class="form-control form-select" id="format" name="format">
+                        <option value="">Any format</option>
+                        <option value="pdf" selected="@(f.Format == "pdf")">PDF</option>
+                        <option value="docx" selected="@(f.Format == "docx")">Word (DOCX)</option>
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label class="form-label" for="language">Language</label>
+                    <select class="form-control form-select" id="language" name="language">
+                        <option value="">Any language</option>
+                        <option value="en" selected="@(f.Language == "en")">English</option>
+                        <option value="ar" selected="@(f.Language == "ar")">Arabic</option>
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label class="form-label" for="identifier">Publication identifier</label>
+                    <input class="form-control" id="identifier" name="identifier" value="@f.Identifier" maxlength="100" placeholder="e.g. SP 800-61" />
+                </div>
+                <div class="form-field">
+                    <label class="form-label" for="updatedFrom">Updated from</label>
+                    <input class="form-control" id="updatedFrom" name="updatedFrom" type="date" value="@f.UpdatedFrom?.ToString("yyyy-MM-dd")" />
+                </div>
+                <div class="form-field">
+                    <label class="form-label" for="updatedTo">Updated until</label>
+                    <input class="form-control" id="updatedTo" name="updatedTo" type="date" value="@f.UpdatedTo?.ToString("yyyy-MM-dd")" />
+                </div>
+                @if (Model.IsAdministrator)
+                {
+                    <div class="form-field">
+                        <label class="form-label" for="status">Document status</label>
+                        <select class="form-control form-select" id="status" name="status">
+                            <option value="">Active</option>
+                            <option value="archived" selected="@(f.Status == "archived")">Archived</option>
+                            <option value="all" selected="@(f.Status == "all")">All</option>
+                        </select>
+                    </div>
+                    <div class="form-field">
+                        <label class="form-label" for="processing">Processing status</label>
+                        <select class="form-control form-select" id="processing" name="processing">
+                            <option value="">Any</option>
+                            @foreach (var (value, text) in new[] { ("processed", "Processed"), ("notprocessed", "Not processed"), ("failed", "Failed or needs OCR") })
+                            {
+                                <option value="@value" selected="@(f.Processing == value)">@text</option>
+                            }
+                        </select>
+                    </div>
+                }
+                <div class="form-field">
+                    <label class="form-label" for="sort">Sort by</label>
+                    <select class="form-control form-select" id="sort" name="sort">
+                        <option value="relevance" selected="@(f.Sort is null or "relevance")">Relevance</option>
+                        <option value="newest" selected="@(f.Sort == "newest")">Recently updated</option>
+                        <option value="oldest" selected="@(f.Sort == "oldest")">Least recently updated</option>
+                        <option value="title" selected="@(f.Sort == "title")">Title</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-actions">
+                <a class="btn btn-ghost" asp-action="Index">Clear</a>
+                <button type="submit" class="btn btn-primary">@Html.Icon("search") Search</button>
+            </div>
+        </form>
+    </div>
+</section>
+
+@if (Model.Error is not null)
+{
+    <div class="alert alert-danger" role="alert">@Model.Error</div>
+}
+else if (r is null)
+{
+    <partial name="_EmptyState" model="@(new EmptyStateModel("search", "Search the document library", "Enter words or choose a filter to see results."))" />
+}
+else
+{
+    @if (r.Notice is not null)
+    {
+        <div class="alert alert-info" role="status">@r.Notice</div>
+    }
+    <p class="small muted" role="status">@r.TotalCount @(r.TotalCount == 1 ? "document" : "documents") found@(r.ModeUsed != r.RequestedMode ? $" (searched by {r.ModeUsed})" : string.Empty). Results are ordered by relevance; no match score is shown because it is not a measure of correctness.</p>
+    <section class="card">
+        @if (r.Items.Count == 0)
+        {
+            <div class="card-body">
+                <partial name="_EmptyState" model="@(new EmptyStateModel("search", "No matching documents", "Try other words, another search type or fewer filters."))" />
+            </div>
+        }
+        else
+        {
+            @foreach (var item in r.Items)
+            {
+                <article class="search-result">
+                    <h3><a asp-controller="Documents" asp-action="Details" asp-route-id="@item.DocumentId">@item.Title</a></h3>
+                    <p class="xsmall muted mb-0">
+                        @item.CategoryName · @Html.Badge(item.Classification)
+                        @if (item.PublicationIdentifier is not null) { <span> · @item.PublicationIdentifier</span> }
+                        @if (item.Format is not null) { <span> · @item.Format.ToUpperInvariant()</span> }
+                        @if (item.CurrentVersionNumber is not null) { <span> · version @item.CurrentVersionNumber</span> }
+                        · updated @Html.UtcDate(item.UpdatedAtUtc)
+                        @if (item.Status != "Active") { <span> · </span>@Html.Badge(item.Status) }
+                        @if (item.ProcessingStatus is not null) { <span> · </span>@Html.Badge(item.ProcessingStatus) }
+                    </p>
+                    @if (item.Snippet is { } snippet)
+                    {
+                        <p class="search-snippet" dir="auto">
+                            @{
+                                int at = 0;
+                                foreach (var h in snippet.Highlights.OrderBy(h => h.Start))
+                                {
+                                    if (h.Start < at || h.Start + h.Length > snippet.Text.Length) { continue; }
+                                    @snippet.Text[at..h.Start]<mark>@snippet.Text.Substring(h.Start, h.Length)</mark>
+                                    at = h.Start + h.Length;
+                                }
+                                @snippet.Text[at..]
+                            }
+                        </p>
+                        @if (snippet.Location is not null) { <p class="xsmall muted mb-0">@snippet.Location</p> }
+                    }
+                    else if (item.MatchedOn == "metadata")
+                    {
+                        <p class="xsmall muted mb-0">Matched the title, description or identifier.</p>
+                    }
+                </article>
+            }
+        }
+    </section>
+    <partial name="_Pagination" model="@(new PagerModel(r.Page, r.PageSize, r.TotalCount, r.TotalPages, p => Context.Request.With(("page", Math.Clamp(p, 1, Math.Max(1, r.TotalPages)).ToString(System.Globalization.CultureInfo.InvariantCulture)))))" />
+}

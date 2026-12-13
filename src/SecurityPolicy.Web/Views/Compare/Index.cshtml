@@ -1,0 +1,227 @@
+@model ComparisonPageViewModel
+@{
+    var d = Model.Document;
+    var c = Model.Comparison;
+    ViewData["Title"] = "Compare versions";
+    ViewData["Breadcrumbs"] = QueryUrls.Crumbs(("Documents", "/Documents"), (d.Title, $"/Documents/Details/{d.Id:D}"), ("Compare versions", null));
+    var versions = d.Versions.OrderByDescending(v => v.VersionNumber).ToList();
+    string Link(int? change = null, int? page = null, bool? changesOnly = null) => Context.Request.With(
+        ("change", change?.ToString(System.Globalization.CultureInfo.InvariantCulture)),
+        ("page", page?.ToString(System.Globalization.CultureInfo.InvariantCulture)),
+        ("changesOnly", (changesOnly ?? c?.ChangesOnly ?? false) ? "true" : null));
+    int totalChanges = c?.Statistics?.Changes ?? 0;
+}
+<header class="page-header">
+    <div>
+        <h1>Compare versions</h1>
+        <p>@d.Title</p>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-outline" asp-controller="Documents" asp-action="Details" asp-route-id="@d.Id">@Html.Icon("arrow-left") Back to document</a>
+    </div>
+</header>
+
+@if (Model.Error is not null)
+{
+    <partial name="_EmptyState" model="@(new EmptyStateModel("compare", "Comparison not available", Model.Error))" />
+    return;
+}
+
+<section class="card mb-4">
+    <div class="card-body">
+        <form method="get" asp-action="Index" class="filter-grid">
+            <input type="hidden" name="id" value="@d.Id" />
+            <div class="form-field">
+                <label class="form-label" for="from">Older version</label>
+                <select class="form-control form-select" id="from" name="from">
+                    @foreach (var v in versions)
+                    {
+                        <option value="@v.Id" selected="@(c?.From.VersionId == v.Id)">Version @v.VersionNumber · @Html.UtcDate(v.UploadedAtUtc)</option>
+                    }
+                </select>
+            </div>
+            <div class="form-field">
+                <label class="form-label" for="to">Newer version</label>
+                <select class="form-control form-select" id="to" name="to">
+                    @foreach (var v in versions)
+                    {
+                        <option value="@v.Id" selected="@(c?.To.VersionId == v.Id)">Version @v.VersionNumber@(v.IsCurrent ? " (current)" : string.Empty) · @Html.UtcDate(v.UploadedAtUtc)</option>
+                    }
+                </select>
+            </div>
+            <div class="form-field">
+                <span class="form-label">Show</span>
+                <label class="check"><input type="checkbox" name="changesOnly" value="true" checked="@(c?.ChangesOnly == true)" /> Changes only</label>
+            </div>
+            <div class="form-field">
+                <span class="form-label" aria-hidden="true">&nbsp;</span>
+                <button type="submit" class="btn btn-primary">@Html.Icon("compare") Compare</button>
+            </div>
+        </form>
+    </div>
+</section>
+
+@if (c is not null)
+{
+    @foreach (string warning in c.Warnings)
+    {
+        <div class="alert alert-warning" role="note">@Html.Icon("alert") <div class="alert-body">@warning</div></div>
+    }
+
+    @if (!c.Comparable)
+    {
+        <partial name="_EmptyState" model="@(new EmptyStateModel("compare", "These versions cannot be compared yet",
+            string.Join(" ", new[] { c.From.UnavailableReason, c.To.UnavailableReason }.Where(r => r is not null).Distinct())))" />
+    }
+    else
+    {
+        <section class="card mb-4" aria-labelledby="stats-heading">
+            <div class="card-header"><h2 id="stats-heading">Version @c.From.VersionNumber → version @c.To.VersionNumber</h2></div>
+            <div class="card-body">
+                @if (c.Identical)
+                {
+                    <p>@Html.Badge("Active", "No differences") The extracted text of the two versions is the same.</p>
+                }
+                else if (c.Statistics is { } s)
+                {
+                    <ul class="stat-inline" aria-label="Change statistics">
+                        <li><strong>@s.Changes</strong> changes</li>
+                        <li><strong>@s.Added</strong> added passages</li>
+                        <li><strong>@s.Removed</strong> removed passages</li>
+                        <li><strong>@s.Modified</strong> changed passages</li>
+                        <li><strong>@s.WordsAdded</strong> words added</li>
+                        <li><strong>@s.WordsRemoved</strong> words removed</li>
+                    </ul>
+                }
+                <p class="form-hint mt-4">Compares the text extracted from each file (formatting, images and layout are not compared). Changes are marked with labels and with <ins>underlined</ins> / <del>struck-through</del> text, not by colour alone.</p>
+            </div>
+        </section>
+
+        @if (c.AiSummaryAvailable && !c.Identical)
+        {
+            <section class="card mb-4" aria-labelledby="summary-heading">
+                <div class="card-header"><h2 id="summary-heading">AI summary of the changes</h2></div>
+                <div class="card-body">
+                    @if (Model.Summary is { } summary)
+                    {
+                        <div class="alert alert-info" role="note">@summary.Notice</div>
+                        @if (summary.Items.Count == 0)
+                        {
+                            <p>The AI could not produce a summary that refers to the listed changes. Review the changes below.</p>
+                        }
+                        else
+                        {
+                            <ul>
+                                @foreach (var item in summary.Items)
+                                {
+                                    <li>@item.Text <span class="xsmall muted">(@string.Join(", ", item.Changes.Select(n => $"change {n}")))</span></li>
+                                }
+                            </ul>
+                        }
+                        <p class="xsmall muted">Based on @summary.ChangesIncluded of @summary.ChangesTotal changes · model @summary.Model · not stored.</p>
+                    }
+                    else
+                    {
+                        @if (Model.SummaryError is not null)
+                        {
+                            <div class="alert alert-danger" role="alert">@Model.SummaryError</div>
+                        }
+                        <p>Ask the local AI model to summarize the changes between these two versions. The summary can be wrong; check it against the changes below.</p>
+                        <form method="post" asp-action="Summary" asp-route-id="@d.Id" asp-route-from="@c.From.VersionId" asp-route-to="@c.To.VersionId" data-loading>
+                            <button type="submit" class="btn btn-outline" data-loading-text="Summarizing… this can take a minute">@Html.Icon("chat") Summarize changes</button>
+                        </form>
+                    }
+                </div>
+            </section>
+        }
+
+        @if (!c.Identical)
+        {
+            <nav class="change-nav mb-4" aria-label="Navigate changes">
+                @if (c.FirstChangeOnPage is { } first && first > 1)
+                {
+                    <a class="btn btn-outline btn-sm" href="@Link(change: first - 1, page: null)#change-@(first - 1)">@Html.Icon("chevron-left", "icon-sm") Previous change</a>
+                }
+                @if (c.LastChangeOnPage is { } last && last < totalChanges)
+                {
+                    <a class="btn btn-outline btn-sm" href="@Link(change: last + 1, page: null)#change-@(last + 1)">Next change @Html.Icon("chevron-right", "icon-sm")</a>
+                }
+                @if (c.FirstChangeOnPage is { } f2)
+                {
+                    <span class="small muted">Changes @f2–@c.LastChangeOnPage of @totalChanges on this page</span>
+                }
+                <a class="btn btn-ghost btn-sm" href="@Link(page: 1, changesOnly: !c.ChangesOnly)">@(c.ChangesOnly ? "Show full text" : "Show changes only")</a>
+            </nav>
+
+            <div class="table-wrap card">
+                <table class="diff-table">
+                    <caption class="visually-hidden">Differences between version @c.From.VersionNumber and version @c.To.VersionNumber</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col" class="diff-kind">Change</th>
+                            <th scope="col">Version @c.From.VersionNumber (older)</th>
+                            <th scope="col">Version @c.To.VersionNumber (newer)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in c.Rows)
+                        {
+                            if (row.Kind == "Skipped")
+                            {
+                                <tr class="diff-row-skipped"><td colspan="3">@row.SkippedCount unchanged @(row.SkippedCount == 1 ? "passage" : "passages") hidden</td></tr>
+                                continue;
+                            }
+
+                            <tr class="diff-row-@row.Kind.ToLowerInvariant()@(row.ChangeNumber is not null ? " diff-anchor" : string.Empty)" id="@(row.ChangeNumber is { } n ? $"change-{n}" : null)">
+                                <td class="diff-kind">
+                                    @if (row.ChangeNumber is { } number)
+                                    {
+                                        <strong>#@number</strong><br />
+                                    }
+                                    @Html.Badge(row.Kind == "Modified" ? "Modified" : row.Kind, row.Kind switch { "Added" => "Added", "Removed" => "Removed", "Modified" => "Changed", _ => "Same" })
+                                </td>
+                                <td class="diff-old">
+                                    @if (row.Kind == "Modified" && row.Segments is { } oldSegments)
+                                    {
+                                        foreach (var s in oldSegments.Where(s => s.Kind != "Added"))
+                                        {
+                                            if (s.Kind == "Removed") { <del>@s.Text</del> } else { @s.Text }
+                                        }
+                                    }
+                                    else if (row.OldText is not null)
+                                    {
+                                        if (row.Kind == "Removed") { <del>@row.OldText</del> } else { @row.OldText }
+                                    }
+                                    else
+                                    {
+                                        <span class="muted">(not in this version)</span>
+                                    }
+                                    @if (row.OldLocation is not null) { <span class="diff-location">@row.OldLocation</span> }
+                                </td>
+                                <td class="diff-new">
+                                    @if (row.Kind == "Modified" && row.Segments is { } newSegments)
+                                    {
+                                        foreach (var s in newSegments.Where(s => s.Kind != "Removed"))
+                                        {
+                                            if (s.Kind == "Added") { <ins>@s.Text</ins> } else { @s.Text }
+                                        }
+                                    }
+                                    else if (row.NewText is not null)
+                                    {
+                                        if (row.Kind == "Added") { <ins>@row.NewText</ins> } else { @row.NewText }
+                                    }
+                                    else
+                                    {
+                                        <span class="muted">(not in this version)</span>
+                                    }
+                                    @if (row.NewLocation is not null) { <span class="diff-location">@row.NewLocation</span> }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <partial name="_Pagination" model="@(new PagerModel(c.Page, c.PageSize, c.TotalRows, c.TotalPages, p => Link(page: Math.Clamp(p, 1, Math.Max(1, c.TotalPages)))))" />
+        }
+    }
+}

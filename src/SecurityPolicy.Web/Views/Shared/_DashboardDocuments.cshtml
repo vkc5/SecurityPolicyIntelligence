@@ -1,0 +1,35 @@
+@model (IReadOnlyList<DashboardDocumentResponse> Items, string Verb, string EmptyTitle, string EmptyText)
+@if (Model.Items.Count == 0)
+{
+    <partial name="_EmptyState" model="@(new EmptyStateModel("file", Model.EmptyTitle, Model.EmptyText))" />
+}
+else
+{
+    <ul class="recent-list">
+        @foreach (var doc in Model.Items)
+        {
+            <li>
+                <a class="recent-item" asp-area="" asp-controller="Documents" asp-action="Details" asp-route-id="@doc.Id">
+                    <span class="recent-icon">@Html.Icon("file")</span>
+                    <span class="recent-main">
+                        <span class="recent-title" title="@doc.Title">@doc.Title</span>
+                        <span class="recent-meta">
+                            <span>@doc.CategoryName</span>
+                            @if (doc.VersionNumber is not null)
+                            {
+                                <span aria-hidden="true">·</span>
+                                <span>Version @doc.VersionNumber</span>
+                            }
+                            <span aria-hidden="true">·</span>
+                            <span>@Model.Verb @Html.UtcDate(doc.AtUtc)</span>
+                        </span>
+                    </span>
+                    <span class="recent-side">
+                        @Html.Badge(doc.Classification)
+                        @Html.Icon("chevron-right", "icon-sm recent-chevron")
+                    </span>
+                </a>
+            </li>
+        }
+    </ul>
+}

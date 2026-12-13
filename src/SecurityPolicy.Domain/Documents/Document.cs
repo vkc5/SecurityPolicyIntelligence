@@ -265,6 +265,54 @@ public sealed class DocumentVersion
     public Guid UploadedByUserId { get; private set; }
     public string? ChangeNote { get; private set; }
     public DateTimeOffset UploadedAtUtc { get; private set; }
+
+    /// <summary>
+    /// Phase 5: outcome of the local malware scan at upload. Infected files are rejected before storage, so a stored
+    /// version is either <see cref="MalwareScanStatus.Clean"/> or <see cref="MalwareScanStatus.NotScanned"/> (scanning
+    /// disabled, or unavailable while fail-open is configured). Versions uploaded before Phase 5 are NotScanned.
+    /// </summary>
+    public MalwareScanStatus MalwareScanStatus { get; private set; } = MalwareScanStatus.NotScanned;
+    public string? MalwareScanEngine { get; private set; }
+    public DateTimeOffset? MalwareScannedAtUtc { get; private set; }
+
+    public void RecordMalwareScan(MalwareScanStatus status, string? engine, DateTimeOffset? scannedAtUtc)
+    {
+        MalwareScanStatus = status;
+        MalwareScanEngine = Text.Optional(engine, 100, nameof(engine));
+        MalwareScannedAtUtc = status == MalwareScanStatus.Clean ? scannedAtUtc : null;
+    }
+}
+
+public enum MalwareScanStatus
+{
+    /// <summary>No scan was performed (scanning disabled, scanner unavailable in fail-open mode, or uploaded before Phase 5).</summary>
+    NotScanned = 0,
+
+    /// <summary>The configured local scanner reported no detection. This is not a guarantee that the file is harmless.</summary>
+    Clean = 1
+}
+
+/// <summary>
+/// Phase 5: a user's saved document. A bookmark never grants access: every read filters bookmarks through the
+/// document access policy, so bookmarks of archived, revoked or restricted documents are hidden (titles included).
+/// Removed with the document by the permanent deletion service (and by the cascading foreign key).
+/// </summary>
+public sealed class DocumentBookmark
+{
+    private DocumentBookmark() { }
+
+    public DocumentBookmark(Guid userId, Guid documentId, DateTimeOffset now)
+    {
+        Id = Guid.NewGuid();
+        UserId = userId;
+        DocumentId = documentId;
+        CreatedAtUtc = now;
+    }
+
+    public Guid Id { get; private set; }
+    public Guid UserId { get; private set; }
+    public Guid DocumentId { get; private set; }
+    public DateTimeOffset CreatedAtUtc { get; private set; }
 }
 
 /// <summary>An explicit grant to exactly one user or one role.</summary>

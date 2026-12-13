@@ -75,6 +75,12 @@ public sealed class PortalApiFactory(string connectionString, Action<IWebHostBui
         builder.UseSetting("RateLimiting:LoginPermitsPerMinute", "1000");
         builder.UseSetting("RateLimiting:PasswordResetPermitsPer15Minutes", "1000");
         builder.UseSetting("RateLimiting:AccountTokenPermitsPer15Minutes", "1000");
+        builder.UseSetting("RateLimiting:MfaPermitsPer5Minutes", "1000");
+        builder.UseSetting("RateLimiting:SearchPermitsPerMinute", "1000");
+        builder.UseSetting("RateLimiting:DocumentOperationPermitsPerMinute", "1000");
+        builder.UseSetting("RateLimiting:EvaluationPermitsPer10Minutes", "1000");
+        // Phase 5: evaluation runs are executed explicitly by tests (IEvaluationRunner), not by the background worker.
+        builder.UseSetting("Evaluation:WorkerEnabled", "false");
         // Phase 3: the background worker is off unless a test enables it, so earlier tests stay deterministic.
         builder.UseSetting("DocumentProcessing:Enabled", "false");
         builder.UseSetting("DocumentProcessing:PollIntervalSeconds", "1");

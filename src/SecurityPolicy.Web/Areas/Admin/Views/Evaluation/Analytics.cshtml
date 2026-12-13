@@ -1,0 +1,103 @@
+@model AnalyticsPageViewModel
+@{
+    ViewData["Title"] = "Assistant usage";
+    ViewData["Breadcrumbs"] = QueryUrls.Crumbs(("Dashboard", "/Dashboard"), ("AI evaluation", "/Admin/Evaluation"), ("Assistant usage", null));
+    var a = Model.Analytics;
+}
+<header class="page-header">
+    <div>
+        <h1>Assistant usage</h1>
+        <p>Aggregate operational figures for the whole organization. Questions, answers and who asked what are never shown here; these figures are not evaluation results.</p>
+    </div>
+    @if (a is not null)
+    {
+        <div class="page-actions">
+            <a class="btn btn-outline" asp-action="ExportAnalytics" asp-route-from="@Model.From?.ToString("yyyy-MM-dd")" asp-route-to="@Model.To?.ToString("yyyy-MM-dd")">@Html.Icon("download") Export CSV</a>
+        </div>
+    }
+</header>
+<partial name="_Tabs" model="@("Analytics")" />
+
+<section class="card mb-4">
+    <div class="card-body">
+        <form method="get" asp-action="Analytics" class="filter-grid">
+            <div class="form-field">
+                <label class="form-label" for="from">From (UTC)</label>
+                <input class="form-control" id="from" name="from" type="date" value="@Model.From?.ToString("yyyy-MM-dd")" />
+            </div>
+            <div class="form-field">
+                <label class="form-label" for="to">To (UTC)</label>
+                <input class="form-control" id="to" name="to" type="date" value="@Model.To?.ToString("yyyy-MM-dd")" />
+            </div>
+            <div class="form-field">
+                <span class="form-label" aria-hidden="true">&nbsp;</span>
+                <button type="submit" class="btn btn-primary">@Html.Icon("filter") Show</button>
+            </div>
+        </form>
+        <p class="form-hint mb-0">Default: the last 30 days. At most 366 days.</p>
+    </div>
+</section>
+
+@if (Model.Error is not null)
+{
+    <div class="alert alert-danger" role="alert">@Model.Error</div>
+}
+else if (a is not null)
+{
+    <p class="small muted">@Html.Utc(a.FromUtc) – @Html.Utc(a.ToUtc)</p>
+    @if (a.Questions == 0)
+    {
+        <partial name="_EmptyState" model="@(new EmptyStateModel("chart", "No assistant replies in this period", "Choose another period. Nothing is estimated or filled in."))" />
+    }
+    else
+    {
+        <section class="grid grid-stats mb-4" aria-label="Usage figures">
+            <div class="stat-card"><div><div class="stat-label">Assistant replies</div><div class="stat-value">@a.Questions</div><div class="stat-hint">@a.ActiveUsers distinct users</div></div></div>
+            <div class="stat-card"><div><div class="stat-label">Answered</div><div class="stat-value">@a.Answered</div><div class="stat-hint">@a.InsufficientEvidence insufficient evidence · @a.ClarificationNeeded clarification</div></div></div>
+            <div class="stat-card"><div><div class="stat-label">Not answered</div><div class="stat-value">@(a.Unavailable + a.Rejected)</div><div class="stat-hint">@a.Unavailable unavailable · @a.Rejected rejected · @a.Conflict conflicts</div></div></div>
+            <div class="stat-card"><div><div class="stat-label">Feedback</div><div class="stat-value">@a.FeedbackHelpful / @a.FeedbackNotHelpful</div><div class="stat-hint">Helpful / not helpful (voluntary)</div></div></div>
+            <div class="stat-card"><div><div class="stat-label">Latency</div><div class="stat-value">@(a.LatencyMedianMs is { } m ? $"{m:N0} ms" : "n/a")</div><div class="stat-hint">Median · 95th percentile @(a.LatencyP95Ms is { } p ? $"{p:N0} ms" : "n/a")</div></div></div>
+        </section>
+        <p class="form-hint">Small numbers can identify individual use in a small organization; share these figures with care. @a.Conversational small-talk or help replies are included in the total.</p>
+
+        <div class="grid grid-2">
+            <section class="card" aria-labelledby="daily-heading">
+                <div class="card-header"><h2 id="daily-heading">Per day</h2></div>
+                <div class="table-wrap">
+                    <table class="data-table metric-table">
+                        <caption class="visually-hidden">Assistant replies per day</caption>
+                        <thead><tr><th scope="col">Date (UTC)</th><th scope="col" class="num">Replies</th><th scope="col" class="num">Answered</th><th scope="col" class="num">Insufficient evidence</th><th scope="col" class="num">Errors</th></tr></thead>
+                        <tbody>
+                            @foreach (var d in a.Daily)
+                            {
+                                <tr><td>@d.Date.ToString("d MMM yyyy", System.Globalization.CultureInfo.GetCultureInfo("en-GB"))</td><td class="num">@d.Questions</td><td class="num">@d.Answered</td><td class="num">@d.InsufficientEvidence</td><td class="num">@d.Errors</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+            <section class="card" aria-labelledby="cited-heading">
+                <div class="card-header"><h2 id="cited-heading">Most cited documents</h2></div>
+                @if (a.MostCited.Count == 0)
+                {
+                    <partial name="_EmptyState" model="@(new EmptyStateModel("file", "No citations", "No answer in this period cited a document."))" />
+                }
+                else
+                {
+                    <div class="table-wrap">
+                        <table class="data-table metric-table">
+                            <caption class="visually-hidden">Documents cited most often</caption>
+                            <thead><tr><th scope="col">Document</th><th scope="col" class="num">Citations</th><th scope="col" class="num">Answers</th></tr></thead>
+                            <tbody>
+                                @foreach (var c in a.MostCited)
+                                {
+                                    <tr><td>@c.Title</td><td class="num">@c.Citations</td><td class="num">@c.Answers</td></tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </section>
+        </div>
+    }
+}

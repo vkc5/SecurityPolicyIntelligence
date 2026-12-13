@@ -17,6 +17,9 @@ namespace SecurityPolicy.Web.ApiClients;
 
 public sealed record FileUpload(Stream Content, string FileName, string? ContentType);
 
+/// <summary>Result of the first sign-in step: a session, or a two-factor challenge (never both).</summary>
+public sealed record LoginStep(LoginResponse? Session, MfaChallengeResponse? Challenge);
+
 /// <summary>A streamed download. Dispose it after the response body has been written.</summary>
 public sealed class ApiDownload(HttpResponseMessage response, Stream content) : IAsyncDisposable
 {
@@ -38,7 +41,7 @@ public sealed class ApiDownload(HttpResponseMessage response, Stream content) : 
 /// Typed client for every business endpoint. MVC never talks to PostgreSQL; all authorization decisions are
 /// made by the API, which receives the caller's server-held session token.
 /// </summary>
-public sealed class PortalApiClient(HttpClient http, IOptions<ApiOptions> options, ILogger<PortalApiClient> logger)
+public sealed partial class PortalApiClient(HttpClient http, IOptions<ApiOptions> options, ILogger<PortalApiClient> logger)
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
     {
@@ -46,8 +49,26 @@ public sealed class PortalApiClient(HttpClient http, IOptions<ApiOptions> option
     };
 
     // ---- Authentication (anonymous) ----
-    public Task<ApiResult<LoginResponse>> LoginAsync(LoginRequest request, CancellationToken ct) =>
-        SendAsync<LoginResponse>(HttpMethod.Post, "api/v1/auth/login", request, ct, anonymous: true);
+    /// <summary>Signs in. For accounts with two-factor authentication the API returns 202 with a challenge and no session.</summary>
+    public async Task<ApiResult<LoginStep>> LoginAsync(LoginRequest request, CancellationToken ct)
+    {
+        using var message = new HttpRequestMessage(HttpMethod.Post, "api/v1/auth/login") { Content = JsonContent.Create(request, options: Json) };
+        message.Options.Set(new HttpRequestOptionsKey<bool>(ApiSessionTokenHandler.AnonymousOption), true);
+        using HttpResponseMessage response = await SendRawAsync(message, HttpCompletionOption.ResponseContentRead, longRunning: false, ct);
+        if (response.StatusCode == HttpStatusCode.Accepted)
+        {
+            MfaChallengeResponse? challenge = await response.Content.ReadFromJsonAsync<MfaChallengeResponse>(Json, ct);
+            return challenge is null
+                ? throw new ApiUnavailableException("The service returned an empty response.")
+                : ApiResult<LoginStep>.Success(new LoginStep(null, challenge));
+        }
+
+        ApiResult<LoginResponse> session = await ReadAsync<LoginResponse>(response, "api/v1/auth/login", ct);
+        return session.Succeeded ? ApiResult<LoginStep>.Success(new LoginStep(session.Value, null)) : ApiResult<LoginStep>.Failure(session.Problem!);
+    }
+
+    public Task<ApiResult<LoginResponse>> CompleteMfaLoginAsync(MfaLoginRequest request, CancellationToken ct) =>
+        SendAsync<LoginResponse>(HttpMethod.Post, "api/v1/auth/login/mfa", request, ct, anonymous: true);
 
     public Task<ApiResult<bool>> ForgotPasswordAsync(string email, CancellationToken ct) =>
         SendAsync<bool>(HttpMethod.Post, "api/v1/auth/forgot-password", new ForgotPasswordRequest(email), ct, anonymous: true, longRunning: true);

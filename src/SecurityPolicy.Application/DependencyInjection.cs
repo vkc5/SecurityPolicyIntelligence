@@ -39,6 +39,17 @@ public static class DependencyInjection
         services.AddScoped<Assistant.IQueryUnderstandingService, Assistant.QueryUnderstandingService>();
         services.AddScoped<Ai.IAiStatusService, Ai.AiStatusService>();
         services.AddSingleton<Assistant.GenerationGate>();
+
+        // Phase 5.
+        services.AddScoped<IMfaService, MfaService>();
+        services.AddScoped<Notifications.INotificationPublisher, Notifications.NotificationPublisher>();
+        services.AddScoped<Notifications.INotificationService, Notifications.NotificationService>();
+        services.AddScoped<Documents.IBookmarkService, Documents.BookmarkService>();
+        services.AddScoped<Documents.IVersionComparisonService, Documents.VersionComparisonService>();
+        services.AddScoped<Search.IDocumentSearchService, Search.DocumentSearchService>();
+        services.AddScoped<Evaluation.IEvaluationService, Evaluation.EvaluationService>();
+        services.AddScoped<Evaluation.IEvaluationRunner, Evaluation.EvaluationRunner>();
+        services.AddScoped<Evaluation.IAnalyticsService, Evaluation.AnalyticsService>();
         return services;
     }
 }

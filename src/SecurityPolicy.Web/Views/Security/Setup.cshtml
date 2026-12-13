@@ -1,0 +1,43 @@
+@model MfaSetupPageViewModel
+@{
+    ViewData["Title"] = "Set up two-factor authentication";
+    ViewData["Breadcrumbs"] = QueryUrls.Crumbs(("Dashboard", "/Dashboard"), ("Sign-in security", "/Security"), ("Set up", null));
+}
+<header class="page-header">
+    <div>
+        <h1>Set up two-factor authentication</h1>
+        <p>This setup expires at @Html.Utc(Model.Setup.ExpiresAtUtc).</p>
+    </div>
+</header>
+
+<div class="grid grid-2">
+    <section class="card" aria-labelledby="scan-heading">
+        <div class="card-header"><h2 id="scan-heading">1. Add the account to your authenticator app</h2></div>
+        <div class="card-body">
+            <p>Scan this QR code with the app.</p>
+            <img class="qr-code" src="@Model.QrCodeDataUri" alt="QR code for your authenticator app. If you cannot scan it, enter the key shown below." width="220" height="220" />
+            <p class="mt-4">Cannot scan? Enter this key in the app (time-based, 6 digits):</p>
+            <p class="secret-key" aria-label="Setup key">@Model.Setup.ManualEntryKey</p>
+            <p class="form-hint">Keep this key private. It is shown only during setup and is never shown to administrators.</p>
+        </div>
+    </section>
+
+    <section class="card" aria-labelledby="verify-heading">
+        <div class="card-header"><h2 id="verify-heading">2. Enter the code from the app</h2></div>
+        <div class="card-body">
+            <form method="post" asp-action="Confirm" class="form-grid" data-loading novalidate>
+                <div asp-validation-summary="ModelOnly" class="validation-summary-errors" role="alert"></div>
+                <div class="form-field">
+                    <label class="form-label" asp-for="Confirm.Code"></label>
+                    <input class="form-control" asp-for="Confirm.Code" autocomplete="one-time-code" inputmode="numeric" autofocus spellcheck="false" maxlength="32" />
+                    <span class="field-error" asp-validation-for="Confirm.Code"></span>
+                </div>
+                <div class="form-actions">
+                    <a class="btn btn-outline" asp-action="Index">Cancel</a>
+                    <button type="submit" class="btn btn-primary" data-loading-text="Verifying…">@Html.Icon("check") Verify and turn on</button>
+                </div>
+            </form>
+            <p class="form-hint mt-4">Two-factor authentication is turned on only after a correct code. Your other sessions will then be signed out.</p>
+        </div>
+    </section>
+</div>

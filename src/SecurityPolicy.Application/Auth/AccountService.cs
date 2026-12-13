@@ -34,7 +34,8 @@ internal sealed class AccountService(
     EmailTemplates templates,
     AppLinks links,
     IOptions<AccountTokenOptions> tokenOptions,
-    TimeProvider clock) : IAccountService
+    TimeProvider clock,
+    Notifications.INotificationPublisher notifications) : IAccountService
 {
     private const string InvalidLink = "This link is invalid or has already been used. Request a new one and try again.";
 
@@ -152,6 +153,8 @@ internal sealed class AccountService(
         await audit.RecordAsync(AuditActions.PasswordResetCompleted, AuditOutcome.Success, "User", user.Id.ToString(),
             new Dictionary<string, string?> { ["sessionsRevoked"] = revoked.ToString(System.Globalization.CultureInfo.InvariantCulture) },
             new AuditActor(user.Id, user.Email), cancellationToken);
+        // The email above already informs the user; two-factor authentication stays as it was (a reset never disables it).
+        await notifications.PublishAccountAsync(user.Id, Domain.Notifications.NotificationType.PasswordChanged, CancellationToken.None, sendEmail: false);
         return Result.Success();
     }
 
@@ -233,6 +236,7 @@ internal sealed class AccountService(
         await audit.RecordAsync(AuditActions.PasswordChanged, AuditOutcome.Success, "User", user.Id.ToString(),
             new Dictionary<string, string?> { ["sessionsRevoked"] = revoked.ToString(System.Globalization.CultureInfo.InvariantCulture) },
             cancellationToken: cancellationToken);
+        await notifications.PublishAccountAsync(user.Id, Domain.Notifications.NotificationType.PasswordChanged, CancellationToken.None, sendEmail: false);
         return new ChangePasswordResponse(issued.Token, issued.Session.ExpiresAtUtc);
     }
 
@@ -289,7 +293,7 @@ internal sealed class AccountService(
         IList<string> roles = await users.GetRolesAsync(user);
         return new ProfileResponse(user.Id, user.Email ?? string.Empty, user.FirstName, user.LastName, user.FullName,
             roles.FirstOrDefault() ?? SystemRoles.Employee, user.Status.ToString(), user.EmailConfirmed,
-            user.CreatedAtUtc, user.LastLoginAtUtc);
+            user.CreatedAtUtc, user.LastLoginAtUtc, user.TwoFactorEnabled);
     }
 
     private async Task<Result<ApplicationUser>> CheckInvitationAsync(Guid userId, string token)

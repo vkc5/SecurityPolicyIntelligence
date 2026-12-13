@@ -57,3 +57,43 @@ No prompt-injection defence guarantees complete protection. These controls reduc
   organization's own.
 - **Context fit.** When the estimated prompt would exceed the model context, the lowest-ranked evidence items are left
   out before sending (instructions are never trimmed); the provider still checks the real token count.
+
+## Phase 5 additions (2026-12-04, milestone 5.3)
+
+### Which guarantees come from the application and which depend on the model
+
+| Guarantee | Enforced by | Depends on the model? |
+| --- | --- | --- |
+| The model only ever sees evidence the caller may read (assistant, change summary, evaluation runs, search) | Scope resolution inside SQL (`RetrievalScopeResolver`, `DocumentAccessPolicy`), Download-level check for comparison | **No** — application-enforced, tested |
+| Citations point only to server-issued evidence; locations, titles and versions are resolved by the server | `AnswerValidator`, citation resolution, change-summary label validation | **No** |
+| Answers are re-authorized whenever they are displayed; hidden when a source becomes unreadable | Conversation/citation re-authorization | **No** |
+| Numbers and identifiers in answers appear in the cited text | `AnswerValidator` deterministic checks | **No** (but checks values, not meaning) |
+| Model output cannot inject markup or script | Encoded rendering (`AnswerRenderer`, Razor), strict CSP | **No** |
+| Nothing leaves the host | Loopback-only provider endpoint, local models, local OCR, local QR generation, local scanner design | **No** |
+| The answer is correct, complete and faithfully summarizes the cited evidence | — | **Yes** — mitigated by insufficient-evidence fallbacks, validators, evaluation and human review, but not guaranteed |
+| Instructions inside documents are ignored (indirect prompt injection) | Evidence passed as data, rules in the system prompt, no tools, validators limit the impact | **Partly** — the impact is bounded by the application, the behaviour depends on the model |
+| The change summary describes the changes correctly | Statements without a valid change reference are removed; labelled "AI-generated, can be wrong" | **Yes** for meaning; **No** for scope and references |
+
+### New AI surfaces in Phase 5
+
+- **Version comparison** is deterministic (no model). The optional **AI change summary** receives only the changes of
+  the two versions the caller may download (Download level re-checked on every request), as labelled data (`C1…Cn`); a
+  statement must reference at least one issued label or it is dropped; it is generated on request, **never stored or
+  cached**, never added to conversations or to normal RAG, audited with counts only, and rate-limited with the assistant
+  limiter. Historical versions remain outside assistant retrieval (unchanged rule).
+- **Advanced search** uses the same scope as the assistant (current versions of readable, active documents, inside the
+  SQL); scores are used only for ordering and are never shown as confidence; administrator-only filters are refused for
+  employees.
+- **AI evaluation runs** execute as the requesting administrator, use the unchanged assistant pipeline without creating
+  conversations, and store answers only in administrator-only evaluation results. Scoring is deterministic and
+  documented (`docs/architecture/ai-evaluation.md`); human review is stored separately and never overwrites automated
+  verdicts; there is no model-assisted grading.
+- **Analytics** are aggregates; no administrator access to private conversations was introduced.
+
+### Regression evidence
+
+The Phase 4 prompt-injection, scope, revocation and conversation-isolation tests are unchanged and pass in the Phase 5
+run. Phase 5 adds tests for the change-summary validator (`SummaryValidationKeepsOnlyStatementsCitingIssuedLabels`),
+comparison and summary authorization (`ComparisonRequiresDownloadAccessAndShowsDeterministicChanges`), search scope
+(`SearchAppliesPermissionsBeforeResultsAndCounts`) and analytics privacy. No new model-quality measurement was made in
+Phase 5 (the models and retrieval settings are unchanged).

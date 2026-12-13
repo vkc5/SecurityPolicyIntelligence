@@ -41,6 +41,7 @@ internal sealed class DocumentProcessor(
     ILogger<DocumentProcessor> logger,
     IOptions<Ai.AiOptions> aiOptions,
     Indexing.IEmbeddingSignal embeddingSignal,
+    Notifications.INotificationPublisher notifications,
     IOcrEngine ocr) : IDocumentProcessor
 {
     private static readonly AuditActor System = new(null, "system");
@@ -143,6 +144,11 @@ internal sealed class DocumentProcessor(
                 ["ocrStatus"] = ocrSummary.Status.ToString(),
                 ["ocrPages"] = ocrSummary.Pages.Length.ToString(CultureInfo.InvariantCulture)
             });
+            if (ocrSummary.Status is OcrStatus.Failed or OcrStatus.Partial or OcrStatus.Unavailable)
+            {
+                await notifications.PublishAdministratorsAsync(Domain.Notifications.NotificationType.OcrIssue, info.DocumentId, CancellationToken.None);
+            }
+
             logger.LogInformation("Processing job {ProcessingJobId} completed: {BlockCount} blocks, {ChunkCount} chunks.",
                 job.JobId, normalized.Blocks.Count, chunks.Count);
             return ProcessingOutcome.Completed;
@@ -403,6 +409,12 @@ internal sealed class DocumentProcessor(
             });
         logger.LogWarning("Processing job {ProcessingJobId} ended with {FailureCode} (attempt {Attempt}, outcome {Outcome}).",
             job.JobId, code, tracked.AttemptCount, outcome);
+        if (outcome is ProcessingOutcome.Failed or ProcessingOutcome.RequiresOcr)
+        {
+            await notifications.PublishAdministratorsAsync(outcome == ProcessingOutcome.RequiresOcr
+                ? Domain.Notifications.NotificationType.OcrIssue : Domain.Notifications.NotificationType.ProcessingFailed, info.DocumentId, CancellationToken.None);
+        }
+
         return outcome;
     }
 

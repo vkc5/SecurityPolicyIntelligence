@@ -26,12 +26,14 @@ public sealed record AdminDashboardResponse(
     int Categories,
     int FailedLoginsLast24Hours,
     IReadOnlyList<AuditLogResponse> RecentActivity,
-    SecurityPolicy.Contracts.Processing.ProcessingSummaryResponse? Processing = null);
+    SecurityPolicy.Contracts.Processing.ProcessingSummaryResponse? Processing = null,
+    AdminDashboardDetailsResponse? Details = null);
 
 public sealed record EmployeeDashboardResponse(
     int AccessibleDocuments,
     int AvailableCategories,
-    IReadOnlyList<DocumentSummaryResponse> RecentDocuments);
+    IReadOnlyList<DocumentSummaryResponse> RecentDocuments,
+    EmployeeDashboardDetailsResponse? Details = null);
 
 /// <summary>Configuration presence only. Secret values are never returned.</summary>
 public sealed record EmailConfigurationStatusResponse(

@@ -1,0 +1,19 @@
+@model LoginMfaViewModel
+@{
+    ViewData["Title"] = "Two-factor authentication";
+    Layout = "_AuthLayout";
+}
+<h1>Two-factor authentication</h1>
+<p class="lead">Enter the 6-digit code shown in your authenticator app.</p>
+
+<form method="post" asp-action="LoginMfa" class="form-grid" data-loading novalidate>
+    <div asp-validation-summary="ModelOnly" class="validation-summary-errors" role="alert"></div>
+    <div class="form-field">
+        <label class="form-label" asp-for="Code"></label>
+        <input class="form-control" asp-for="Code" autocomplete="one-time-code" inputmode="text" autofocus spellcheck="false" maxlength="32" />
+        <span class="field-error" asp-validation-for="Code"></span>
+        <span class="form-hint">Lost your device? Enter one of your recovery codes instead (for example <span class="mono">ABCDE-12345</span>). Each recovery code works once.</span>
+    </div>
+    <button type="submit" class="btn btn-primary btn-block" data-loading-text="Verifying…">@Html.Icon("lock") Verify and sign in</button>
+</form>
+<p class="small muted mt-6">No access to your authenticator or recovery codes? Ask an administrator to reset two-factor authentication for your account. <a asp-action="Login">Start again</a></p>

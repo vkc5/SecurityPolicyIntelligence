@@ -1,6 +1,7 @@
 @model EmployeeDashboardResponse
 @{
     ViewData["Title"] = "Dashboard";
+    var details = Model.Details;
 }
 <header class="page-header">
     <div>
@@ -9,7 +10,11 @@
         <p>Security policies, procedures and guidelines that your account is authorized to read.</p>
     </div>
     <div class="page-actions">
-        <a class="btn btn-primary" asp-controller="Documents" asp-action="Index">@Html.Icon("search") Browse the library</a>
+        @if (details?.AssistantEnabled == true)
+        {
+            <a class="btn btn-primary" asp-controller="Assistant" asp-action="Index">@Html.Icon("chat") Ask the AI Assistant</a>
+        }
+        <a class="btn btn-outline" asp-controller="Search" asp-action="Index">@Html.Icon("search") Search</a>
     </div>
 </header>
 
@@ -22,52 +27,76 @@
         <div><div class="stat-label">Available categories</div><div class="stat-value">@Model.AvailableCategories</div><div class="stat-hint">Categories containing your documents</div></div>
         <span class="stat-icon">@Html.Icon("folder")</span>
     </a>
+    @if (details is not null)
+    {
+        <a class="stat-card" asp-controller="Bookmarks" asp-action="Index">
+            <div><div class="stat-label">Saved documents</div><div class="stat-value">@details.BookmarkCount</div><div class="stat-hint">Documents you saved for quick access</div></div>
+            <span class="stat-icon">@Html.Icon("bookmark")</span>
+        </a>
+        <a class="stat-card" asp-controller="Notifications" asp-action="Index" asp-route-unreadOnly="true">
+            <div><div class="stat-label">Unread notifications</div><div class="stat-value">@details.UnreadNotifications</div><div class="stat-hint">New documents, access and security changes</div></div>
+            <span class="stat-icon">@Html.Icon("bell")</span>
+        </a>
+    }
 </section>
 
-<div class="grid grid-main mt-6">
+<div class="grid grid-2 mt-6">
     <section class="card" aria-labelledby="recent-heading">
         <div class="card-header">
             <h2 id="recent-heading">Recently added</h2>
             <a class="btn btn-ghost btn-sm" asp-controller="Documents" asp-action="Index">View all @Html.Icon("chevron-right", "icon-sm")</a>
         </div>
-        @if (Model.RecentDocuments.Count == 0)
-        {
-            <partial name="_EmptyState" model="@(new EmptyStateModel("file", "No documents yet", "No documents have been shared with your account yet."))" />
-        }
-        else
-        {
-            <ul class="recent-list">
-                @foreach (var doc in Model.RecentDocuments)
+        <partial name="_DashboardDocuments" model="@((Model.RecentDocuments.Select(d => new DashboardDocumentResponse(d.Id, d.Title, d.CategoryName, d.Classification, null, d.CreatedAtUtc)).ToList() as IReadOnlyList<DashboardDocumentResponse>, "Added", "No documents yet", "No documents have been shared with your account yet."))" />
+    </section>
+    @if (details is not null)
+    {
+        <section class="card" aria-labelledby="updated-heading">
+            <div class="card-header"><h2 id="updated-heading">Recently updated</h2></div>
+            <partial name="_DashboardDocuments" model="@((details.RecentlyUpdated, "Updated", "No recent updates", "Documents you can read have not been changed recently."))" />
+        </section>
+
+        <section class="card" aria-labelledby="conv-heading">
+            <div class="card-header">
+                <h2 id="conv-heading">Recent conversations</h2>
+                @if (details.AssistantEnabled)
                 {
-                    <li>
-                        <a class="recent-item" asp-controller="Documents" asp-action="Details" asp-route-id="@doc.Id">
-                            <span class="recent-icon">@Html.Icon("file")</span>
-                            <span class="recent-main">
-                                <span class="recent-title" title="@doc.Title">@doc.Title</span>
-                                <span class="recent-meta">
-                                    <span>@doc.CategoryName</span>
-                                    <span aria-hidden="true">·</span>
-                                    <span>Added @Html.UtcDate(doc.CreatedAtUtc)</span>
-                                </span>
-                            </span>
-                            <span class="recent-side">
-                                @Html.Badge(doc.Classification)
-                                @Html.Icon("chevron-right", "icon-sm recent-chevron")
-                            </span>
-                        </a>
-                    </li>
+                    <a class="btn btn-ghost btn-sm" asp-controller="Assistant" asp-action="Index">Open assistant @Html.Icon("chevron-right", "icon-sm")</a>
                 }
-            </ul>
-        }
-    </section>
-    <section class="card" aria-labelledby="links-heading">
-        <div class="card-header"><h2 id="links-heading">Shortcuts</h2></div>
-        <div class="card-body">
-            <div class="quick-links">
-                <a class="quick-link" asp-controller="Documents" asp-action="Index">@Html.Icon("search") Search documents</a>
-                <a class="quick-link" asp-controller="Profile" asp-action="Index">@Html.Icon("user") My profile</a>
-                <a class="quick-link" asp-controller="Profile" asp-action="ChangePassword">@Html.Icon("key") Change password</a>
             </div>
-        </div>
-    </section>
+            @if (!details.AssistantEnabled)
+            {
+                <partial name="_EmptyState" model="@(new EmptyStateModel("chat", "AI Assistant not available", "The AI Assistant is turned off on this server."))" />
+            }
+            else if (details.RecentConversations.Count == 0)
+            {
+                <partial name="_EmptyState" model="@(new EmptyStateModel("chat", "No conversations yet", "Ask a question about a security policy to get an answer with sources.", "Ask a question", Url.Action("Index", "Assistant")))" />
+            }
+            else
+            {
+                <ul class="recent-list">
+                    @foreach (var c in details.RecentConversations)
+                    {
+                        <li>
+                            <a class="recent-item" asp-controller="Assistant" asp-action="Index" asp-route-id="@c.Id">
+                                <span class="recent-icon">@Html.Icon("chat")</span>
+                                <span class="recent-main">
+                                    <span class="recent-title" title="@c.Title">@c.Title</span>
+                                    <span class="recent-meta"><span>Last activity @Html.Utc(c.LastActivityAtUtc)</span></span>
+                                </span>
+                                <span class="recent-side">@Html.Icon("chevron-right", "icon-sm recent-chevron")</span>
+                            </a>
+                        </li>
+                    }
+                </ul>
+            }
+        </section>
+
+        <section class="card" aria-labelledby="saved-heading">
+            <div class="card-header">
+                <h2 id="saved-heading">Saved documents</h2>
+                <a class="btn btn-ghost btn-sm" asp-controller="Bookmarks" asp-action="Index">View all @Html.Icon("chevron-right", "icon-sm")</a>
+            </div>
+            <partial name="_DashboardDocuments" model="@((details.Bookmarks, "Saved", "No saved documents", "Open a document and choose “Save” to keep it here."))" />
+        </section>
+    }
 </div>

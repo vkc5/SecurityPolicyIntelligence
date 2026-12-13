@@ -14,7 +14,8 @@ public sealed record UserSummaryResponse(
     bool EmailConfirmed,
     bool IsLockedOut,
     DateTimeOffset CreatedAtUtc,
-    DateTimeOffset? LastLoginAtUtc);
+    DateTimeOffset? LastLoginAtUtc,
+    bool TwoFactorEnabled = false);
 
 public sealed record UserDetailsResponse(
     Guid Id,
@@ -32,7 +33,8 @@ public sealed record UserDetailsResponse(
     DateTimeOffset? ActivatedAtUtc,
     DateTimeOffset? DeactivatedAtUtc,
     DateTimeOffset? InvitationSentAtUtc,
-    int ActiveSessionCount);
+    int ActiveSessionCount,
+    bool TwoFactorEnabled = false);
 
 public sealed record CreateUserRequest(
     [Required, EmailAddress, StringLength(256)] string Email,

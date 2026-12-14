@@ -221,15 +221,15 @@ img, svg { vertical-align: middle; }
 
 /* ---------- Cards and statistics ---------- */
 .card { background: var(--vt-surface); border: 1px solid var(--vt-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); }
-.card-header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-4) var(--space-5); border-bottom: 1px solid var(--vt-border); }
+.card-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-4) var(--space-5); border-bottom: 1px solid var(--vt-border); }
 .card-header h2 { margin: 0; font-size: var(--text-base); }
 .card-body { padding: var(--space-5); }
 .card-footer { padding: var(--space-3) var(--space-5); border-top: 1px solid var(--vt-border); background: var(--vt-surface-2); border-radius: 0 0 var(--radius-lg) var(--radius-lg); }
 .grid { display: grid; gap: var(--space-4); }
 .grid-stats { grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
-.grid-2 { grid-template-columns: 1fr; }
-.grid-main { grid-template-columns: 1fr; }
-@media (min-width: 1024px) { .grid-2 { grid-template-columns: 1fr 1fr; } .grid-main { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); } }
+.grid-2 { grid-template-columns: minmax(0, 1fr); } /* minmax(0, …): wide tables and no-wrap titles must not widen the track past the viewport */
+.grid-main { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1024px) { .grid-2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .grid-main { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); } }
 .stat-card { position: relative; overflow: hidden; display: flex; justify-content: space-between; gap: var(--space-3); padding: var(--space-5); background: var(--vt-surface); border: 1px solid var(--vt-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); color: var(--vt-ink); }
 a.stat-card:hover { text-decoration: none; border-color: var(--vt-border-strong); box-shadow: var(--shadow); color: var(--vt-ink); }
 .stat-label { font-size: var(--text-xs); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--vt-muted); }
@@ -331,7 +331,7 @@ textarea.form-control { min-height: 6rem; resize: vertical; }
 .toolbar-actions { display: flex; gap: var(--space-2); }
 
 /* ---------- Data tables ---------- */
-.table-wrap { width: 100%; overflow-x: auto; }
+.table-wrap { position: relative; width: 100%; overflow-x: auto; } /* positioned: absolutely positioned helpers (.visually-hidden) in cells stay inside the scroll container */
 .data-table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
 .data-table th { padding: .65rem var(--space-4); text-align: left; font-size: .6875rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--vt-muted); background: var(--vt-surface-2); border-bottom: 1px solid var(--vt-border); white-space: nowrap; }
 .data-table td { padding: .7rem var(--space-4); border-bottom: 1px solid var(--vt-border); vertical-align: middle; }

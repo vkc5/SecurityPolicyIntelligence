@@ -1,0 +1,221 @@
+{
+ "rows": [
+  {
+   "name": "assistant",
+   "question": "Can a password be shorter if it is only used together with MFA?",
+   "status": 200,
+   "ms": 3851.4926999996533,
+   "answer_status": "Answered",
+   "error": null
+  },
+  {
+   "name": "assistant",
+   "question": "What maximum password length should systems permit according to NIST's digital identity guidelines?",
+   "status": 200,
+   "ms": 4050.265499998204,
+   "answer_status": "Answered",
+   "error": null
+  },
+  {
+   "name": "assistant",
+   "question": "What are the Functions of the NIST Cybersecurity Framework 2.0?",
+   "status": 200,
+   "ms": 8155.765699997573,
+   "answer_status": "Answered",
+   "error": null
+  },
+  {
+   "name": "assistant",
+   "question": "What are the three possible levels of potential impact defined by FIPS 199?",
+   "status": 200,
+   "ms": 7017.09259999916,
+   "answer_status": "Answered",
+   "error": null
+  },
+  {
+   "name": "assistant",
+   "question": "What are the three sanitization methods described in NIST's media sanitization guidelines?",
+   "status": 200,
+   "ms": 4714.148700000806,
+   "answer_status": "Answered",
+   "error": null
+  },
+  {
+   "name": "assistant",
+   "question": "What is the first tenet of zero trust in NIST SP 800-207?",
+   "status": 200,
+   "ms": 3698.761999999988,
+   "answer_status": "Answered",
+   "error": null
+  },
+  {
+   "name": "assistant",
+   "question": "How should access to individual enterprise resources be granted in a zero trust architecture?",
+   "status": 200,
+   "ms": 8037.057699999423,
+   "answer_status": "Answered",
+   "error": null
+  },
+  {
+   "name": "assistant",
+   "question": "What are the pillars of CISA's Zero Trust Maturity Model?",
+   "status": 200,
+   "ms": 2402.4614000009024,
+   "answer_status": "Answered",
+   "error": null
+  },
+  {
+   "name": "assistant",
+   "question": "Which fields must always be present in a security.txt file?",
+   "status": 200,
+   "ms": 4329.105400000117,
+   "answer_status": "Answered",
+   "error": null
+  },
+  {
+   "name": "assistant",
+   "question": "Is TLS 1.0 allowed according to RFC 9325?",
+   "status": 200,
+   "ms": 2928.2879999991565,
+   "answer_status": "Answered",
+   "error": null
+  },
+  {
+   "name": "assistant",
+   "question": "What does RFC 9325 say about supporting TLS 1.2 and TLS 1.3?",
+   "status": 200,
+   "ms": 7908.906199998455,
+   "answer_status": "Answered",
+   "error": null
+  },
+  {
+   "name": "assistant",
+   "question": "Do public OAuth clients have to use PKCE?",
+   "status": 200,
+   "ms": 3347.730800000136,
+   "answer_status": "Answered",
+   "error": null
+  },
+  {
+   "name": "assistant",
+   "question": "How many steps does the NIST Risk Management Framework have, and what are they?",
+   "status": 200,
+   "ms": 2684.828000001289,
+   "answer_status": "Answered",
+   "error": null
+  },
+  {
+   "name": "assistant",
+   "question": "What does the NIST definition of cloud computing say the cloud model is composed of?",
+   "status": 200,
+   "ms": 13529.779100001178,
+   "answer_status": "Answered",
+   "error": null
+  },
+  {
+   "name": "assistant",
+   "question": "How many security-related areas do the FIPS 200 minimum security requirements cover?",
+   "status": 200,
+   "ms": 9189.693400003307,
+   "answer_status": "Answered",
+   "error": null
+  },
+  {
+   "name": "assistant",
+   "question": "How are the SSDF practices organized?",
+   "status": 200,
+   "ms": 5917.95429999911,
+   "answer_status": "Answered",
+   "error": null
+  },
+  {
+   "name": "assistant",
+   "question": "What does OWASP ASVS 4.0.3 requirement 2.1.1 say about password length?",
+   "status": 200,
+   "ms": 3533.6771000002045,
+   "answer_status": "Answered",
+   "error": null
+  },
+  {
+   "name": "assistant",
+   "question": "How should backups be kept to survive a ransomware attack, according to the #StopRansomware Guide?",
+   "status": 200,
+   "ms": 5328.22319999832,
+   "answer_status": "Answered",
+   "error": null
+  },
+  {
+   "name": "assistant",
+   "question": "What are the steps of the risk assessment process in SP 800-30?",
+   "status": 200,
+   "ms": 6221.177999999782,
+   "answer_status": "Answered",
+   "error": null
+  },
+  {
+   "name": "assistant",
+   "question": "What are the seven steps of the information system contingency planning process?",
+   "status": 200,
+   "ms": 3654.6430999987933,
+   "answer_status": "Answered",
+   "error": null
+  },
+  {
+   "name": "assistant",
+   "question": "By when did SP 800-52 Rev. 2 require support for TLS 1.3?",
+   "status": 200,
+   "ms": 3285.940499998105,
+   "answer_status": "Answered",
+   "error": null
+  },
+  {
+   "name": "assistant",
+   "question": "What are the Functions of the NIST Privacy Framework?",
+   "status": 200,
+   "ms": 5897.881699998834,
+   "answer_status": "Answered",
+   "error": null
+  },
+  {
+   "name": "assistant",
+   "question": "What is the first Secure by Design principle?",
+   "status": 200,
+   "ms": 2838.2693999992625,
+   "answer_status": "Answered",
+   "error": null
+  },
+  {
+   "name": "assistant",
+   "question": "What does IAL3 add compared with IAL2?",
+   "status": 200,
+   "ms": 5026.841400002013,
+   "answer_status": "Answered",
+   "error": null
+  },
+  {
+   "name": "assistant",
+   "question": "What types of storage encryption does SP 800-111 describe?",
+   "status": 200,
+   "ms": 4365.2579999979935,
+   "answer_status": "Answered",
+   "error": null
+  }
+ ],
+ "summary": {
+  "assistant": {
+   "latency_ms": {
+    "n": 25,
+    "min": 2402.5,
+    "p50": 4365.3,
+    "mean": 5276.6,
+    "p95": 9189.7,
+    "max": 13529.8
+   },
+   "requests": 25,
+   "errors": 0,
+   "statuses": [
+    200
+   ]
+  }
+ }
+}

@@ -1,6 +1,7 @@
-# Project handover (updated 2026-12-04, Phase 5)
+# Project handover (updated 2026-12-13, Phase 6)
 
-> Phase 5: start with [phase-5-handover.md](phase-5-handover.md) (owner procedure, migration `Phase5SecurityAndFeatures`, backlog). Phase 4 final: [phase-4-final-handover.md](phase-4-final-handover.md). Sections below describe earlier phases.
+> Phase 6 (testing and evaluation): start with [phase-6-handover.md](phase-6-handover.md) and [phase-6-owner-acceptance-guide.md](phase-6-owner-acceptance-guide.md).
+> Phase 5: [phase-5-handover.md](phase-5-handover.md) (owner procedure, migration `Phase5SecurityAndFeatures`, backlog). Phase 4 final: [phase-4-final-handover.md](phase-4-final-handover.md). Sections below describe earlier phases.
 
 Read this first in a new session, then `CLAUDE.md`. It summarises state; details live in the linked documents.
 
@@ -15,6 +16,7 @@ Read this first in a new session, then `CLAUDE.md`. It summarises state; details
 | 4 Local AI, embeddings, hybrid retrieval, RAG answers with citations, conversations | Implemented 2026-12-01; awaiting owner acceptance; live-DB migration is an owner step | [phase-4-handover.md](phase-4-handover.md) |
 | 4 final (publication identifiers, local OCR, attribution, pipeline `spi-pipeline-3.0`) | Implemented 2026-12-03 and rehearsed on a disposable copy; awaiting owner migration, reprocessing and acceptance | [phase-4-final-handover.md](phase-4-final-handover.md) |
 | 5 Security hardening, optional TOTP MFA, version comparison, advanced search, notifications, bookmarks, dashboards, administrator AI evaluation | Implemented 2026-12-04, migration rehearsed on a disposable copy (not applied); **not accepted** — owner migration and manual acceptance pending; 5.4, 5.6, 5.13–5.15 deferred | [phase-5-handover.md](phase-5-handover.md) |
+| 6 System testing and evaluation (CI fix, regression, real-model evaluation, security, performance, reliability, browser) | Completed 2026-12-13, **not accepted**; 6 defects fixed (unstaged); GitHub Actions verification and manual acceptance pending | [phase-6-handover.md](phase-6-handover.md) |
 
 All Phase 3 work is **uncommitted** on `main`; the owner commits and pushes.
 

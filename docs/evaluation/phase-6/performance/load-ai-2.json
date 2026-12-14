@@ -1,0 +1,83 @@
+{
+ "users": 2,
+ "per_user": 3,
+ "kind": "ai",
+ "wall_seconds": 27.9,
+ "throughput_per_min": 12.88,
+ "rows": [
+  {
+   "name": "assistant",
+   "user": 1,
+   "t": 1797192561.6662626,
+   "status": 200,
+   "ms": 7374.476800003322,
+   "answer_status": "Answered",
+   "error": null
+  },
+  {
+   "name": "assistant",
+   "user": 0,
+   "t": 1797192564.045267,
+   "status": 200,
+   "ms": 9754.986100000679,
+   "answer_status": "Answered",
+   "error": null
+  },
+  {
+   "name": "assistant",
+   "user": 1,
+   "t": 1797192570.9714968,
+   "status": 200,
+   "ms": 9281.906999996863,
+   "answer_status": "Answered",
+   "error": null
+  },
+  {
+   "name": "assistant",
+   "user": 0,
+   "t": 1797192574.1178584,
+   "status": 200,
+   "ms": 10034.880899998825,
+   "answer_status": "Answered",
+   "error": null
+  },
+  {
+   "name": "assistant",
+   "user": 1,
+   "t": 1797192578.7581992,
+   "status": 200,
+   "ms": 7742.2340999983135,
+   "answer_status": "Answered",
+   "error": null
+  },
+  {
+   "name": "assistant",
+   "user": 0,
+   "t": 1797192582.2010934,
+   "status": 200,
+   "ms": 8035.103300000628,
+   "answer_status": "Answered",
+   "error": null
+  }
+ ],
+ "summary": {
+  "assistant": {
+   "latency_ms": {
+    "n": 6,
+    "min": 7374.5,
+    "p50": 8035.1,
+    "mean": 8703.9,
+    "p95": 10034.9,
+    "max": 10034.9
+   },
+   "requests": 6,
+   "errors": 0,
+   "statuses": [
+    200
+   ]
+  }
+ },
+ "answer_statuses": {
+  "Answered": 6
+ }
+}

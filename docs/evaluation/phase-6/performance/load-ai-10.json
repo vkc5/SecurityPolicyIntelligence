@@ -1,0 +1,209 @@
+{
+ "users": 10,
+ "per_user": 2,
+ "kind": "ai",
+ "wall_seconds": 104.3,
+ "throughput_per_min": 11.5,
+ "rows": [
+  {
+   "name": "assistant",
+   "user": 5,
+   "t": 1797192669.08309,
+   "status": 200,
+   "ms": 5173.128300000826,
+   "answer_status": "Answered",
+   "error": null
+  },
+  {
+   "name": "assistant",
+   "user": 8,
+   "t": 1797192675.0086937,
+   "status": 200,
+   "ms": 11090.360499998496,
+   "answer_status": "Answered",
+   "error": null
+  },
+  {
+   "name": "assistant",
+   "user": 2,
+   "t": 1797192681.9543827,
+   "status": 200,
+   "ms": 18031.614600000466,
+   "answer_status": "Answered",
+   "error": null
+  },
+  {
+   "name": "assistant",
+   "user": 9,
+   "t": 1797192686.8214874,
+   "status": 200,
+   "ms": 22919.87809999773,
+   "answer_status": "Answered",
+   "error": null
+  },
+  {
+   "name": "assistant",
+   "user": 0,
+   "t": 1797192689.2452214,
+   "status": 200,
+   "ms": 25325.03750000251,
+   "answer_status": "Answered",
+   "error": null
+  },
+  {
+   "name": "assistant",
+   "user": 3,
+   "t": 1797192692.430783,
+   "status": 200,
+   "ms": 28508.24939999802,
+   "answer_status": "Answered",
+   "error": null
+  },
+  {
+   "name": "assistant",
+   "user": 6,
+   "t": 1797192695.498603,
+   "status": 200,
+   "ms": 31596.866600000794,
+   "answer_status": "Answered",
+   "error": null
+  },
+  {
+   "name": "assistant",
+   "user": 4,
+   "t": 1797192697.3484104,
+   "status": 200,
+   "ms": 33438.060500000574,
+   "answer_status": "Answered",
+   "error": null
+  },
+  {
+   "name": "assistant",
+   "user": 1,
+   "t": 1797192701.4767072,
+   "status": 200,
+   "ms": 37565.792800000054,
+   "answer_status": "Answered",
+   "error": null
+  },
+  {
+   "name": "assistant",
+   "user": 7,
+   "t": 1797192714.643182,
+   "status": 200,
+   "ms": 50731.9607999998,
+   "answer_status": "Answered",
+   "error": null
+  },
+  {
+   "name": "assistant",
+   "user": 5,
+   "t": 1797192721.6936827,
+   "status": 200,
+   "ms": 52566.54829999752,
+   "answer_status": "Answered",
+   "error": null
+  },
+  {
+   "name": "assistant",
+   "user": 8,
+   "t": 1797192724.6913552,
+   "status": 200,
+   "ms": 49636.41999999891,
+   "answer_status": "Answered",
+   "error": null
+  },
+  {
+   "name": "assistant",
+   "user": 2,
+   "t": 1797192729.330056,
+   "status": 200,
+   "ms": 47339.50510000068,
+   "answer_status": "Answered",
+   "error": null
+  },
+  {
+   "name": "assistant",
+   "user": 9,
+   "t": 1797192735.6241615,
+   "status": 200,
+   "ms": 48758.678399997734,
+   "answer_status": "Answered",
+   "error": null
+  },
+  {
+   "name": "assistant",
+   "user": 0,
+   "t": 1797192738.784382,
+   "status": 200,
+   "ms": 49502.57710000005,
+   "answer_status": "Answered",
+   "error": null
+  },
+  {
+   "name": "assistant",
+   "user": 3,
+   "t": 1797192746.234657,
+   "status": 200,
+   "ms": 53764.47769999868,
+   "answer_status": "Answered",
+   "error": null
+  },
+  {
+   "name": "assistant",
+   "user": 6,
+   "t": 1797192748.8456006,
+   "status": 200,
+   "ms": 53301.06340000202,
+   "answer_status": "Answered",
+   "error": null
+  },
+  {
+   "name": "assistant",
+   "user": 4,
+   "t": 1797192752.0716164,
+   "status": 200,
+   "ms": 54688.82999999914,
+   "answer_status": "Answered",
+   "error": null
+  },
+  {
+   "name": "assistant",
+   "user": 1,
+   "t": 1797192759.4743857,
+   "status": 200,
+   "ms": 57971.46529999736,
+   "answer_status": "Answered",
+   "error": null
+  },
+  {
+   "name": "assistant",
+   "user": 7,
+   "t": 1797192768.1911247,
+   "status": 200,
+   "ms": 53512.00650000101,
+   "answer_status": "Answered",
+   "error": null
+  }
+ ],
+ "summary": {
+  "assistant": {
+   "latency_ms": {
+    "n": 20,
+    "min": 5173.1,
+    "p50": 48758.7,
+    "mean": 39271.1,
+    "p95": 54688.8,
+    "max": 57971.5
+   },
+   "requests": 20,
+   "errors": 0,
+   "statuses": [
+    200
+   ]
+  }
+ },
+ "answer_statuses": {
+  "Answered": 20
+ }
+}

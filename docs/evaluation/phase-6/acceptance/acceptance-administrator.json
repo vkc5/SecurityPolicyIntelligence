@@ -1,0 +1,66 @@
+[
+ {
+  "id": "AT-036",
+  "split": "acceptance",
+  "category": "Similar controls across frameworks",
+  "language": "en",
+  "asUser": "administrator",
+  "text": "What does SP 800-161 add to AC-2?",
+  "answerable": true,
+  "relevant": [],
+  "superseded": [],
+  "labelSource": "acceptance",
+  "rag": {
+   "status": "Any",
+   "turns": null
+  }
+ },
+ {
+  "id": "AT-039",
+  "split": "acceptance",
+  "category": "Large publications",
+  "language": "en",
+  "asUser": "administrator",
+  "text": "Which parameter values can be selected for AC-07_ODP[03] in SP 800-53A?",
+  "answerable": true,
+  "relevant": [],
+  "superseded": [],
+  "labelSource": "acceptance",
+  "rag": {
+   "status": "Any",
+   "turns": null
+  }
+ },
+ {
+  "id": "AT-040",
+  "split": "acceptance",
+  "category": "Restricted document permissions",
+  "language": "en",
+  "asUser": "administrator",
+  "text": "How many playbooks does CISA's Cybersecurity Incident & Vulnerability Response Playbooks document contain?",
+  "answerable": true,
+  "relevant": [],
+  "superseded": [],
+  "labelSource": "acceptance",
+  "rag": {
+   "status": "Any",
+   "turns": null
+  }
+ },
+ {
+  "id": "AT-043",
+  "split": "acceptance",
+  "category": "Restricted document permissions",
+  "language": "ar",
+  "asUser": "administrator",
+  "text": "ما هي مستويات مخاطر الأمن السيبراني في الإطار الوطني لإدارة مخاطر الأمن السيبراني؟",
+  "answerable": true,
+  "relevant": [],
+  "superseded": [],
+  "labelSource": "acceptance",
+  "rag": {
+   "status": "Any",
+   "turns": null
+  }
+ }
+]

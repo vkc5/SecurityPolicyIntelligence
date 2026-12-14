@@ -1,0 +1,2048 @@
+{
+ "rows": [
+  {
+   "name": "keyword | simple word",
+   "mode": "keyword",
+   "status": 200,
+   "ms": 34.68730000167852,
+   "total": 38,
+   "mode_used": "keyword"
+  },
+  {
+   "name": "keyword | simple word",
+   "mode": "keyword",
+   "status": 200,
+   "ms": 33.440299997892,
+   "total": 38,
+   "mode_used": "keyword"
+  },
+  {
+   "name": "keyword | simple word",
+   "mode": "keyword",
+   "status": 200,
+   "ms": 30.533099998137914,
+   "total": 38,
+   "mode_used": "keyword"
+  },
+  {
+   "name": "keyword | simple word",
+   "mode": "keyword",
+   "status": 200,
+   "ms": 18.742700001894264,
+   "total": 38,
+   "mode_used": "keyword"
+  },
+  {
+   "name": "keyword | simple word",
+   "mode": "keyword",
+   "status": 200,
+   "ms": 19.281700002466096,
+   "total": 38,
+   "mode_used": "keyword"
+  },
+  {
+   "name": "keyword | simple word",
+   "mode": "keyword",
+   "status": 200,
+   "ms": 30.97170000182814,
+   "total": 38,
+   "mode_used": "keyword"
+  },
+  {
+   "name": "keyword | simple word",
+   "mode": "keyword",
+   "status": 200,
+   "ms": 31.899700003123144,
+   "total": 38,
+   "mode_used": "keyword"
+  },
+  {
+   "name": "keyword | simple word",
+   "mode": "keyword",
+   "status": 200,
+   "ms": 32.96760000012,
+   "total": 38,
+   "mode_used": "keyword"
+  },
+  {
+   "name": "keyword | simple word",
+   "mode": "keyword",
+   "status": 200,
+   "ms": 39.160100001026876,
+   "total": 38,
+   "mode_used": "keyword"
+  },
+  {
+   "name": "keyword | simple word",
+   "mode": "keyword",
+   "status": 200,
+   "ms": 52.27080000258866,
+   "total": 38,
+   "mode_used": "keyword"
+  },
+  {
+   "name": "keyword | publication identifier",
+   "mode": "keyword",
+   "status": 200,
+   "ms": 38.21539999989909,
+   "total": 36,
+   "mode_used": "keyword"
+  },
+  {
+   "name": "keyword | publication identifier",
+   "mode": "keyword",
+   "status": 200,
+   "ms": 37.17479999977513,
+   "total": 36,
+   "mode_used": "keyword"
+  },
+  {
+   "name": "keyword | publication identifier",
+   "mode": "keyword",
+   "status": 200,
+   "ms": 39.404700000886805,
+   "total": 36,
+   "mode_used": "keyword"
+  },
+  {
+   "name": "keyword | publication identifier",
+   "mode": "keyword",
+   "status": 200,
+   "ms": 37.6440999971237,
+   "total": 36,
+   "mode_used": "keyword"
+  },
+  {
+   "name": "keyword | publication identifier",
+   "mode": "keyword",
+   "status": 200,
+   "ms": 37.93059999952675,
+   "total": 36,
+   "mode_used": "keyword"
+  },
+  {
+   "name": "keyword | publication identifier",
+   "mode": "keyword",
+   "status": 200,
+   "ms": 37.0346999989124,
+   "total": 36,
+   "mode_used": "keyword"
+  },
+  {
+   "name": "keyword | publication identifier",
+   "mode": "keyword",
+   "status": 200,
+   "ms": 36.35319999739295,
+   "total": 36,
+   "mode_used": "keyword"
+  },
+  {
+   "name": "keyword | publication identifier",
+   "mode": "keyword",
+   "status": 200,
+   "ms": 35.99889999895822,
+   "total": 36,
+   "mode_used": "keyword"
+  },
+  {
+   "name": "keyword | publication identifier",
+   "mode": "keyword",
+   "status": 200,
+   "ms": 35.36040000108187,
+   "total": 36,
+   "mode_used": "keyword"
+  },
+  {
+   "name": "keyword | publication identifier",
+   "mode": "keyword",
+   "status": 200,
+   "ms": 36.3376999994216,
+   "total": 36,
+   "mode_used": "keyword"
+  },
+  {
+   "name": "keyword | control identifier",
+   "mode": "keyword",
+   "status": 200,
+   "ms": 23.526199998741504,
+   "total": 8,
+   "mode_used": "keyword"
+  },
+  {
+   "name": "keyword | control identifier",
+   "mode": "keyword",
+   "status": 200,
+   "ms": 32.993199998600176,
+   "total": 8,
+   "mode_used": "keyword"
+  },
+  {
+   "name": "keyword | control identifier",
+   "mode": "keyword",
+   "status": 200,
+   "ms": 33.423900000343565,
+   "total": 8,
+   "mode_used": "keyword"
+  },
+  {
+   "name": "keyword | control identifier",
+   "mode": "keyword",
+   "status": 200,
+   "ms": 24.20429999983753,
+   "total": 8,
+   "mode_used": "keyword"
+  },
+  {
+   "name": "keyword | control identifier",
+   "mode": "keyword",
+   "status": 200,
+   "ms": 34.58630000022822,
+   "total": 8,
+   "mode_used": "keyword"
+  },
+  {
+   "name": "keyword | control identifier",
+   "mode": "keyword",
+   "status": 200,
+   "ms": 40.59939999933704,
+   "total": 8,
+   "mode_used": "keyword"
+  },
+  {
+   "name": "keyword | control identifier",
+   "mode": "keyword",
+   "status": 200,
+   "ms": 26.692399998864857,
+   "total": 8,
+   "mode_used": "keyword"
+  },
+  {
+   "name": "keyword | control identifier",
+   "mode": "keyword",
+   "status": 200,
+   "ms": 35.10239999741316,
+   "total": 8,
+   "mode_used": "keyword"
+  },
+  {
+   "name": "keyword | control identifier",
+   "mode": "keyword",
+   "status": 200,
+   "ms": 22.744800000509713,
+   "total": 8,
+   "mode_used": "keyword"
+  },
+  {
+   "name": "keyword | control identifier",
+   "mode": "keyword",
+   "status": 200,
+   "ms": 23.673899999266723,
+   "total": 8,
+   "mode_used": "keyword"
+  },
+  {
+   "name": "keyword | natural language",
+   "mode": "keyword",
+   "status": 200,
+   "ms": 39.63519999888376,
+   "total": 55,
+   "mode_used": "keyword"
+  },
+  {
+   "name": "keyword | natural language",
+   "mode": "keyword",
+   "status": 200,
+   "ms": 38.86929999862332,
+   "total": 55,
+   "mode_used": "keyword"
+  },
+  {
+   "name": "keyword | natural language",
+   "mode": "keyword",
+   "status": 200,
+   "ms": 39.087900000595255,
+   "total": 55,
+   "mode_used": "keyword"
+  },
+  {
+   "name": "keyword | natural language",
+   "mode": "keyword",
+   "status": 200,
+   "ms": 41.35869999663555,
+   "total": 55,
+   "mode_used": "keyword"
+  },
+  {
+   "name": "keyword | natural language",
+   "mode": "keyword",
+   "status": 200,
+   "ms": 41.011500001332024,
+   "total": 55,
+   "mode_used": "keyword"
+  },
+  {
+   "name": "keyword | natural language",
+   "mode": "keyword",
+   "status": 200,
+   "ms": 42.213600001559826,
+   "total": 55,
+   "mode_used": "keyword"
+  },
+  {
+   "name": "keyword | natural language",
+   "mode": "keyword",
+   "status": 200,
+   "ms": 42.825600001378916,
+   "total": 55,
+   "mode_used": "keyword"
+  },
+  {
+   "name": "keyword | natural language",
+   "mode": "keyword",
+   "status": 200,
+   "ms": 39.99579999799607,
+   "total": 55,
+   "mode_used": "keyword"
+  },
+  {
+   "name": "keyword | natural language",
+   "mode": "keyword",
+   "status": 200,
+   "ms": 38.61789999791654,
+   "total": 55,
+   "mode_used": "keyword"
+  },
+  {
+   "name": "keyword | natural language",
+   "mode": "keyword",
+   "status": 200,
+   "ms": 38.49849999824073,
+   "total": 55,
+   "mode_used": "keyword"
+  },
+  {
+   "name": "keyword | filters + sort",
+   "mode": "keyword",
+   "status": 200,
+   "ms": 39.40349999902537,
+   "total": 21,
+   "mode_used": "keyword"
+  },
+  {
+   "name": "keyword | filters + sort",
+   "mode": "keyword",
+   "status": 200,
+   "ms": 36.382900001626695,
+   "total": 21,
+   "mode_used": "keyword"
+  },
+  {
+   "name": "keyword | filters + sort",
+   "mode": "keyword",
+   "status": 200,
+   "ms": 37.14170000239392,
+   "total": 21,
+   "mode_used": "keyword"
+  },
+  {
+   "name": "keyword | filters + sort",
+   "mode": "keyword",
+   "status": 200,
+   "ms": 25.183599998854334,
+   "total": 21,
+   "mode_used": "keyword"
+  },
+  {
+   "name": "keyword | filters + sort",
+   "mode": "keyword",
+   "status": 200,
+   "ms": 35.41110000151093,
+   "total": 21,
+   "mode_used": "keyword"
+  },
+  {
+   "name": "keyword | filters + sort",
+   "mode": "keyword",
+   "status": 200,
+   "ms": 35.44020000117598,
+   "total": 21,
+   "mode_used": "keyword"
+  },
+  {
+   "name": "keyword | filters + sort",
+   "mode": "keyword",
+   "status": 200,
+   "ms": 35.37209999922197,
+   "total": 21,
+   "mode_used": "keyword"
+  },
+  {
+   "name": "keyword | filters + sort",
+   "mode": "keyword",
+   "status": 200,
+   "ms": 35.34669999862672,
+   "total": 21,
+   "mode_used": "keyword"
+  },
+  {
+   "name": "keyword | filters + sort",
+   "mode": "keyword",
+   "status": 200,
+   "ms": 37.70779999831575,
+   "total": 21,
+   "mode_used": "keyword"
+  },
+  {
+   "name": "keyword | filters + sort",
+   "mode": "keyword",
+   "status": 200,
+   "ms": 32.97680000105174,
+   "total": 21,
+   "mode_used": "keyword"
+  },
+  {
+   "name": "keyword | pagination page 3",
+   "mode": "keyword",
+   "status": 200,
+   "ms": 68.79380000100355,
+   "total": 75,
+   "mode_used": "keyword"
+  },
+  {
+   "name": "keyword | pagination page 3",
+   "mode": "keyword",
+   "status": 200,
+   "ms": 71.88220000170986,
+   "total": 75,
+   "mode_used": "keyword"
+  },
+  {
+   "name": "keyword | pagination page 3",
+   "mode": "keyword",
+   "status": 200,
+   "ms": 69.44550000116578,
+   "total": 75,
+   "mode_used": "keyword"
+  },
+  {
+   "name": "keyword | pagination page 3",
+   "mode": "keyword",
+   "status": 200,
+   "ms": 69.9069000002055,
+   "total": 75,
+   "mode_used": "keyword"
+  },
+  {
+   "name": "keyword | pagination page 3",
+   "mode": "keyword",
+   "status": 200,
+   "ms": 68.71609999870998,
+   "total": 75,
+   "mode_used": "keyword"
+  },
+  {
+   "name": "keyword | pagination page 3",
+   "mode": "keyword",
+   "status": 200,
+   "ms": 68.05160000294563,
+   "total": 75,
+   "mode_used": "keyword"
+  },
+  {
+   "name": "keyword | pagination page 3",
+   "mode": "keyword",
+   "status": 200,
+   "ms": 67.83160000122734,
+   "total": 75,
+   "mode_used": "keyword"
+  },
+  {
+   "name": "keyword | pagination page 3",
+   "mode": "keyword",
+   "status": 200,
+   "ms": 67.30049999896437,
+   "total": 75,
+   "mode_used": "keyword"
+  },
+  {
+   "name": "keyword | pagination page 3",
+   "mode": "keyword",
+   "status": 200,
+   "ms": 57.47949999931734,
+   "total": 75,
+   "mode_used": "keyword"
+  },
+  {
+   "name": "keyword | pagination page 3",
+   "mode": "keyword",
+   "status": 200,
+   "ms": 67.78750000012224,
+   "total": 75,
+   "mode_used": "keyword"
+  },
+  {
+   "name": "keyword | browse (no text)",
+   "mode": "keyword",
+   "status": 200,
+   "ms": 9.043099998962134,
+   "total": 90,
+   "mode_used": "filters"
+  },
+  {
+   "name": "keyword | browse (no text)",
+   "mode": "keyword",
+   "status": 200,
+   "ms": 26.472000001376728,
+   "total": 90,
+   "mode_used": "filters"
+  },
+  {
+   "name": "keyword | browse (no text)",
+   "mode": "keyword",
+   "status": 200,
+   "ms": 20.248000000719912,
+   "total": 90,
+   "mode_used": "filters"
+  },
+  {
+   "name": "keyword | browse (no text)",
+   "mode": "keyword",
+   "status": 200,
+   "ms": 8.550999998988118,
+   "total": 90,
+   "mode_used": "filters"
+  },
+  {
+   "name": "keyword | browse (no text)",
+   "mode": "keyword",
+   "status": 200,
+   "ms": 8.2406000001356,
+   "total": 90,
+   "mode_used": "filters"
+  },
+  {
+   "name": "keyword | browse (no text)",
+   "mode": "keyword",
+   "status": 200,
+   "ms": 18.150299998524133,
+   "total": 90,
+   "mode_used": "filters"
+  },
+  {
+   "name": "keyword | browse (no text)",
+   "mode": "keyword",
+   "status": 200,
+   "ms": 18.2332000003953,
+   "total": 90,
+   "mode_used": "filters"
+  },
+  {
+   "name": "keyword | browse (no text)",
+   "mode": "keyword",
+   "status": 200,
+   "ms": 18.715100002737017,
+   "total": 90,
+   "mode_used": "filters"
+  },
+  {
+   "name": "keyword | browse (no text)",
+   "mode": "keyword",
+   "status": 200,
+   "ms": 18.97559999997611,
+   "total": 90,
+   "mode_used": "filters"
+  },
+  {
+   "name": "keyword | browse (no text)",
+   "mode": "keyword",
+   "status": 200,
+   "ms": 17.713899997033877,
+   "total": 90,
+   "mode_used": "filters"
+  },
+  {
+   "name": "semantic | simple word",
+   "mode": "semantic",
+   "status": 200,
+   "ms": 176.19349999949918,
+   "total": 30,
+   "mode_used": "semantic"
+  },
+  {
+   "name": "semantic | simple word",
+   "mode": "semantic",
+   "status": 200,
+   "ms": 90.85390000109328,
+   "total": 30,
+   "mode_used": "semantic"
+  },
+  {
+   "name": "semantic | simple word",
+   "mode": "semantic",
+   "status": 200,
+   "ms": 91.98900000046706,
+   "total": 30,
+   "mode_used": "semantic"
+  },
+  {
+   "name": "semantic | simple word",
+   "mode": "semantic",
+   "status": 200,
+   "ms": 75.47390000036103,
+   "total": 30,
+   "mode_used": "semantic"
+  },
+  {
+   "name": "semantic | simple word",
+   "mode": "semantic",
+   "status": 200,
+   "ms": 88.79700000034063,
+   "total": 30,
+   "mode_used": "semantic"
+  },
+  {
+   "name": "semantic | simple word",
+   "mode": "semantic",
+   "status": 200,
+   "ms": 77.83030000064173,
+   "total": 30,
+   "mode_used": "semantic"
+  },
+  {
+   "name": "semantic | simple word",
+   "mode": "semantic",
+   "status": 200,
+   "ms": 87.12889999878826,
+   "total": 30,
+   "mode_used": "semantic"
+  },
+  {
+   "name": "semantic | simple word",
+   "mode": "semantic",
+   "status": 200,
+   "ms": 79.62240000051679,
+   "total": 30,
+   "mode_used": "semantic"
+  },
+  {
+   "name": "semantic | simple word",
+   "mode": "semantic",
+   "status": 200,
+   "ms": 94.05830000105198,
+   "total": 30,
+   "mode_used": "semantic"
+  },
+  {
+   "name": "semantic | simple word",
+   "mode": "semantic",
+   "status": 200,
+   "ms": 87.41319999899133,
+   "total": 30,
+   "mode_used": "semantic"
+  },
+  {
+   "name": "semantic | publication identifier",
+   "mode": "semantic",
+   "status": 200,
+   "ms": 88.08760000101756,
+   "total": 30,
+   "mode_used": "semantic"
+  },
+  {
+   "name": "semantic | publication identifier",
+   "mode": "semantic",
+   "status": 200,
+   "ms": 86.83780000137631,
+   "total": 30,
+   "mode_used": "semantic"
+  },
+  {
+   "name": "semantic | publication identifier",
+   "mode": "semantic",
+   "status": 200,
+   "ms": 87.34069999991334,
+   "total": 30,
+   "mode_used": "semantic"
+  },
+  {
+   "name": "semantic | publication identifier",
+   "mode": "semantic",
+   "status": 200,
+   "ms": 86.35330000106478,
+   "total": 30,
+   "mode_used": "semantic"
+  },
+  {
+   "name": "semantic | publication identifier",
+   "mode": "semantic",
+   "status": 200,
+   "ms": 85.33510000052047,
+   "total": 30,
+   "mode_used": "semantic"
+  },
+  {
+   "name": "semantic | publication identifier",
+   "mode": "semantic",
+   "status": 200,
+   "ms": 88.40150000105496,
+   "total": 30,
+   "mode_used": "semantic"
+  },
+  {
+   "name": "semantic | publication identifier",
+   "mode": "semantic",
+   "status": 200,
+   "ms": 85.55290000003879,
+   "total": 30,
+   "mode_used": "semantic"
+  },
+  {
+   "name": "semantic | publication identifier",
+   "mode": "semantic",
+   "status": 200,
+   "ms": 76.17469999968307,
+   "total": 30,
+   "mode_used": "semantic"
+  },
+  {
+   "name": "semantic | publication identifier",
+   "mode": "semantic",
+   "status": 200,
+   "ms": 85.73210000031395,
+   "total": 30,
+   "mode_used": "semantic"
+  },
+  {
+   "name": "semantic | publication identifier",
+   "mode": "semantic",
+   "status": 200,
+   "ms": 87.24839999922551,
+   "total": 30,
+   "mode_used": "semantic"
+  },
+  {
+   "name": "semantic | control identifier",
+   "mode": "semantic",
+   "status": 200,
+   "ms": 92.55169999960344,
+   "total": 16,
+   "mode_used": "semantic"
+  },
+  {
+   "name": "semantic | control identifier",
+   "mode": "semantic",
+   "status": 200,
+   "ms": 76.93310000104248,
+   "total": 16,
+   "mode_used": "semantic"
+  },
+  {
+   "name": "semantic | control identifier",
+   "mode": "semantic",
+   "status": 200,
+   "ms": 88.56309999828227,
+   "total": 16,
+   "mode_used": "semantic"
+  },
+  {
+   "name": "semantic | control identifier",
+   "mode": "semantic",
+   "status": 200,
+   "ms": 88.00479999990785,
+   "total": 16,
+   "mode_used": "semantic"
+  },
+  {
+   "name": "semantic | control identifier",
+   "mode": "semantic",
+   "status": 200,
+   "ms": 88.06399999957648,
+   "total": 16,
+   "mode_used": "semantic"
+  },
+  {
+   "name": "semantic | control identifier",
+   "mode": "semantic",
+   "status": 200,
+   "ms": 85.83540000108769,
+   "total": 16,
+   "mode_used": "semantic"
+  },
+  {
+   "name": "semantic | control identifier",
+   "mode": "semantic",
+   "status": 200,
+   "ms": 77.14889999988372,
+   "total": 16,
+   "mode_used": "semantic"
+  },
+  {
+   "name": "semantic | control identifier",
+   "mode": "semantic",
+   "status": 200,
+   "ms": 88.55819999735104,
+   "total": 16,
+   "mode_used": "semantic"
+  },
+  {
+   "name": "semantic | control identifier",
+   "mode": "semantic",
+   "status": 200,
+   "ms": 88.61500000057276,
+   "total": 16,
+   "mode_used": "semantic"
+  },
+  {
+   "name": "semantic | control identifier",
+   "mode": "semantic",
+   "status": 200,
+   "ms": 86.87039999858825,
+   "total": 16,
+   "mode_used": "semantic"
+  },
+  {
+   "name": "semantic | natural language",
+   "mode": "semantic",
+   "status": 200,
+   "ms": 90.61999999903492,
+   "total": 30,
+   "mode_used": "semantic"
+  },
+  {
+   "name": "semantic | natural language",
+   "mode": "semantic",
+   "status": 200,
+   "ms": 90.33699999781675,
+   "total": 30,
+   "mode_used": "semantic"
+  },
+  {
+   "name": "semantic | natural language",
+   "mode": "semantic",
+   "status": 200,
+   "ms": 86.43609999853652,
+   "total": 30,
+   "mode_used": "semantic"
+  },
+  {
+   "name": "semantic | natural language",
+   "mode": "semantic",
+   "status": 200,
+   "ms": 80.7146000006469,
+   "total": 30,
+   "mode_used": "semantic"
+  },
+  {
+   "name": "semantic | natural language",
+   "mode": "semantic",
+   "status": 200,
+   "ms": 77.64830000087386,
+   "total": 30,
+   "mode_used": "semantic"
+  },
+  {
+   "name": "semantic | natural language",
+   "mode": "semantic",
+   "status": 200,
+   "ms": 89.33940000133589,
+   "total": 30,
+   "mode_used": "semantic"
+  },
+  {
+   "name": "semantic | natural language",
+   "mode": "semantic",
+   "status": 200,
+   "ms": 86.9328000007954,
+   "total": 30,
+   "mode_used": "semantic"
+  },
+  {
+   "name": "semantic | natural language",
+   "mode": "semantic",
+   "status": 200,
+   "ms": 88.40520000012475,
+   "total": 30,
+   "mode_used": "semantic"
+  },
+  {
+   "name": "semantic | natural language",
+   "mode": "semantic",
+   "status": 200,
+   "ms": 74.3302999981097,
+   "total": 30,
+   "mode_used": "semantic"
+  },
+  {
+   "name": "semantic | natural language",
+   "mode": "semantic",
+   "status": 200,
+   "ms": 84.74199999909615,
+   "total": 30,
+   "mode_used": "semantic"
+  },
+  {
+   "name": "semantic | filters + sort",
+   "mode": "semantic",
+   "status": 200,
+   "ms": 90.54829999877256,
+   "total": 23,
+   "mode_used": "semantic"
+  },
+  {
+   "name": "semantic | filters + sort",
+   "mode": "semantic",
+   "status": 200,
+   "ms": 89.67419999680715,
+   "total": 23,
+   "mode_used": "semantic"
+  },
+  {
+   "name": "semantic | filters + sort",
+   "mode": "semantic",
+   "status": 200,
+   "ms": 89.04629999960889,
+   "total": 23,
+   "mode_used": "semantic"
+  },
+  {
+   "name": "semantic | filters + sort",
+   "mode": "semantic",
+   "status": 200,
+   "ms": 75.96330000160378,
+   "total": 23,
+   "mode_used": "semantic"
+  },
+  {
+   "name": "semantic | filters + sort",
+   "mode": "semantic",
+   "status": 200,
+   "ms": 86.69350000127451,
+   "total": 23,
+   "mode_used": "semantic"
+  },
+  {
+   "name": "semantic | filters + sort",
+   "mode": "semantic",
+   "status": 200,
+   "ms": 78.3183999992616,
+   "total": 23,
+   "mode_used": "semantic"
+  },
+  {
+   "name": "semantic | filters + sort",
+   "mode": "semantic",
+   "status": 200,
+   "ms": 88.60130000175559,
+   "total": 23,
+   "mode_used": "semantic"
+  },
+  {
+   "name": "semantic | filters + sort",
+   "mode": "semantic",
+   "status": 200,
+   "ms": 86.43840000149794,
+   "total": 23,
+   "mode_used": "semantic"
+  },
+  {
+   "name": "semantic | filters + sort",
+   "mode": "semantic",
+   "status": 200,
+   "ms": 87.31099999931757,
+   "total": 23,
+   "mode_used": "semantic"
+  },
+  {
+   "name": "semantic | filters + sort",
+   "mode": "semantic",
+   "status": 200,
+   "ms": 88.13300000110758,
+   "total": 23,
+   "mode_used": "semantic"
+  },
+  {
+   "name": "semantic | pagination page 3",
+   "mode": "semantic",
+   "status": 200,
+   "ms": 87.67680000164546,
+   "total": 67,
+   "mode_used": "semantic"
+  },
+  {
+   "name": "semantic | pagination page 3",
+   "mode": "semantic",
+   "status": 200,
+   "ms": 84.84759999919333,
+   "total": 67,
+   "mode_used": "semantic"
+  },
+  {
+   "name": "semantic | pagination page 3",
+   "mode": "semantic",
+   "status": 200,
+   "ms": 89.60139999908279,
+   "total": 67,
+   "mode_used": "semantic"
+  },
+  {
+   "name": "semantic | pagination page 3",
+   "mode": "semantic",
+   "status": 200,
+   "ms": 87.82450000217068,
+   "total": 67,
+   "mode_used": "semantic"
+  },
+  {
+   "name": "semantic | pagination page 3",
+   "mode": "semantic",
+   "status": 200,
+   "ms": 76.37389999945299,
+   "total": 67,
+   "mode_used": "semantic"
+  },
+  {
+   "name": "semantic | pagination page 3",
+   "mode": "semantic",
+   "status": 200,
+   "ms": 76.35609999852022,
+   "total": 67,
+   "mode_used": "semantic"
+  },
+  {
+   "name": "semantic | pagination page 3",
+   "mode": "semantic",
+   "status": 200,
+   "ms": 75.491299998248,
+   "total": 67,
+   "mode_used": "semantic"
+  },
+  {
+   "name": "semantic | pagination page 3",
+   "mode": "semantic",
+   "status": 200,
+   "ms": 90.17360000143526,
+   "total": 67,
+   "mode_used": "semantic"
+  },
+  {
+   "name": "semantic | pagination page 3",
+   "mode": "semantic",
+   "status": 200,
+   "ms": 94.50490000017453,
+   "total": 67,
+   "mode_used": "semantic"
+  },
+  {
+   "name": "semantic | pagination page 3",
+   "mode": "semantic",
+   "status": 200,
+   "ms": 86.72690000094008,
+   "total": 67,
+   "mode_used": "semantic"
+  },
+  {
+   "name": "semantic | browse (no text)",
+   "mode": "semantic",
+   "status": 200,
+   "ms": 19.44490000096266,
+   "total": 90,
+   "mode_used": "filters"
+  },
+  {
+   "name": "semantic | browse (no text)",
+   "mode": "semantic",
+   "status": 200,
+   "ms": 18.46280000245315,
+   "total": 90,
+   "mode_used": "filters"
+  },
+  {
+   "name": "semantic | browse (no text)",
+   "mode": "semantic",
+   "status": 200,
+   "ms": 8.75850000011269,
+   "total": 90,
+   "mode_used": "filters"
+  },
+  {
+   "name": "semantic | browse (no text)",
+   "mode": "semantic",
+   "status": 200,
+   "ms": 17.63790000040899,
+   "total": 90,
+   "mode_used": "filters"
+  },
+  {
+   "name": "semantic | browse (no text)",
+   "mode": "semantic",
+   "status": 200,
+   "ms": 17.864600002212683,
+   "total": 90,
+   "mode_used": "filters"
+  },
+  {
+   "name": "semantic | browse (no text)",
+   "mode": "semantic",
+   "status": 200,
+   "ms": 8.322599998791702,
+   "total": 90,
+   "mode_used": "filters"
+  },
+  {
+   "name": "semantic | browse (no text)",
+   "mode": "semantic",
+   "status": 200,
+   "ms": 18.882799999119015,
+   "total": 90,
+   "mode_used": "filters"
+  },
+  {
+   "name": "semantic | browse (no text)",
+   "mode": "semantic",
+   "status": 200,
+   "ms": 8.326300001499476,
+   "total": 90,
+   "mode_used": "filters"
+  },
+  {
+   "name": "semantic | browse (no text)",
+   "mode": "semantic",
+   "status": 200,
+   "ms": 19.029999999474967,
+   "total": 90,
+   "mode_used": "filters"
+  },
+  {
+   "name": "semantic | browse (no text)",
+   "mode": "semantic",
+   "status": 200,
+   "ms": 7.702200000494486,
+   "total": 90,
+   "mode_used": "filters"
+  },
+  {
+   "name": "hybrid | simple word",
+   "mode": "hybrid",
+   "status": 200,
+   "ms": 88.19429999857675,
+   "total": 45,
+   "mode_used": "hybrid"
+  },
+  {
+   "name": "hybrid | simple word",
+   "mode": "hybrid",
+   "status": 200,
+   "ms": 90.57209999809857,
+   "total": 45,
+   "mode_used": "hybrid"
+  },
+  {
+   "name": "hybrid | simple word",
+   "mode": "hybrid",
+   "status": 200,
+   "ms": 79.22379999945406,
+   "total": 45,
+   "mode_used": "hybrid"
+  },
+  {
+   "name": "hybrid | simple word",
+   "mode": "hybrid",
+   "status": 200,
+   "ms": 91.27759999682894,
+   "total": 45,
+   "mode_used": "hybrid"
+  },
+  {
+   "name": "hybrid | simple word",
+   "mode": "hybrid",
+   "status": 200,
+   "ms": 91.7769000006956,
+   "total": 45,
+   "mode_used": "hybrid"
+  },
+  {
+   "name": "hybrid | simple word",
+   "mode": "hybrid",
+   "status": 200,
+   "ms": 90.0368000002345,
+   "total": 45,
+   "mode_used": "hybrid"
+  },
+  {
+   "name": "hybrid | simple word",
+   "mode": "hybrid",
+   "status": 200,
+   "ms": 89.3352999992203,
+   "total": 45,
+   "mode_used": "hybrid"
+  },
+  {
+   "name": "hybrid | simple word",
+   "mode": "hybrid",
+   "status": 200,
+   "ms": 92.08500000022468,
+   "total": 45,
+   "mode_used": "hybrid"
+  },
+  {
+   "name": "hybrid | simple word",
+   "mode": "hybrid",
+   "status": 200,
+   "ms": 90.76069999719039,
+   "total": 45,
+   "mode_used": "hybrid"
+  },
+  {
+   "name": "hybrid | simple word",
+   "mode": "hybrid",
+   "status": 200,
+   "ms": 77.49350000085542,
+   "total": 45,
+   "mode_used": "hybrid"
+  },
+  {
+   "name": "hybrid | publication identifier",
+   "mode": "hybrid",
+   "status": 200,
+   "ms": 89.50310000000172,
+   "total": 46,
+   "mode_used": "hybrid"
+  },
+  {
+   "name": "hybrid | publication identifier",
+   "mode": "hybrid",
+   "status": 200,
+   "ms": 95.99359999992885,
+   "total": 46,
+   "mode_used": "hybrid"
+  },
+  {
+   "name": "hybrid | publication identifier",
+   "mode": "hybrid",
+   "status": 200,
+   "ms": 98.41110000343178,
+   "total": 46,
+   "mode_used": "hybrid"
+  },
+  {
+   "name": "hybrid | publication identifier",
+   "mode": "hybrid",
+   "status": 200,
+   "ms": 85.67330000005313,
+   "total": 46,
+   "mode_used": "hybrid"
+  },
+  {
+   "name": "hybrid | publication identifier",
+   "mode": "hybrid",
+   "status": 200,
+   "ms": 83.6343000009947,
+   "total": 46,
+   "mode_used": "hybrid"
+  },
+  {
+   "name": "hybrid | publication identifier",
+   "mode": "hybrid",
+   "status": 200,
+   "ms": 83.63010000175564,
+   "total": 46,
+   "mode_used": "hybrid"
+  },
+  {
+   "name": "hybrid | publication identifier",
+   "mode": "hybrid",
+   "status": 200,
+   "ms": 96.01320000001579,
+   "total": 46,
+   "mode_used": "hybrid"
+  },
+  {
+   "name": "hybrid | publication identifier",
+   "mode": "hybrid",
+   "status": 200,
+   "ms": 95.41149999859044,
+   "total": 46,
+   "mode_used": "hybrid"
+  },
+  {
+   "name": "hybrid | publication identifier",
+   "mode": "hybrid",
+   "status": 200,
+   "ms": 96.02699999959441,
+   "total": 46,
+   "mode_used": "hybrid"
+  },
+  {
+   "name": "hybrid | publication identifier",
+   "mode": "hybrid",
+   "status": 200,
+   "ms": 93.13010000187205,
+   "total": 46,
+   "mode_used": "hybrid"
+  },
+  {
+   "name": "hybrid | control identifier",
+   "mode": "hybrid",
+   "status": 200,
+   "ms": 96.47870000117109,
+   "total": 17,
+   "mode_used": "hybrid"
+  },
+  {
+   "name": "hybrid | control identifier",
+   "mode": "hybrid",
+   "status": 200,
+   "ms": 92.6048000001174,
+   "total": 17,
+   "mode_used": "hybrid"
+  },
+  {
+   "name": "hybrid | control identifier",
+   "mode": "hybrid",
+   "status": 200,
+   "ms": 81.23720000003232,
+   "total": 17,
+   "mode_used": "hybrid"
+  },
+  {
+   "name": "hybrid | control identifier",
+   "mode": "hybrid",
+   "status": 200,
+   "ms": 83.76959999804967,
+   "total": 17,
+   "mode_used": "hybrid"
+  },
+  {
+   "name": "hybrid | control identifier",
+   "mode": "hybrid",
+   "status": 200,
+   "ms": 95.32169999874895,
+   "total": 17,
+   "mode_used": "hybrid"
+  },
+  {
+   "name": "hybrid | control identifier",
+   "mode": "hybrid",
+   "status": 200,
+   "ms": 93.3880999982648,
+   "total": 17,
+   "mode_used": "hybrid"
+  },
+  {
+   "name": "hybrid | control identifier",
+   "mode": "hybrid",
+   "status": 200,
+   "ms": 93.55300000243005,
+   "total": 17,
+   "mode_used": "hybrid"
+  },
+  {
+   "name": "hybrid | control identifier",
+   "mode": "hybrid",
+   "status": 200,
+   "ms": 80.4232000009506,
+   "total": 17,
+   "mode_used": "hybrid"
+  },
+  {
+   "name": "hybrid | control identifier",
+   "mode": "hybrid",
+   "status": 200,
+   "ms": 91.71770000102697,
+   "total": 17,
+   "mode_used": "hybrid"
+  },
+  {
+   "name": "hybrid | control identifier",
+   "mode": "hybrid",
+   "status": 200,
+   "ms": 90.12190000066767,
+   "total": 17,
+   "mode_used": "hybrid"
+  },
+  {
+   "name": "hybrid | natural language",
+   "mode": "hybrid",
+   "status": 200,
+   "ms": 101.77309999926365,
+   "total": 63,
+   "mode_used": "hybrid"
+  },
+  {
+   "name": "hybrid | natural language",
+   "mode": "hybrid",
+   "status": 200,
+   "ms": 100.19660000034492,
+   "total": 63,
+   "mode_used": "hybrid"
+  },
+  {
+   "name": "hybrid | natural language",
+   "mode": "hybrid",
+   "status": 200,
+   "ms": 100.44620000189752,
+   "total": 63,
+   "mode_used": "hybrid"
+  },
+  {
+   "name": "hybrid | natural language",
+   "mode": "hybrid",
+   "status": 200,
+   "ms": 100.73859999829438,
+   "total": 63,
+   "mode_used": "hybrid"
+  },
+  {
+   "name": "hybrid | natural language",
+   "mode": "hybrid",
+   "status": 200,
+   "ms": 87.81910000107018,
+   "total": 63,
+   "mode_used": "hybrid"
+  },
+  {
+   "name": "hybrid | natural language",
+   "mode": "hybrid",
+   "status": 200,
+   "ms": 100.432200000796,
+   "total": 63,
+   "mode_used": "hybrid"
+  },
+  {
+   "name": "hybrid | natural language",
+   "mode": "hybrid",
+   "status": 200,
+   "ms": 109.06450000038603,
+   "total": 63,
+   "mode_used": "hybrid"
+  },
+  {
+   "name": "hybrid | natural language",
+   "mode": "hybrid",
+   "status": 200,
+   "ms": 99.64300000137882,
+   "total": 63,
+   "mode_used": "hybrid"
+  },
+  {
+   "name": "hybrid | natural language",
+   "mode": "hybrid",
+   "status": 200,
+   "ms": 91.12230000027921,
+   "total": 63,
+   "mode_used": "hybrid"
+  },
+  {
+   "name": "hybrid | natural language",
+   "mode": "hybrid",
+   "status": 200,
+   "ms": 100.63499999887426,
+   "total": 63,
+   "mode_used": "hybrid"
+  },
+  {
+   "name": "hybrid | filters + sort",
+   "mode": "hybrid",
+   "status": 200,
+   "ms": 101.96079999877838,
+   "total": 28,
+   "mode_used": "hybrid"
+  },
+  {
+   "name": "hybrid | filters + sort",
+   "mode": "hybrid",
+   "status": 200,
+   "ms": 86.61449999999604,
+   "total": 28,
+   "mode_used": "hybrid"
+  },
+  {
+   "name": "hybrid | filters + sort",
+   "mode": "hybrid",
+   "status": 200,
+   "ms": 84.46830000320915,
+   "total": 28,
+   "mode_used": "hybrid"
+  },
+  {
+   "name": "hybrid | filters + sort",
+   "mode": "hybrid",
+   "status": 200,
+   "ms": 95.76879999804078,
+   "total": 28,
+   "mode_used": "hybrid"
+  },
+  {
+   "name": "hybrid | filters + sort",
+   "mode": "hybrid",
+   "status": 200,
+   "ms": 95.63580000030925,
+   "total": 28,
+   "mode_used": "hybrid"
+  },
+  {
+   "name": "hybrid | filters + sort",
+   "mode": "hybrid",
+   "status": 200,
+   "ms": 99.34229999998934,
+   "total": 28,
+   "mode_used": "hybrid"
+  },
+  {
+   "name": "hybrid | filters + sort",
+   "mode": "hybrid",
+   "status": 200,
+   "ms": 94.48559999873396,
+   "total": 28,
+   "mode_used": "hybrid"
+  },
+  {
+   "name": "hybrid | filters + sort",
+   "mode": "hybrid",
+   "status": 200,
+   "ms": 96.40020000006189,
+   "total": 28,
+   "mode_used": "hybrid"
+  },
+  {
+   "name": "hybrid | filters + sort",
+   "mode": "hybrid",
+   "status": 200,
+   "ms": 95.77290000015637,
+   "total": 28,
+   "mode_used": "hybrid"
+  },
+  {
+   "name": "hybrid | filters + sort",
+   "mode": "hybrid",
+   "status": 200,
+   "ms": 84.41959999981918,
+   "total": 28,
+   "mode_used": "hybrid"
+  },
+  {
+   "name": "hybrid | pagination page 3",
+   "mode": "hybrid",
+   "status": 200,
+   "ms": 147.6662999994005,
+   "total": 76,
+   "mode_used": "hybrid"
+  },
+  {
+   "name": "hybrid | pagination page 3",
+   "mode": "hybrid",
+   "status": 200,
+   "ms": 139.67330000014044,
+   "total": 76,
+   "mode_used": "hybrid"
+  },
+  {
+   "name": "hybrid | pagination page 3",
+   "mode": "hybrid",
+   "status": 200,
+   "ms": 133.4765999999945,
+   "total": 76,
+   "mode_used": "hybrid"
+  },
+  {
+   "name": "hybrid | pagination page 3",
+   "mode": "hybrid",
+   "status": 200,
+   "ms": 130.5750999999873,
+   "total": 76,
+   "mode_used": "hybrid"
+  },
+  {
+   "name": "hybrid | pagination page 3",
+   "mode": "hybrid",
+   "status": 200,
+   "ms": 138.3750000022701,
+   "total": 76,
+   "mode_used": "hybrid"
+  },
+  {
+   "name": "hybrid | pagination page 3",
+   "mode": "hybrid",
+   "status": 200,
+   "ms": 142.6911000016844,
+   "total": 76,
+   "mode_used": "hybrid"
+  },
+  {
+   "name": "hybrid | pagination page 3",
+   "mode": "hybrid",
+   "status": 200,
+   "ms": 144.84649999940302,
+   "total": 76,
+   "mode_used": "hybrid"
+  },
+  {
+   "name": "hybrid | pagination page 3",
+   "mode": "hybrid",
+   "status": 200,
+   "ms": 140.80120000289753,
+   "total": 76,
+   "mode_used": "hybrid"
+  },
+  {
+   "name": "hybrid | pagination page 3",
+   "mode": "hybrid",
+   "status": 200,
+   "ms": 141.37480000135838,
+   "total": 76,
+   "mode_used": "hybrid"
+  },
+  {
+   "name": "hybrid | pagination page 3",
+   "mode": "hybrid",
+   "status": 200,
+   "ms": 129.15240000074846,
+   "total": 76,
+   "mode_used": "hybrid"
+  },
+  {
+   "name": "hybrid | browse (no text)",
+   "mode": "hybrid",
+   "status": 200,
+   "ms": 18.583200002467493,
+   "total": 90,
+   "mode_used": "filters"
+  },
+  {
+   "name": "hybrid | browse (no text)",
+   "mode": "hybrid",
+   "status": 200,
+   "ms": 19.304000001284294,
+   "total": 90,
+   "mode_used": "filters"
+  },
+  {
+   "name": "hybrid | browse (no text)",
+   "mode": "hybrid",
+   "status": 200,
+   "ms": 19.28119999865885,
+   "total": 90,
+   "mode_used": "filters"
+  },
+  {
+   "name": "hybrid | browse (no text)",
+   "mode": "hybrid",
+   "status": 200,
+   "ms": 8.377599999221275,
+   "total": 90,
+   "mode_used": "filters"
+  },
+  {
+   "name": "hybrid | browse (no text)",
+   "mode": "hybrid",
+   "status": 200,
+   "ms": 18.77529999910621,
+   "total": 90,
+   "mode_used": "filters"
+  },
+  {
+   "name": "hybrid | browse (no text)",
+   "mode": "hybrid",
+   "status": 200,
+   "ms": 18.164900000556372,
+   "total": 90,
+   "mode_used": "filters"
+  },
+  {
+   "name": "hybrid | browse (no text)",
+   "mode": "hybrid",
+   "status": 200,
+   "ms": 19.202100000256905,
+   "total": 90,
+   "mode_used": "filters"
+  },
+  {
+   "name": "hybrid | browse (no text)",
+   "mode": "hybrid",
+   "status": 200,
+   "ms": 19.243999999162043,
+   "total": 90,
+   "mode_used": "filters"
+  },
+  {
+   "name": "hybrid | browse (no text)",
+   "mode": "hybrid",
+   "status": 200,
+   "ms": 18.35660000142525,
+   "total": 90,
+   "mode_used": "filters"
+  },
+  {
+   "name": "hybrid | browse (no text)",
+   "mode": "hybrid",
+   "status": 200,
+   "ms": 18.14820000072359,
+   "total": 90,
+   "mode_used": "filters"
+  }
+ ],
+ "summary": {
+  "keyword | simple word": {
+   "latency_ms": {
+    "n": 10,
+    "min": 18.7,
+    "p50": 31.9,
+    "mean": 32.4,
+    "p95": 52.3,
+    "max": 52.3
+   },
+   "requests": 10,
+   "errors": 0,
+   "statuses": [
+    200
+   ]
+  },
+  "keyword | publication identifier": {
+   "latency_ms": {
+    "n": 10,
+    "min": 35.4,
+    "p50": 37.0,
+    "mean": 37.1,
+    "p95": 39.4,
+    "max": 39.4
+   },
+   "requests": 10,
+   "errors": 0,
+   "statuses": [
+    200
+   ]
+  },
+  "keyword | control identifier": {
+   "latency_ms": {
+    "n": 10,
+    "min": 22.7,
+    "p50": 26.7,
+    "mean": 29.8,
+    "p95": 40.6,
+    "max": 40.6
+   },
+   "requests": 10,
+   "errors": 0,
+   "statuses": [
+    200
+   ]
+  },
+  "keyword | natural language": {
+   "latency_ms": {
+    "n": 10,
+    "min": 38.5,
+    "p50": 39.6,
+    "mean": 40.2,
+    "p95": 42.8,
+    "max": 42.8
+   },
+   "requests": 10,
+   "errors": 0,
+   "statuses": [
+    200
+   ]
+  },
+  "keyword | filters + sort": {
+   "latency_ms": {
+    "n": 10,
+    "min": 25.2,
+    "p50": 35.4,
+    "mean": 35.0,
+    "p95": 39.4,
+    "max": 39.4
+   },
+   "requests": 10,
+   "errors": 0,
+   "statuses": [
+    200
+   ]
+  },
+  "keyword | pagination page 3": {
+   "latency_ms": {
+    "n": 10,
+    "min": 57.5,
+    "p50": 68.1,
+    "mean": 67.7,
+    "p95": 71.9,
+    "max": 71.9
+   },
+   "requests": 10,
+   "errors": 0,
+   "statuses": [
+    200
+   ]
+  },
+  "keyword | browse (no text)": {
+   "latency_ms": {
+    "n": 10,
+    "min": 8.2,
+    "p50": 18.2,
+    "mean": 16.4,
+    "p95": 26.5,
+    "max": 26.5
+   },
+   "requests": 10,
+   "errors": 0,
+   "statuses": [
+    200
+   ]
+  },
+  "semantic | simple word": {
+   "latency_ms": {
+    "n": 10,
+    "min": 75.5,
+    "p50": 87.4,
+    "mean": 94.9,
+    "p95": 176.2,
+    "max": 176.2
+   },
+   "requests": 10,
+   "errors": 0,
+   "statuses": [
+    200
+   ]
+  },
+  "semantic | publication identifier": {
+   "latency_ms": {
+    "n": 10,
+    "min": 76.2,
+    "p50": 86.4,
+    "mean": 85.7,
+    "p95": 88.4,
+    "max": 88.4
+   },
+   "requests": 10,
+   "errors": 0,
+   "statuses": [
+    200
+   ]
+  },
+  "semantic | control identifier": {
+   "latency_ms": {
+    "n": 10,
+    "min": 76.9,
+    "p50": 88.0,
+    "mean": 86.1,
+    "p95": 92.6,
+    "max": 92.6
+   },
+   "requests": 10,
+   "errors": 0,
+   "statuses": [
+    200
+   ]
+  },
+  "semantic | natural language": {
+   "latency_ms": {
+    "n": 10,
+    "min": 74.3,
+    "p50": 86.4,
+    "mean": 85.0,
+    "p95": 90.6,
+    "max": 90.6
+   },
+   "requests": 10,
+   "errors": 0,
+   "statuses": [
+    200
+   ]
+  },
+  "semantic | filters + sort": {
+   "latency_ms": {
+    "n": 10,
+    "min": 76.0,
+    "p50": 87.3,
+    "mean": 86.1,
+    "p95": 90.5,
+    "max": 90.5
+   },
+   "requests": 10,
+   "errors": 0,
+   "statuses": [
+    200
+   ]
+  },
+  "semantic | pagination page 3": {
+   "latency_ms": {
+    "n": 10,
+    "min": 75.5,
+    "p50": 86.7,
+    "mean": 85.0,
+    "p95": 94.5,
+    "max": 94.5
+   },
+   "requests": 10,
+   "errors": 0,
+   "statuses": [
+    200
+   ]
+  },
+  "semantic | browse (no text)": {
+   "latency_ms": {
+    "n": 10,
+    "min": 7.7,
+    "p50": 17.6,
+    "mean": 14.4,
+    "p95": 19.4,
+    "max": 19.4
+   },
+   "requests": 10,
+   "errors": 0,
+   "statuses": [
+    200
+   ]
+  },
+  "hybrid | simple word": {
+   "latency_ms": {
+    "n": 10,
+    "min": 77.5,
+    "p50": 90.0,
+    "mean": 88.1,
+    "p95": 92.1,
+    "max": 92.1
+   },
+   "requests": 10,
+   "errors": 0,
+   "statuses": [
+    200
+   ]
+  },
+  "hybrid | publication identifier": {
+   "latency_ms": {
+    "n": 10,
+    "min": 83.6,
+    "p50": 93.1,
+    "mean": 91.7,
+    "p95": 98.4,
+    "max": 98.4
+   },
+   "requests": 10,
+   "errors": 0,
+   "statuses": [
+    200
+   ]
+  },
+  "hybrid | control identifier": {
+   "latency_ms": {
+    "n": 10,
+    "min": 80.4,
+    "p50": 91.7,
+    "mean": 89.9,
+    "p95": 96.5,
+    "max": 96.5
+   },
+   "requests": 10,
+   "errors": 0,
+   "statuses": [
+    200
+   ]
+  },
+  "hybrid | natural language": {
+   "latency_ms": {
+    "n": 10,
+    "min": 87.8,
+    "p50": 100.4,
+    "mean": 99.2,
+    "p95": 109.1,
+    "max": 109.1
+   },
+   "requests": 10,
+   "errors": 0,
+   "statuses": [
+    200
+   ]
+  },
+  "hybrid | filters + sort": {
+   "latency_ms": {
+    "n": 10,
+    "min": 84.4,
+    "p50": 95.6,
+    "mean": 93.5,
+    "p95": 102.0,
+    "max": 102.0
+   },
+   "requests": 10,
+   "errors": 0,
+   "statuses": [
+    200
+   ]
+  },
+  "hybrid | pagination page 3": {
+   "latency_ms": {
+    "n": 10,
+    "min": 129.2,
+    "p50": 139.7,
+    "mean": 138.9,
+    "p95": 147.7,
+    "max": 147.7
+   },
+   "requests": 10,
+   "errors": 0,
+   "statuses": [
+    200
+   ]
+  },
+  "hybrid | browse (no text)": {
+   "latency_ms": {
+    "n": 10,
+    "min": 8.4,
+    "p50": 18.6,
+    "mean": 17.7,
+    "p95": 19.3,
+    "max": 19.3
+   },
+   "requests": 10,
+   "errors": 0,
+   "statuses": [
+    200
+   ]
+  }
+ },
+ "by_mode": {
+  "keyword": {
+   "latency_ms": {
+    "n": 70,
+    "min": 8.2,
+    "p50": 36.0,
+    "mean": 37.0,
+    "p95": 68.8,
+    "max": 71.9
+   },
+   "requests": 70,
+   "errors": 0,
+   "statuses": [
+    200
+   ]
+  },
+  "semantic": {
+   "latency_ms": {
+    "n": 70,
+    "min": 7.7,
+    "p50": 86.7,
+    "mean": 76.7,
+    "p95": 92.6,
+    "max": 176.2
+   },
+   "requests": 70,
+   "errors": 0,
+   "statuses": [
+    200
+   ]
+  },
+  "hybrid": {
+   "latency_ms": {
+    "n": 70,
+    "min": 8.4,
+    "p50": 92.6,
+    "mean": 88.4,
+    "p95": 141.4,
+    "max": 147.7
+   },
+   "requests": 70,
+   "errors": 0,
+   "statuses": [
+    200
+   ]
+  }
+ }
+}

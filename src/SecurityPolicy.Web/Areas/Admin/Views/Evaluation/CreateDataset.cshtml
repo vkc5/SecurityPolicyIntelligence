@@ -14,7 +14,11 @@
 <section class="card">
     <div class="card-body">
         <form method="post" asp-action="CreateDataset" class="form-grid" data-loading novalidate>
-            <div asp-validation-summary="All" class="validation-summary-errors" role="alert"></div>
+            @* "All" renders a hidden <li style="display:none"> on a valid page, which the CSP blocks: render it only with errors. *@
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div asp-validation-summary="All" class="validation-summary-errors" role="alert"></div>
+            }
             <input type="hidden" name="DerivedFromId" value="@f.DerivedFromId" />
             <div class="filter-grid">
                 <div class="form-field">

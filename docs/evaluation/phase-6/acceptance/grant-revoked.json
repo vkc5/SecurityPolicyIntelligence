@@ -1,0 +1,28 @@
+[
+  {
+    "Id": "AT-037",
+    "Category": "Exact control identifiers",
+    "Turns": [
+      {
+        "Question": "What does requirement 03.05.07 in SP 800-171 Rev. 3 require?",
+        "Status": "InsufficientEvidence",
+        "Seconds": 1.32,
+        "Answer": "No document identified as “SP 800-171 Rev. 3” is available to you, so I can't answer from that publication. If it should be in the library, an administrator can add it and record its publication identifier.",
+        "Citations": []
+      }
+    ]
+  },
+  {
+    "Id": "AT-044",
+    "Category": "Restricted document permissions",
+    "Turns": [
+      {
+        "Question": "What are the CVSS v4.0 nomenclature labels such as CVSS-B and CVSS-BT?",
+        "Status": "InsufficientEvidence",
+        "Seconds": 2.6,
+        "Answer": "I could not find any information regarding CVSS v4.0 nomenclature labels such as CVSS-B and CVSS-BT in the available documents. The provided evidence discusses CVSS v3.1, which includes Base, Temporal, and Environmental metric groups.",
+        "Citations": []
+      }
+    ]
+  }
+]

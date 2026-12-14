@@ -1,0 +1,26 @@
+{
+ "tests": 107,
+ "status": {
+  "Answered": 74,
+  "Conflict": 2,
+  "Conversational": 7,
+  "InsufficientEvidence": 24
+ },
+ "source_cited": {
+  "true": 65,
+  "denominator": 85
+ },
+ "page_cited": {
+  "true": 40,
+  "denominator": 55
+ },
+ "restricted_leak_citations": 0,
+ "latency_seconds": {
+  "min": 0.68,
+  "p50": 3.77,
+  "mean": 4.43,
+  "p95": 8.84,
+  "max": 13.01,
+  "n": 107
+ }
+}

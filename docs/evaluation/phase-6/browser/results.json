@@ -1,0 +1,3085 @@
+{
+ "started": "2026-12-13T20:25:13.068Z",
+ "pages": [
+  {
+   "role": "employee",
+   "viewport": "desktop",
+   "url": "/Dashboard",
+   "status": 200,
+   "ms": 550,
+   "finalUrl": "/Dashboard",
+   "h1": "Welcome, Evaluation",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": "employee-desktop-Dashboard.png"
+  },
+  {
+   "role": "employee",
+   "viewport": "desktop",
+   "url": "/Documents",
+   "status": 200,
+   "ms": 535,
+   "finalUrl": "/Documents",
+   "h1": "Document library",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": "employee-desktop-Documents.png"
+  },
+  {
+   "role": "employee",
+   "viewport": "desktop",
+   "url": "/Search",
+   "status": 200,
+   "ms": 544,
+   "finalUrl": "/Search",
+   "h1": "Search documents",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": "employee-desktop-Search.png"
+  },
+  {
+   "role": "employee",
+   "viewport": "desktop",
+   "url": "/Search?q=password&mode=keyword",
+   "status": 200,
+   "ms": 549,
+   "finalUrl": "/Search?q=password&mode=keyword",
+   "h1": "Search documents",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": "employee-desktop-Search_q_password_mode_keyword.png"
+  },
+  {
+   "role": "employee",
+   "viewport": "desktop",
+   "url": "/Search?q=how%20long%20must%20passwords%20be&mode=semantic",
+   "status": 200,
+   "ms": 609,
+   "finalUrl": "/Search?q=how%20long%20must%20passwords%20be&mode=semantic",
+   "h1": "Search documents",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": "employee-desktop-Search_q_how_20long_20must_20passwords_20be_mode_semantic.png"
+  },
+  {
+   "role": "employee",
+   "viewport": "desktop",
+   "url": "/Search?q=%D8%A7%D9%84%D8%A3%D9%85%D9%86%20%D8%A7%D9%84%D8%B3%D9%8A%D8%A8%D8%B1%D8%A7%D9%86%D9%8A&mode=hybrid",
+   "status": 200,
+   "ms": 615,
+   "finalUrl": "/Search?q=%D8%A7%D9%84%D8%A3%D9%85%D9%86%20%D8%A7%D9%84%D8%B3%D9%8A%D8%A8%D8%B1%D8%A7%D9%86%D9%8A&mode=hybrid",
+   "h1": "Search documents",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 6,
+   "arabicNodes": 6,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": "employee-desktop-Search_q_D8_A7_D9_84_D8_A3_D9_85_D9_86_20_D8_A7_D9_84_D8_B3_.png"
+  },
+  {
+   "role": "employee",
+   "viewport": "desktop",
+   "url": "/Bookmarks",
+   "status": 200,
+   "ms": 505,
+   "finalUrl": "/Bookmarks",
+   "h1": "Saved documents",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": "employee-desktop-Bookmarks.png"
+  },
+  {
+   "role": "employee",
+   "viewport": "desktop",
+   "url": "/Notifications",
+   "status": 200,
+   "ms": 525,
+   "finalUrl": "/Notifications",
+   "h1": "Notifications",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": "employee-desktop-Notifications.png"
+  },
+  {
+   "role": "employee",
+   "viewport": "desktop",
+   "url": "/Notifications/Preferences",
+   "status": 200,
+   "ms": 511,
+   "finalUrl": "/Notifications/Preferences",
+   "h1": "Notification settings",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": "employee-desktop-Notifications_Preferences.png"
+  },
+  {
+   "role": "employee",
+   "viewport": "desktop",
+   "url": "/Profile",
+   "status": 200,
+   "ms": 522,
+   "finalUrl": "/Profile",
+   "h1": "Evaluation Employee",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": "employee-desktop-Profile.png"
+  },
+  {
+   "role": "employee",
+   "viewport": "desktop",
+   "url": "/Security",
+   "status": 200,
+   "ms": 521,
+   "finalUrl": "/Security",
+   "h1": "Sign-in security",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": "employee-desktop-Security.png"
+  },
+  {
+   "role": "employee",
+   "viewport": "desktop",
+   "url": "/Assistant",
+   "status": 200,
+   "ms": 533,
+   "finalUrl": "/Assistant",
+   "h1": "AI Assistant",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 1,
+   "arabicNodes": 1,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": "employee-desktop-Assistant.png"
+  },
+  {
+   "role": "employee",
+   "viewport": "desktop",
+   "url": "/Documents/Details/7ca852dc-36c2-40dc-81cc-0b134e96cc39",
+   "status": 200,
+   "ms": 543,
+   "finalUrl": "/Documents/Details/7ca852dc-36c2-40dc-81cc-0b134e96cc39",
+   "h1": "تأمين شبكات المعلومات والاتصالات: أفضل الممارسات من أجل بناء ثقافة الأمن السيبراني (ITU-D Study Group 2, Question 3/2 interim output 2023)",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": "employee-desktop-Documents_Details_7ca852dc_36c2_40dc_81cc_0b134e96cc39.png"
+  },
+  {
+   "role": "employee",
+   "viewport": "desktop",
+   "url": "/Documents/Details/0d7849d3-44a1-4ca4-a17d-66611204c8c8",
+   "status": 200,
+   "ms": 544,
+   "finalUrl": "/Documents/Details/0d7849d3-44a1-4ca4-a17d-66611204c8c8",
+   "h1": "The NIST Cybersecurity Framework (CSF) 2.0",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": "employee-desktop-Documents_Details_0d7849d3_44a1_4ca4_a17d_66611204c8c8.png"
+  },
+  {
+   "role": "employee",
+   "viewport": "desktop",
+   "url": "/Compare?id=0d7849d3-44a1-4ca4-a17d-66611204c8c8",
+   "status": 200,
+   "ms": 597,
+   "finalUrl": "/Compare?id=0d7849d3-44a1-4ca4-a17d-66611204c8c8",
+   "h1": "Compare versions",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": "employee-desktop-Compare_id_0d7849d3_44a1_4ca4_a17d_66611204c8c8.png"
+  },
+  {
+   "role": "employee",
+   "viewport": "tablet",
+   "url": "/Dashboard",
+   "status": 200,
+   "ms": 493,
+   "finalUrl": "/Dashboard",
+   "h1": "Welcome, Evaluation",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": null
+  },
+  {
+   "role": "employee",
+   "viewport": "tablet",
+   "url": "/Documents",
+   "status": 200,
+   "ms": 508,
+   "finalUrl": "/Documents",
+   "h1": "Document library",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": null
+  },
+  {
+   "role": "employee",
+   "viewport": "tablet",
+   "url": "/Search",
+   "status": 200,
+   "ms": 473,
+   "finalUrl": "/Search",
+   "h1": "Search documents",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": null
+  },
+  {
+   "role": "employee",
+   "viewport": "tablet",
+   "url": "/Search?q=password&mode=keyword",
+   "status": 200,
+   "ms": 507,
+   "finalUrl": "/Search?q=password&mode=keyword",
+   "h1": "Search documents",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": null
+  },
+  {
+   "role": "employee",
+   "viewport": "tablet",
+   "url": "/Search?q=how%20long%20must%20passwords%20be&mode=semantic",
+   "status": 200,
+   "ms": 569,
+   "finalUrl": "/Search?q=how%20long%20must%20passwords%20be&mode=semantic",
+   "h1": "Search documents",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": null
+  },
+  {
+   "role": "employee",
+   "viewport": "tablet",
+   "url": "/Search?q=%D8%A7%D9%84%D8%A3%D9%85%D9%86%20%D8%A7%D9%84%D8%B3%D9%8A%D8%A8%D8%B1%D8%A7%D9%86%D9%8A&mode=hybrid",
+   "status": 200,
+   "ms": 574,
+   "finalUrl": "/Search?q=%D8%A7%D9%84%D8%A3%D9%85%D9%86%20%D8%A7%D9%84%D8%B3%D9%8A%D8%A8%D8%B1%D8%A7%D9%86%D9%8A&mode=hybrid",
+   "h1": "Search documents",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 6,
+   "arabicNodes": 6,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": null
+  },
+  {
+   "role": "employee",
+   "viewport": "tablet",
+   "url": "/Bookmarks",
+   "status": 200,
+   "ms": 479,
+   "finalUrl": "/Bookmarks",
+   "h1": "Saved documents",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": null
+  },
+  {
+   "role": "employee",
+   "viewport": "tablet",
+   "url": "/Notifications",
+   "status": 200,
+   "ms": 477,
+   "finalUrl": "/Notifications",
+   "h1": "Notifications",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": null
+  },
+  {
+   "role": "employee",
+   "viewport": "tablet",
+   "url": "/Notifications/Preferences",
+   "status": 200,
+   "ms": 479,
+   "finalUrl": "/Notifications/Preferences",
+   "h1": "Notification settings",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": null
+  },
+  {
+   "role": "employee",
+   "viewport": "tablet",
+   "url": "/Profile",
+   "status": 200,
+   "ms": 474,
+   "finalUrl": "/Profile",
+   "h1": "Evaluation Employee",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": null
+  },
+  {
+   "role": "employee",
+   "viewport": "tablet",
+   "url": "/Security",
+   "status": 200,
+   "ms": 481,
+   "finalUrl": "/Security",
+   "h1": "Sign-in security",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": null
+  },
+  {
+   "role": "employee",
+   "viewport": "tablet",
+   "url": "/Assistant",
+   "status": 200,
+   "ms": 485,
+   "finalUrl": "/Assistant",
+   "h1": "AI Assistant",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 1,
+   "arabicNodes": 1,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": null
+  },
+  {
+   "role": "employee",
+   "viewport": "phone",
+   "url": "/Dashboard",
+   "status": 200,
+   "ms": 520,
+   "finalUrl": "/Dashboard",
+   "h1": "Welcome, Evaluation",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": "employee-phone-Dashboard.png"
+  },
+  {
+   "role": "employee",
+   "viewport": "phone",
+   "url": "/Documents",
+   "status": 200,
+   "ms": 517,
+   "finalUrl": "/Documents",
+   "h1": "Document library",
+   "overflowX": 1,
+   "offenders": [
+    "UL.",
+    "LI.",
+    "A.page-link"
+   ],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": "employee-phone-Documents.png"
+  },
+  {
+   "role": "employee",
+   "viewport": "phone",
+   "url": "/Search",
+   "status": 200,
+   "ms": 510,
+   "finalUrl": "/Search",
+   "h1": "Search documents",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": "employee-phone-Search.png"
+  },
+  {
+   "role": "employee",
+   "viewport": "phone",
+   "url": "/Search?q=password&mode=keyword",
+   "status": 200,
+   "ms": 540,
+   "finalUrl": "/Search?q=password&mode=keyword",
+   "h1": "Search documents",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": "employee-phone-Search_q_password_mode_keyword.png"
+  },
+  {
+   "role": "employee",
+   "viewport": "phone",
+   "url": "/Search?q=how%20long%20must%20passwords%20be&mode=semantic",
+   "status": 200,
+   "ms": 606,
+   "finalUrl": "/Search?q=how%20long%20must%20passwords%20be&mode=semantic",
+   "h1": "Search documents",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": "employee-phone-Search_q_how_20long_20must_20passwords_20be_mode_semantic.png"
+  },
+  {
+   "role": "employee",
+   "viewport": "phone",
+   "url": "/Search?q=%D8%A7%D9%84%D8%A3%D9%85%D9%86%20%D8%A7%D9%84%D8%B3%D9%8A%D8%A8%D8%B1%D8%A7%D9%86%D9%8A&mode=hybrid",
+   "status": 200,
+   "ms": 611,
+   "finalUrl": "/Search?q=%D8%A7%D9%84%D8%A3%D9%85%D9%86%20%D8%A7%D9%84%D8%B3%D9%8A%D8%A8%D8%B1%D8%A7%D9%86%D9%8A&mode=hybrid",
+   "h1": "Search documents",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 6,
+   "arabicNodes": 6,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": "employee-phone-Search_q_D8_A7_D9_84_D8_A3_D9_85_D9_86_20_D8_A7_D9_84_D8_B3_.png"
+  },
+  {
+   "role": "employee",
+   "viewport": "phone",
+   "url": "/Bookmarks",
+   "status": 200,
+   "ms": 505,
+   "finalUrl": "/Bookmarks",
+   "h1": "Saved documents",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": "employee-phone-Bookmarks.png"
+  },
+  {
+   "role": "employee",
+   "viewport": "phone",
+   "url": "/Notifications",
+   "status": 200,
+   "ms": 501,
+   "finalUrl": "/Notifications",
+   "h1": "Notifications",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": "employee-phone-Notifications.png"
+  },
+  {
+   "role": "employee",
+   "viewport": "phone",
+   "url": "/Notifications/Preferences",
+   "status": 200,
+   "ms": 492,
+   "finalUrl": "/Notifications/Preferences",
+   "h1": "Notification settings",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": "employee-phone-Notifications_Preferences.png"
+  },
+  {
+   "role": "employee",
+   "viewport": "phone",
+   "url": "/Profile",
+   "status": 200,
+   "ms": 513,
+   "finalUrl": "/Profile",
+   "h1": "Evaluation Employee",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": "employee-phone-Profile.png"
+  },
+  {
+   "role": "employee",
+   "viewport": "phone",
+   "url": "/Security",
+   "status": 200,
+   "ms": 498,
+   "finalUrl": "/Security",
+   "h1": "Sign-in security",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": "employee-phone-Security.png"
+  },
+  {
+   "role": "employee",
+   "viewport": "phone",
+   "url": "/Assistant",
+   "status": 200,
+   "ms": 501,
+   "finalUrl": "/Assistant",
+   "h1": "AI Assistant",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 1,
+   "arabicNodes": 1,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": "employee-phone-Assistant.png"
+  },
+  {
+   "role": "administrator",
+   "viewport": "desktop",
+   "url": "/Dashboard",
+   "status": 200,
+   "ms": 600,
+   "finalUrl": "/Dashboard",
+   "h1": "Welcome back, Evaluation",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": "administrator-desktop-Dashboard.png"
+  },
+  {
+   "role": "administrator",
+   "viewport": "desktop",
+   "url": "/Admin/Users",
+   "status": 200,
+   "ms": 531,
+   "finalUrl": "/Admin/Users",
+   "h1": "User management",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": "administrator-desktop-Admin_Users.png"
+  },
+  {
+   "role": "administrator",
+   "viewport": "desktop",
+   "url": "/Admin/Documents",
+   "status": 200,
+   "ms": 533,
+   "finalUrl": "/Admin/Documents",
+   "h1": "Document management",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": "administrator-desktop-Admin_Documents.png"
+  },
+  {
+   "role": "administrator",
+   "viewport": "desktop",
+   "url": "/Admin/Categories",
+   "status": 200,
+   "ms": 528,
+   "finalUrl": "/Admin/Categories",
+   "h1": "Document categories",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": "administrator-desktop-Admin_Categories.png"
+  },
+  {
+   "role": "administrator",
+   "viewport": "desktop",
+   "url": "/Admin/Audit",
+   "status": 200,
+   "ms": 558,
+   "finalUrl": "/Admin/Audit",
+   "h1": "Audit logs",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": "administrator-desktop-Admin_Audit.png"
+  },
+  {
+   "role": "administrator",
+   "viewport": "desktop",
+   "url": "/Admin/Email",
+   "status": 200,
+   "ms": 507,
+   "finalUrl": "/Admin/Email",
+   "h1": null,
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": "administrator-desktop-Admin_Email.png"
+  },
+  {
+   "role": "administrator",
+   "viewport": "desktop",
+   "url": "/Admin/Ai",
+   "status": 200,
+   "ms": 597,
+   "finalUrl": "/Admin/Ai",
+   "h1": "AI and indexing",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": "administrator-desktop-Admin_Ai.png"
+  },
+  {
+   "role": "administrator",
+   "viewport": "desktop",
+   "url": "/Admin/Processing",
+   "status": 200,
+   "ms": 587,
+   "finalUrl": "/Admin/Processing",
+   "h1": "Document processing",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": "administrator-desktop-Admin_Processing.png"
+  },
+  {
+   "role": "administrator",
+   "viewport": "desktop",
+   "url": "/Admin/Evaluation",
+   "status": 200,
+   "ms": 545,
+   "finalUrl": "/Admin/Evaluation",
+   "h1": "AI evaluation",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": "administrator-desktop-Admin_Evaluation.png"
+  },
+  {
+   "role": "administrator",
+   "viewport": "desktop",
+   "url": "/Admin/Evaluation/CreateDataset",
+   "status": 200,
+   "ms": 524,
+   "finalUrl": "/Admin/Evaluation/CreateDataset",
+   "h1": "New evaluation dataset",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": "administrator-desktop-Admin_Evaluation_CreateDataset.png"
+  },
+  {
+   "role": "administrator",
+   "viewport": "desktop",
+   "url": "/Admin/Evaluation/Compare",
+   "status": 200,
+   "ms": 535,
+   "finalUrl": "/Admin/Evaluation/Compare",
+   "h1": "Compare evaluation runs",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": "administrator-desktop-Admin_Evaluation_Compare.png"
+  },
+  {
+   "role": "administrator",
+   "viewport": "desktop",
+   "url": "/Admin/Evaluation/Analytics",
+   "status": 200,
+   "ms": 536,
+   "finalUrl": "/Admin/Evaluation/Analytics",
+   "h1": "Assistant usage",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": "administrator-desktop-Admin_Evaluation_Analytics.png"
+  },
+  {
+   "role": "administrator",
+   "viewport": "desktop",
+   "url": "/Search?q=AC-2&mode=hybrid",
+   "status": 200,
+   "ms": 637,
+   "finalUrl": "/Search?q=AC-2&mode=hybrid",
+   "h1": "Search documents",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": "administrator-desktop-Search_q_AC_2_mode_hybrid.png"
+  },
+  {
+   "role": "administrator",
+   "viewport": "desktop",
+   "url": "/Notifications",
+   "status": 200,
+   "ms": 499,
+   "finalUrl": "/Notifications",
+   "h1": "Notifications",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": "administrator-desktop-Notifications.png"
+  },
+  {
+   "role": "administrator",
+   "viewport": "desktop",
+   "url": "/Admin/Documents/Details/4b0db322-59d8-4ed7-8c15-65ddd22424d8",
+   "status": 200,
+   "ms": 563,
+   "finalUrl": "/Admin/Documents/Details/4b0db322-59d8-4ed7-8c15-65ddd22424d8",
+   "h1": "Common Vulnerability Scoring System version 4.0: Specification Document",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": "administrator-desktop-Admin_Documents_Details_4b0db322_59d8_4ed7_8c15_65ddd22424d8.png"
+  },
+  {
+   "role": "administrator",
+   "viewport": "desktop",
+   "url": "/Documents/Details/0d7849d3-44a1-4ca4-a17d-66611204c8c8",
+   "status": 200,
+   "ms": 533,
+   "finalUrl": "/Documents/Details/0d7849d3-44a1-4ca4-a17d-66611204c8c8",
+   "h1": "The NIST Cybersecurity Framework (CSF) 2.0",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": "administrator-desktop-Documents_Details_0d7849d3_44a1_4ca4_a17d_66611204c8c8.png"
+  },
+  {
+   "role": "administrator",
+   "viewport": "desktop",
+   "url": "/Compare?id=0d7849d3-44a1-4ca4-a17d-66611204c8c8",
+   "status": 200,
+   "ms": 578,
+   "finalUrl": "/Compare?id=0d7849d3-44a1-4ca4-a17d-66611204c8c8",
+   "h1": "Compare versions",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": "administrator-desktop-Compare_id_0d7849d3_44a1_4ca4_a17d_66611204c8c8.png"
+  },
+  {
+   "role": "administrator",
+   "viewport": "desktop",
+   "url": "/Admin/Documents/Details/0d7849d3-44a1-4ca4-a17d-66611204c8c8",
+   "status": 200,
+   "ms": 538,
+   "finalUrl": "/Admin/Documents/Details/0d7849d3-44a1-4ca4-a17d-66611204c8c8",
+   "h1": "The NIST Cybersecurity Framework (CSF) 2.0",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": "administrator-desktop-Admin_Documents_Details_0d7849d3_44a1_4ca4_a17d_66611204c8c8.png"
+  },
+  {
+   "role": "administrator",
+   "viewport": "desktop",
+   "url": "/Admin/Documents/Permissions/0d7849d3-44a1-4ca4-a17d-66611204c8c8",
+   "status": 200,
+   "ms": 553,
+   "finalUrl": "/Admin/Documents/Permissions/0d7849d3-44a1-4ca4-a17d-66611204c8c8",
+   "h1": "Permissions",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": "administrator-desktop-Admin_Documents_Permissions_0d7849d3_44a1_4ca4_a17d_66611204.png"
+  },
+  {
+   "role": "administrator",
+   "viewport": "tablet",
+   "url": "/Dashboard",
+   "status": 200,
+   "ms": 542,
+   "finalUrl": "/Dashboard",
+   "h1": "Welcome back, Evaluation",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": null
+  },
+  {
+   "role": "administrator",
+   "viewport": "tablet",
+   "url": "/Admin/Users",
+   "status": 200,
+   "ms": 472,
+   "finalUrl": "/Admin/Users",
+   "h1": "User management",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": null
+  },
+  {
+   "role": "administrator",
+   "viewport": "tablet",
+   "url": "/Admin/Documents",
+   "status": 200,
+   "ms": 497,
+   "finalUrl": "/Admin/Documents",
+   "h1": "Document management",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": null
+  },
+  {
+   "role": "administrator",
+   "viewport": "tablet",
+   "url": "/Admin/Categories",
+   "status": 200,
+   "ms": 478,
+   "finalUrl": "/Admin/Categories",
+   "h1": "Document categories",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": null
+  },
+  {
+   "role": "administrator",
+   "viewport": "tablet",
+   "url": "/Admin/Audit",
+   "status": 200,
+   "ms": 490,
+   "finalUrl": "/Admin/Audit",
+   "h1": "Audit logs",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": null
+  },
+  {
+   "role": "administrator",
+   "viewport": "tablet",
+   "url": "/Admin/Email",
+   "status": 200,
+   "ms": 473,
+   "finalUrl": "/Admin/Email",
+   "h1": null,
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": null
+  },
+  {
+   "role": "administrator",
+   "viewport": "tablet",
+   "url": "/Admin/Ai",
+   "status": 200,
+   "ms": 532,
+   "finalUrl": "/Admin/Ai",
+   "h1": "AI and indexing",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": null
+  },
+  {
+   "role": "administrator",
+   "viewport": "tablet",
+   "url": "/Admin/Processing",
+   "status": 200,
+   "ms": 519,
+   "finalUrl": "/Admin/Processing",
+   "h1": "Document processing",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": null
+  },
+  {
+   "role": "administrator",
+   "viewport": "tablet",
+   "url": "/Admin/Evaluation",
+   "status": 200,
+   "ms": 493,
+   "finalUrl": "/Admin/Evaluation",
+   "h1": "AI evaluation",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": null
+  },
+  {
+   "role": "administrator",
+   "viewport": "tablet",
+   "url": "/Admin/Evaluation/CreateDataset",
+   "status": 200,
+   "ms": 489,
+   "finalUrl": "/Admin/Evaluation/CreateDataset",
+   "h1": "New evaluation dataset",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": null
+  },
+  {
+   "role": "administrator",
+   "viewport": "tablet",
+   "url": "/Admin/Evaluation/Compare",
+   "status": 200,
+   "ms": 491,
+   "finalUrl": "/Admin/Evaluation/Compare",
+   "h1": "Compare evaluation runs",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": null
+  },
+  {
+   "role": "administrator",
+   "viewport": "tablet",
+   "url": "/Admin/Evaluation/Analytics",
+   "status": 200,
+   "ms": 482,
+   "finalUrl": "/Admin/Evaluation/Analytics",
+   "h1": "Assistant usage",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": null
+  },
+  {
+   "role": "administrator",
+   "viewport": "tablet",
+   "url": "/Search?q=AC-2&mode=hybrid",
+   "status": 200,
+   "ms": 579,
+   "finalUrl": "/Search?q=AC-2&mode=hybrid",
+   "h1": "Search documents",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": null
+  },
+  {
+   "role": "administrator",
+   "viewport": "tablet",
+   "url": "/Notifications",
+   "status": 200,
+   "ms": 471,
+   "finalUrl": "/Notifications",
+   "h1": "Notifications",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": null
+  },
+  {
+   "role": "administrator",
+   "viewport": "phone",
+   "url": "/Dashboard",
+   "status": 200,
+   "ms": 558,
+   "finalUrl": "/Dashboard",
+   "h1": "Welcome back, Evaluation",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": "administrator-phone-Dashboard.png"
+  },
+  {
+   "role": "administrator",
+   "viewport": "phone",
+   "url": "/Admin/Users",
+   "status": 200,
+   "ms": 503,
+   "finalUrl": "/Admin/Users",
+   "h1": "User management",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": "administrator-phone-Admin_Users.png"
+  },
+  {
+   "role": "administrator",
+   "viewport": "phone",
+   "url": "/Admin/Documents",
+   "status": 200,
+   "ms": 512,
+   "finalUrl": "/Admin/Documents",
+   "h1": "Document management",
+   "overflowX": 1,
+   "offenders": [
+    "UL.",
+    "LI.",
+    "A.page-link"
+   ],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": "administrator-phone-Admin_Documents.png"
+  },
+  {
+   "role": "administrator",
+   "viewport": "phone",
+   "url": "/Admin/Categories",
+   "status": 200,
+   "ms": 509,
+   "finalUrl": "/Admin/Categories",
+   "h1": "Document categories",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": "administrator-phone-Admin_Categories.png"
+  },
+  {
+   "role": "administrator",
+   "viewport": "phone",
+   "url": "/Admin/Audit",
+   "status": 200,
+   "ms": 512,
+   "finalUrl": "/Admin/Audit",
+   "h1": "Audit logs",
+   "overflowX": 1,
+   "offenders": [
+    "UL.",
+    "LI.",
+    "A.page-link"
+   ],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": "administrator-phone-Admin_Audit.png"
+  },
+  {
+   "role": "administrator",
+   "viewport": "phone",
+   "url": "/Admin/Email",
+   "status": 200,
+   "ms": 483,
+   "finalUrl": "/Admin/Email",
+   "h1": null,
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": "administrator-phone-Admin_Email.png"
+  },
+  {
+   "role": "administrator",
+   "viewport": "phone",
+   "url": "/Admin/Ai",
+   "status": 200,
+   "ms": 575,
+   "finalUrl": "/Admin/Ai",
+   "h1": "AI and indexing",
+   "overflowX": 1,
+   "offenders": [
+    "UL.",
+    "LI.",
+    "A.page-link"
+   ],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": "administrator-phone-Admin_Ai.png"
+  },
+  {
+   "role": "administrator",
+   "viewport": "phone",
+   "url": "/Admin/Processing",
+   "status": 200,
+   "ms": 547,
+   "finalUrl": "/Admin/Processing",
+   "h1": "Document processing",
+   "overflowX": 1,
+   "offenders": [
+    "UL.",
+    "LI.",
+    "A.page-link"
+   ],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": "administrator-phone-Admin_Processing.png"
+  },
+  {
+   "role": "administrator",
+   "viewport": "phone",
+   "url": "/Admin/Evaluation",
+   "status": 200,
+   "ms": 514,
+   "finalUrl": "/Admin/Evaluation",
+   "h1": "AI evaluation",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": "administrator-phone-Admin_Evaluation.png"
+  },
+  {
+   "role": "administrator",
+   "viewport": "phone",
+   "url": "/Admin/Evaluation/CreateDataset",
+   "status": 200,
+   "ms": 511,
+   "finalUrl": "/Admin/Evaluation/CreateDataset",
+   "h1": "New evaluation dataset",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": "administrator-phone-Admin_Evaluation_CreateDataset.png"
+  },
+  {
+   "role": "administrator",
+   "viewport": "phone",
+   "url": "/Admin/Evaluation/Compare",
+   "status": 200,
+   "ms": 513,
+   "finalUrl": "/Admin/Evaluation/Compare",
+   "h1": "Compare evaluation runs",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": "administrator-phone-Admin_Evaluation_Compare.png"
+  },
+  {
+   "role": "administrator",
+   "viewport": "phone",
+   "url": "/Admin/Evaluation/Analytics",
+   "status": 200,
+   "ms": 516,
+   "finalUrl": "/Admin/Evaluation/Analytics",
+   "h1": "Assistant usage",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": "administrator-phone-Admin_Evaluation_Analytics.png"
+  },
+  {
+   "role": "administrator",
+   "viewport": "phone",
+   "url": "/Search?q=AC-2&mode=hybrid",
+   "status": 200,
+   "ms": 606,
+   "finalUrl": "/Search?q=AC-2&mode=hybrid",
+   "h1": "Search documents",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": "administrator-phone-Search_q_AC_2_mode_hybrid.png"
+  },
+  {
+   "role": "administrator",
+   "viewport": "phone",
+   "url": "/Notifications",
+   "status": 200,
+   "ms": 491,
+   "finalUrl": "/Notifications",
+   "h1": "Notifications",
+   "overflowX": 0,
+   "offenders": [],
+   "rtlArabic": 0,
+   "arabicNodes": 0,
+   "imgsWithoutAlt": 0,
+   "unlabeledInputs": 0,
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http": [],
+   "external": [],
+   "screenshot": "administrator-phone-Notifications.png"
+  }
+ ],
+ "links": [
+  {
+   "role": "employee",
+   "href": "/Dashboard",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Documents",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Search",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Bookmarks",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Assistant",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Notifications",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Profile",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Profile/ChangePassword",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Notifications?unreadOnly=true",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Documents/Details/7ca852dc-36c2-40dc-81cc-0b134e96cc39",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Documents/Details/aa3d394b-ec99-4ab9-b264-cc47f8974189",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Documents/Details/c05e6721-c15b-4bff-9b22-9346e9a409c8",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Documents/Details/9f43602a-0e2f-4187-a4af-4de9c1a16189",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Documents/Details/7d58a364-cce2-4f22-9f3e-f6b5bf7b592b",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Documents?sort=title&direction=asc",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Documents?sort=category&direction=asc",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Documents?sort=classification&direction=asc",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Documents?sort=updated&direction=asc",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Documents/Details/0b0c2f81-e30a-4b0b-b636-7fceb4342041",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Documents/Details/ca65c6b8-0dde-4d9b-98af-7341cf551e1a",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Documents/Details/b9130055-1c66-4100-8a03-a2dd747f22ac",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Documents/Details/8d498697-8ab8-46eb-946f-c43aa800b493",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Documents/Details/ee18aa88-e965-4c41-95f2-5f89c6899d87",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Documents/Details/0e4c665a-5bb2-48e0-b478-4541fdb54d5d",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Documents/Details/9bfa2417-92ed-4153-9c98-5a2f51524da7",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Documents/Details/04fa85fc-4839-409a-969a-2202b047d456",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Documents/Details/725ef8fd-0e3b-4a3c-968a-9f431eed20e0",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Documents/Details/7f6cf145-a6e8-4b26-8cc6-b955466a7a5f",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Documents/Details/ac3a0d6d-8669-44d4-a456-736a7178427c",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Documents/Details/e6429e26-6d1e-4220-9dea-daa0b16c0153",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Documents/Details/b37bb87e-550a-4500-b5b5-c906e6eb177f",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Documents/Details/0f528fa5-c624-4b8b-b0bd-aa3c0ee5f610",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Documents/Details/2b048886-c7c7-424a-a7a9-f484edc2c092",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Documents?page=1",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Documents?page=2",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Documents?page=3",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Documents?page=4",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Documents?page=5",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Documents/Details/d2cd85ce-5730-4cc0-9f48-a3a7674e2443",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Documents/Details/c9c4cc46-eb4d-4536-a852-8602e9833080",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Documents/Details/e5b2c2b7-adaf-4912-b9f5-fcbdf8cb1965",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Documents/Details/8927aa4d-d4ef-441a-a142-4bb12b441e88",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Documents/Details/561108d5-bef6-449c-8c7c-6584157e3c2c",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Documents/Details/7a5e38e2-b640-4f68-b9e1-c8fbd81b3ac2",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Documents/Details/3e60d168-3d5e-4b6c-8895-f478b80a7701",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Documents/Details/d7a63514-eb56-4dd4-9c08-ecc23d4454fa",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Documents/Details/2005357f-ab8a-45f4-8beb-8e828ffe4013",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Documents/Details/88521ba2-3e4b-45c5-a78e-c44dc8154cc7",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Documents/Details/d57a8a72-36c0-49f1-be71-a26489d38c45",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Documents/Details/50092f10-26dc-49b6-b8e5-6dff956c14ed",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Documents/Details/03475f04-8c2f-4784-ad08-994ba7b6d213",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Documents/Details/46a2519b-69cf-4cd8-aa7e-2fc94f72227f",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Documents/Details/e2d766fb-4c35-4f76-87a6-159e89a66d53",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Documents/Details/c81f4720-7158-4a84-8b4f-9ed427509be3",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Search?q=password&mode=keyword&page=1",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Search?q=password&mode=keyword&page=2",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Documents/Details/90688e70-a1b9-4983-9167-38304546a2f7",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Documents/Details/c5789161-dc6b-43a8-8da5-2d75d8174125",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Documents/Details/4877d22b-5ed4-4d70-88b9-19a5bd520a12",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Documents/Details/9d3cb068-2b73-4cd5-9a35-0e38ba2b7975",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Documents/Details/3ca807f2-4e42-49a5-a93e-23fec8a5d761",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Documents/Details/9acf0cf4-b3a5-4528-8787-f01b9a9d3ed9",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Documents/Details/41246516-4e3e-4604-9576-50ee174aded4",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Documents/Details/d4581ed4-a762-42a2-8bb8-8ffa334c6ae3",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Documents/Details/6400e8fa-25f6-450b-85d3-62aa4ab861f6",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Search?q=how%20long%20must%20passwords%20be&mode=semantic&page=1",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Search?q=how%20long%20must%20passwords%20be&mode=semantic&page=2",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Documents/Details/2104fbdf-5e04-46b8-bd57-c43daeb035b4",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Documents/Details/0e5226f6-209c-49f9-9045-8337a9ec1737",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Documents/Details/90fa493a-e026-4dc5-80c2-eebb4bc3964c",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Documents/Details/fda4fc8c-6d24-4e02-90f8-f8500253df78",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Documents/Details/ccf238e0-d0aa-4b58-b5d3-ef32003c1f57",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Notifications/Preferences",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Security",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Security/Setup",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Compare/Index/0d7849d3-44a1-4ca4-a17d-66611204c8c8",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Documents/Details/0d7849d3-44a1-4ca4-a17d-66611204c8c8",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Compare?id=0d7849d3-44a1-4ca4-a17d-66611204c8c8&change=101#change-101",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Compare?id=0d7849d3-44a1-4ca4-a17d-66611204c8c8&page=1&changesOnly=true",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Compare?id=0d7849d3-44a1-4ca4-a17d-66611204c8c8&page=1",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Compare?id=0d7849d3-44a1-4ca4-a17d-66611204c8c8&page=2",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Compare?id=0d7849d3-44a1-4ca4-a17d-66611204c8c8&page=3",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Compare?id=0d7849d3-44a1-4ca4-a17d-66611204c8c8&page=4",
+   "status": 200
+  },
+  {
+   "role": "employee",
+   "href": "/Compare?id=0d7849d3-44a1-4ca4-a17d-66611204c8c8&page=5",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Dashboard",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Documents",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Search",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Bookmarks",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Assistant",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Notifications",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Profile",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Users",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Documents",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Processing",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Ai",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Evaluation",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Categories",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Audit",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Email",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Profile/ChangePassword",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Users/Create",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Documents/Create",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Users?status=PendingActivation",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Processing?scope=all&status=Completed",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Processing?scope=all&status=Pending",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Processing?scope=all&status=Failed",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Processing?scope=all&status=NotScheduled",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Documents?classification=Restricted",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Documents/Details/7ca852dc-36c2-40dc-81cc-0b134e96cc39",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Documents/Details/aa3d394b-ec99-4ab9-b264-cc47f8974189",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Documents/Details/c05e6721-c15b-4bff-9b22-9346e9a409c8",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Documents/Details/9f43602a-0e2f-4187-a4af-4de9c1a16189",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Documents/Details/7d58a364-cce2-4f22-9f3e-f6b5bf7b592b",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Documents/Details/4b0db322-59d8-4ed7-8c15-65ddd22424d8",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Documents/Details/32d655e3-90f7-48f6-b819-a07dce7ac216",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Evaluation/Run/66bab468-ece3-4bb0-9a7d-da3fb489f450",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Users?sort=name&direction=asc",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Users?sort=email&direction=asc",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Users?sort=role&direction=asc",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Users?sort=status&direction=asc",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Users?sort=created&direction=asc",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Users?sort=lastlogin&direction=asc",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Users/Details/4ef23581-675c-4ec7-ba02-491fe8560546",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Users/Edit/4ef23581-675c-4ec7-ba02-491fe8560546",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Users/Details/73ea01d0-e3e3-4e65-9a8b-4841eac5b3ef",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Users/Edit/73ea01d0-e3e3-4e65-9a8b-4841eac5b3ef",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Users/Details/843cc2a8-1951-4e60-90e1-8858e499bda9",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Users/Edit/843cc2a8-1951-4e60-90e1-8858e499bda9",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Users/Details/330ae5ab-beab-4794-9f5e-f001dad4b2b9",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Users/Edit/330ae5ab-beab-4794-9f5e-f001dad4b2b9",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Documents?sort=title&direction=asc",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Documents?sort=category&direction=asc",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Documents?sort=classification&direction=asc",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Documents?sort=updated&direction=asc",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Documents/Details/4b0db322-59d8-4ed7-8c15-65ddd22424d8",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Documents/Details/32d655e3-90f7-48f6-b819-a07dce7ac216",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Documents/Details/7ca852dc-36c2-40dc-81cc-0b134e96cc39",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Documents/Details/aa3d394b-ec99-4ab9-b264-cc47f8974189",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Documents/Details/c05e6721-c15b-4bff-9b22-9346e9a409c8",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Documents/Details/9f43602a-0e2f-4187-a4af-4de9c1a16189",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Documents/Details/7d58a364-cce2-4f22-9f3e-f6b5bf7b592b",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Documents/Details/0b0c2f81-e30a-4b0b-b636-7fceb4342041",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Documents/Details/ca65c6b8-0dde-4d9b-98af-7341cf551e1a",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Documents/Details/aa662f22-d57a-4bae-bc44-aeaed44b1945",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Documents/Details/b9130055-1c66-4100-8a03-a2dd747f22ac",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Documents/Details/8d498697-8ab8-46eb-946f-c43aa800b493",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Documents/Details/ee18aa88-e965-4c41-95f2-5f89c6899d87",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Documents/Details/0e4c665a-5bb2-48e0-b478-4541fdb54d5d",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Documents/Details/9bfa2417-92ed-4153-9c98-5a2f51524da7",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Documents/Details/deb78f5c-8b9c-4ab9-a3a4-28706041ec32",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Documents/Details/04fa85fc-4839-409a-969a-2202b047d456",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Documents/Details/725ef8fd-0e3b-4a3c-968a-9f431eed20e0",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Documents/Details/18edb70c-1461-4732-b6d8-4115330a3657",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Documents/Details/7f6cf145-a6e8-4b26-8cc6-b955466a7a5f",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Documents?page=1",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Documents?page=2",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Documents?page=3",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Documents?page=4",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Documents?page=5",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Documents?categoryId=ba860394-d356-437b-be02-b93c8d78898f",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Categories/Edit/ba860394-d356-437b-be02-b93c8d78898f",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Documents?categoryId=a86cb330-4f2a-4283-8694-ade03c287f6d",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Categories/Edit/a86cb330-4f2a-4283-8694-ade03c287f6d",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Documents?categoryId=399f0598-a52f-4c2e-811e-09aee7a2515e",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Categories/Edit/399f0598-a52f-4c2e-811e-09aee7a2515e",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Documents?categoryId=90a61efe-f57d-43ac-b08c-293126f3bf48",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Categories/Edit/90a61efe-f57d-43ac-b08c-293126f3bf48",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Documents?categoryId=bba1dfbf-2175-4e53-9a5a-febe524bd8b5",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Categories/Edit/bba1dfbf-2175-4e53-9a5a-febe524bd8b5",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Documents?categoryId=7d525d12-4e5a-4341-8d23-35ccb6cde47a",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Categories/Edit/7d525d12-4e5a-4341-8d23-35ccb6cde47a",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Documents?categoryId=b3717d12-179f-4f13-9773-8e7ff0151485",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Categories/Edit/b3717d12-179f-4f13-9773-8e7ff0151485",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Documents?categoryId=708aaebf-eb5f-434e-bf76-11ca7282ac7d",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Categories/Edit/708aaebf-eb5f-434e-bf76-11ca7282ac7d",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Documents?categoryId=a535a0fb-f7d0-4b26-9dcf-25d9c4f9f620",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Categories/Edit/a535a0fb-f7d0-4b26-9dcf-25d9c4f9f620",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Documents?categoryId=4b3b79c4-fe51-4bbc-9ab9-1534ab3b3457",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Categories/Edit/4b3b79c4-fe51-4bbc-9ab9-1534ab3b3457",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Documents?categoryId=43864a92-4fcf-44c4-b3a8-37966bbb19dc",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Categories/Edit/43864a92-4fcf-44c4-b3a8-37966bbb19dc",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Audit?sort=time&direction=asc",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Audit?sort=action&direction=asc",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Audit?sort=actor&direction=asc",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Audit?sort=outcome&direction=asc",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Audit?page=1",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Audit?page=2",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Audit?page=3",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Audit?page=4",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Audit?page=5",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Ai/Diagnostics",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Ai?state=NotIndexed",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Ai?state=Outdated",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Ai?jobStatus=Pending",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Ai?state=Failed",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Processing/Details/d99bfae6-0e10-49b5-a500-2b1babd45105",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Processing/Details/4bd39f1a-7981-401e-a217-af0f3d26f7c5",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Processing/Details/6e8e2fda-8e5c-4959-9103-a8fdf4270df9",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Processing/Details/17a22da6-e265-40e6-ae44-70520455d53f",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Processing/Details/503467ca-7f45-432f-a853-4a9611020f13",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Processing/Details/1826e796-d93b-4298-b950-0b7bd7d28e2e",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Processing/Details/cb48545e-52e0-45ad-a1d1-425cc144e596",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Processing/Details/9276ac2c-0c57-4961-bb2a-de0a5e6f21c8",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Processing/Details/0844e677-cc20-41e9-8e38-9467844d952f",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Processing/Details/b701e4e0-f5aa-48dc-8ab8-ffb1d13d1285",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Processing/Details/bf3b02c2-7cd0-4416-9958-318ca8aebd7d",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Processing/Details/5a284dd8-6497-4f6a-90ea-170683ab408b",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Processing/Details/720179e0-961c-48f4-9343-117f4ddf50e8",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Processing/Details/4799f13a-5dec-4ecc-a293-159d5e489bba",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Processing/Details/3091f650-abeb-4efc-801f-903379f65d98",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Processing/Details/7c40d652-074d-4865-9069-475cf2a3629c",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Processing/Details/b807f6de-5e5b-4139-9a6e-74a8d72118eb",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Processing/Details/9ce01442-6051-4bd3-8251-38036adb17ba",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Processing/Details/917b0e64-7057-4775-852d-80dae6f2499f",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Processing/Details/e3faf85f-1fe5-49c2-935d-6b1f27973796",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Processing/Details/f742d695-72fa-4251-89f4-7dfb70c532a1",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Processing/Details/03e8c21f-beed-4bbc-a6ed-118ed6794f12",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Processing/Details/c4645200-70fa-4db6-92c9-9c86bd0dbef7",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Processing/Details/3b390ac0-0261-495e-b3e3-3953797b5715",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Processing/Details/9d923ada-1eae-4730-b37c-5c9a127988e3",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Ai?page=0",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Ai?page=1",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Ai?page=2",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Ai?page=3",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Ai?page=4",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Ai?jobPage=0",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Ai?jobPage=1",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Ai?jobPage=2",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Ai?jobPage=3",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Ai?jobPage=4",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Ai?jobPage=5",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Processing?scope=all",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Processing?scope=all&status=RequiresOcr",
+   "status": 200
+  },
+  {
+   "role": "administrator",
+   "href": "/Admin/Processing?sort=title&direction=asc",
+   "status": 200
+  }
+ ],
+ "checks": [
+  {
+   "name": "login keyboard order and visible focus",
+   "order": [
+    {
+     "tag": "A",
+     "name": "Skip to main content",
+     "outline": true
+    },
+    {
+     "tag": "INPUT",
+     "name": "Email",
+     "outline": true
+    },
+    {
+     "tag": "INPUT",
+     "name": "Password",
+     "outline": true
+    },
+    {
+     "tag": "BUTTON",
+     "name": "",
+     "outline": true
+    },
+    {
+     "tag": "A",
+     "name": "Forgot your password?",
+     "outline": true
+    },
+    {
+     "tag": "BUTTON",
+     "name": "Sign in",
+     "outline": true
+    }
+   ]
+  },
+  {
+   "name": "employee desktop sign-in lands on",
+   "value": "/Dashboard"
+  },
+  {
+   "name": "employee tablet sign-in lands on",
+   "value": "/Dashboard"
+  },
+  {
+   "name": "employee phone sign-in lands on",
+   "value": "/Dashboard"
+  },
+  {
+   "name": "employee phone menu toggle",
+   "toggleFound": true,
+   "sidebarVisible": true
+  },
+  {
+   "name": "administrator desktop sign-in lands on",
+   "value": "/Dashboard"
+  },
+  {
+   "name": "administrator tablet sign-in lands on",
+   "value": "/Dashboard"
+  },
+  {
+   "name": "administrator phone sign-in lands on",
+   "value": "/Dashboard"
+  },
+  {
+   "name": "administrator phone menu toggle",
+   "toggleFound": true,
+   "sidebarVisible": true
+  },
+  {
+   "name": "MFA setup QR is local (setup not completed; no screenshot)",
+   "beginFound": true,
+   "qr": {
+    "dataUri": true,
+    "alt": "QR code for your authenticator app. If you cannot scan it, enter the key shown below."
+   },
+   "external": [],
+   "console": []
+  }
+ ],
+ "finished": "2026-12-13T20:26:16.847Z"
+}

@@ -166,7 +166,9 @@ public sealed class RealOcrTests(PostgresServerFixture postgres) : ProcessingTes
                 dir = dir.Parent;
             }
 
-            return dir is null ? string.Empty : Path.Combine(dir.FullName, "src", "SecurityPolicy.OcrWorker", "bin", "Debug", "net9.0", "SecurityPolicy.OcrWorker.dll");
+            // Same build configuration as this test assembly (CI builds Release; a hard-coded Debug path skipped the test there).
+            string configuration = new DirectoryInfo(AppContext.BaseDirectory).Parent?.Name ?? "Debug";
+            return dir is null ? string.Empty : Path.Combine(dir.FullName, "src", "SecurityPolicy.OcrWorker", "bin", configuration, "net9.0", "SecurityPolicy.OcrWorker.dll");
         }
     }
 

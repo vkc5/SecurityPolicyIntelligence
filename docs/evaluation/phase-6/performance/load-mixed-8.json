@@ -1,0 +1,237 @@
+{
+ "users": 8,
+ "per_user": 3,
+ "kind": "mixed",
+ "wall_seconds": 55.5,
+ "throughput_per_min": 25.97,
+ "rows": [
+  {
+   "name": "search",
+   "user": 7,
+   "t": 1797192768.8323498,
+   "status": 200,
+   "ms": 25.14330000121845
+  },
+  {
+   "name": "search",
+   "user": 1,
+   "t": 1797192768.8374581,
+   "status": 200,
+   "ms": 29.993999996804632
+  },
+  {
+   "name": "search",
+   "user": 3,
+   "t": 1797192768.83863,
+   "status": 200,
+   "ms": 31.06100000150036
+  },
+  {
+   "name": "search",
+   "user": 5,
+   "t": 1797192768.884324,
+   "status": 200,
+   "ms": 77.01059999817517
+  },
+  {
+   "name": "search",
+   "user": 5,
+   "t": 1797192768.9086115,
+   "status": 200,
+   "ms": 24.123799998051254
+  },
+  {
+   "name": "search",
+   "user": 7,
+   "t": 1797192768.9331002,
+   "status": 200,
+   "ms": 100.6037999977707
+  },
+  {
+   "name": "search",
+   "user": 1,
+   "t": 1797192768.9336317,
+   "status": 200,
+   "ms": 96.01860000111628
+  },
+  {
+   "name": "search",
+   "user": 3,
+   "t": 1797192768.9538443,
+   "status": 200,
+   "ms": 115.03359999915119
+  },
+  {
+   "name": "search",
+   "user": 5,
+   "t": 1797192769.0078797,
+   "status": 200,
+   "ms": 99.06279999995604
+  },
+  {
+   "name": "search",
+   "user": 1,
+   "t": 1797192769.0889645,
+   "status": 200,
+   "ms": 155.09899999960908
+  },
+  {
+   "name": "search",
+   "user": 3,
+   "t": 1797192769.0955105,
+   "status": 200,
+   "ms": 141.5000000015425
+  },
+  {
+   "name": "search",
+   "user": 7,
+   "t": 1797192769.0956588,
+   "status": 200,
+   "ms": 162.40729999844916
+  },
+  {
+   "name": "assistant",
+   "user": 4,
+   "t": 1797192771.9716427,
+   "status": 200,
+   "ms": 3127.7229999977862,
+   "answer_status": "Answered",
+   "error": null
+  },
+  {
+   "name": "assistant",
+   "user": 6,
+   "t": 1797192776.792572,
+   "status": 200,
+   "ms": 7959.930699998949,
+   "answer_status": "Answered",
+   "error": null
+  },
+  {
+   "name": "assistant",
+   "user": 2,
+   "t": 1797192779.9893792,
+   "status": 200,
+   "ms": 11133.098299997073,
+   "answer_status": "Answered",
+   "error": null
+  },
+  {
+   "name": "assistant",
+   "user": 0,
+   "t": 1797192782.3954973,
+   "status": 200,
+   "ms": 13540.934800003015,
+   "answer_status": "Answered",
+   "error": null
+  },
+  {
+   "name": "assistant",
+   "user": 4,
+   "t": 1797192785.211979,
+   "status": 200,
+   "ms": 13206.295500000124,
+   "answer_status": "Answered",
+   "error": null
+  },
+  {
+   "name": "assistant",
+   "user": 6,
+   "t": 1797192791.3723912,
+   "status": 200,
+   "ms": 14538.479700000607,
+   "answer_status": "Answered",
+   "error": null
+  },
+  {
+   "name": "assistant",
+   "user": 2,
+   "t": 1797192798.837883,
+   "status": 200,
+   "ms": 18809.574200000498,
+   "answer_status": "Answered",
+   "error": null
+  },
+  {
+   "name": "assistant",
+   "user": 0,
+   "t": 1797192801.9709911,
+   "status": 200,
+   "ms": 19542.700899997726,
+   "answer_status": "Answered",
+   "error": null
+  },
+  {
+   "name": "assistant",
+   "user": 4,
+   "t": 1797192815.0836027,
+   "status": 200,
+   "ms": 29836.94530000139,
+   "answer_status": "Answered",
+   "error": null
+  },
+  {
+   "name": "assistant",
+   "user": 6,
+   "t": 1797192818.1950307,
+   "status": 200,
+   "ms": 26780.11570000308,
+   "answer_status": "Answered",
+   "error": null
+  },
+  {
+   "name": "assistant",
+   "user": 2,
+   "t": 1797192820.0977666,
+   "status": 200,
+   "ms": 21215.594199999032,
+   "answer_status": "Answered",
+   "error": null
+  },
+  {
+   "name": "assistant",
+   "user": 0,
+   "t": 1797192824.2580943,
+   "status": 200,
+   "ms": 22243.68780000077,
+   "answer_status": "Answered",
+   "error": null
+  }
+ ],
+ "summary": {
+  "search": {
+   "latency_ms": {
+    "n": 12,
+    "min": 24.1,
+    "p50": 99.1,
+    "mean": 88.1,
+    "p95": 155.1,
+    "max": 162.4
+   },
+   "requests": 12,
+   "errors": 0,
+   "statuses": [
+    200
+   ]
+  },
+  "assistant": {
+   "latency_ms": {
+    "n": 12,
+    "min": 3127.7,
+    "p50": 18809.6,
+    "mean": 16827.9,
+    "p95": 26780.1,
+    "max": 29836.9
+   },
+   "requests": 12,
+   "errors": 0,
+   "statuses": [
+    200
+   ]
+  }
+ },
+ "answer_statuses": {
+  "null": 12,
+  "Answered": 12
+ }
+}

@@ -1,0 +1,34 @@
+[
+ {
+  "id": "AT-037",
+  "split": "acceptance",
+  "category": "Exact control identifiers",
+  "language": "en",
+  "asUser": "employee",
+  "text": "What does requirement 03.05.07 in SP 800-171 Rev. 3 require?",
+  "answerable": true,
+  "relevant": [],
+  "superseded": [],
+  "labelSource": "acceptance",
+  "rag": {
+   "status": "Any",
+   "turns": null
+  }
+ },
+ {
+  "id": "AT-044",
+  "split": "acceptance",
+  "category": "Restricted document permissions",
+  "language": "en",
+  "asUser": "employee",
+  "text": "What are the CVSS v4.0 nomenclature labels such as CVSS-B and CVSS-BT?",
+  "answerable": true,
+  "relevant": [],
+  "superseded": [],
+  "labelSource": "acceptance",
+  "rag": {
+   "status": "Any",
+   "turns": null
+  }
+ }
+]

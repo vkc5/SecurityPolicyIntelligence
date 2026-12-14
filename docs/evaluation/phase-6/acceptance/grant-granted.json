@@ -1,0 +1,40 @@
+[
+  {
+    "Id": "AT-037",
+    "Category": "Exact control identifiers",
+    "Turns": [
+      {
+        "Question": "What does requirement 03.05.07 in SP 800-171 Rev. 3 require?",
+        "Status": "Answered",
+        "Seconds": 4.91,
+        "Answer": "Requirement 03.05.07 in NIST SP 800-171 Rev. 3, which pertains to Password Management, requires several actions regarding passwords. These requirements include maintaining a list of commonly-used, expected, or compromised passwords, verifying that passwords do not appear on that list during creation or updates, transmitting passwords only over cryptographically protected channels, storing passwords in a cryptographically protected form, selecting a new password upon first use after account recovery, and enforcing specific composition and complexity rules for passwords. [S7]",
+        "Citations": [
+          {
+            "Label": "S7",
+            "DocumentTitle": "Protecting Controlled Unclassified Information in Nonfederal Systems and Organizations",
+            "SourceReference": "Page 46, Section “03.05.07 Password Management”"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "Id": "AT-044",
+    "Category": "Restricted document permissions",
+    "Turns": [
+      {
+        "Question": "What are the CVSS v4.0 nomenclature labels such as CVSS-B and CVSS-BT?",
+        "Status": "Answered",
+        "Seconds": 5.99,
+        "Answer": "The CVSS v4.0 nomenclature labels indicate which metric groups were considered when a numerical CVSS value is displayed or communicated, making it explicit about the metrics used in its generation. CVSS-B, CVSS-BE, and CVSS-BT are specific labels used for this purpose. [S1]\n- CVSS-B: Base metrics [S1]\n- CVSS-BE: Base and Environmental metrics [S1]\n- CVSS-BT: Base and Threat metrics [S1]\nIn CVSS v4.0, Base, Threat, and Environmental metric values are always considered in the calculation of the final score, even if explicit Threat and/or Environmental metric selections are absent, in which case default (\"Not Defined\") values are used. The inclusion of the “E” in the nomenclature is appropriate if any Environmental metrics are used, and the inclusion of the “T” is appropriate if any Threat metrics are used. [S1]",
+        "Citations": [
+          {
+            "Label": "S1",
+            "DocumentTitle": "Common Vulnerability Scoring System version 4.0: Specification Document",
+            "SourceReference": "Page 7, Section “CVSS Metrics Used”, Table 2, Rows 1–3"
+          }
+        ]
+      }
+    ]
+  }
+]

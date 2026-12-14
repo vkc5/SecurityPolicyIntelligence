@@ -46,22 +46,27 @@ internal sealed class EvaluationWorker(
 
         try
         {
-            await using (AsyncServiceScope scope = scopes.CreateAsyncScope())
-            {
-                int recovered = await scope.ServiceProvider.GetRequiredService<IEvaluationRunner>().RecoverInterruptedAsync(stoppingToken);
-                if (recovered > 0)
-                {
-                    logger.LogWarning("{Count} interrupted evaluation run(s) were marked failed.", recovered);
-                }
-            }
-
+            // Recovery must succeed before any run is claimed; a database that is unavailable at startup is retried
+            // instead of escaping ExecuteAsync, which would stop the whole host (BackgroundServiceExceptionBehavior.StopHost).
+            bool recovered = false;
             while (!stoppingToken.IsCancellationRequested)
             {
                 bool worked;
                 try
                 {
                     await using AsyncServiceScope scope = scopes.CreateAsyncScope();
-                    worked = await scope.ServiceProvider.GetRequiredService<IEvaluationRunner>().RunNextAsync(stoppingToken);
+                    IEvaluationRunner runner = scope.ServiceProvider.GetRequiredService<IEvaluationRunner>();
+                    if (!recovered)
+                    {
+                        int count = await runner.RecoverInterruptedAsync(stoppingToken);
+                        recovered = true;
+                        if (count > 0)
+                        {
+                            logger.LogWarning("{Count} interrupted evaluation run(s) were marked failed.", count);
+                        }
+                    }
+
+                    worked = await runner.RunNextAsync(stoppingToken);
                 }
                 catch (Exception exception) when (exception is not OperationCanceledException)
                 {

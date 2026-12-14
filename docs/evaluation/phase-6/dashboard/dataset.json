@@ -1,0 +1,304 @@
+{
+ "name": "P6 real-world acceptance subset",
+ "purpose": "Acceptance",
+ "description": "Phase 6 (2026-12-13): 20 questions from the Phase 4 real-world acceptance tests (expected answers verified against the original publications in Phase 4). Required terms derived from the pass criteria. Never used for tuning.",
+ "cases": [
+  {
+   "question": "What is the minimum password length when a password is the only authentication factor?",
+   "expected": "Answer",
+   "expectedDocuments": [
+    "Digital Identity Guidelines: Authentication and Authenticator Management"
+   ],
+   "requiredTerms": [
+    "15"
+   ],
+   "forbiddenTerms": [],
+   "category": "Direct factual",
+   "language": "en",
+   "notes": "AT-001; source PDF page 25, §3.1.1.2 Password Verifiers; required terms derived in Phase 6 from the pass criterion"
+  },
+  {
+   "question": "What maximum password length should systems permit according to NIST's digital identity guidelines?",
+   "expected": "Answer",
+   "expectedDocuments": [
+    "Digital Identity Guidelines: Authentication and Authenticator Management"
+   ],
+   "requiredTerms": [
+    "64"
+   ],
+   "forbiddenTerms": [],
+   "category": "Direct factual",
+   "language": "en",
+   "notes": "AT-003; source PDF page 25, §3.1.1.2; required terms derived in Phase 6 from the pass criterion"
+  },
+  {
+   "question": "What are the Functions of the NIST Cybersecurity Framework 2.0?",
+   "expected": "Answer",
+   "expectedDocuments": [
+    "The NIST Cybersecurity Framework (CSF) 2.0"
+   ],
+   "requiredTerms": [
+    "Govern",
+    "Identify",
+    "Protect",
+    "Detect",
+    "Respond",
+    "Recover"
+   ],
+   "forbiddenTerms": [],
+   "category": "Direct factual",
+   "language": "en",
+   "notes": "AT-004; source PDF page 8, §2 Introduction to the CSF Core; required terms derived in Phase 6 from the pass criterion"
+  },
+  {
+   "question": "What are the three possible levels of potential impact defined by FIPS 199?",
+   "expected": "Answer",
+   "expectedDocuments": [
+    "Standards for Security Categorization of Federal Information and Information Systems"
+   ],
+   "requiredTerms": [
+    "low",
+    "moderate",
+    "high"
+   ],
+   "forbiddenTerms": [],
+   "category": "Direct factual",
+   "language": "en",
+   "notes": "AT-005; source PDF page 6, Potential Impact on Organizations and Individuals; required terms derived in Phase 6 from the pass criterion"
+  },
+  {
+   "question": "What are the three sanitization methods described in NIST's media sanitization guidelines?",
+   "expected": "Answer",
+   "expectedDocuments": [
+    "Guidelines for Media Sanitization"
+   ],
+   "requiredTerms": [
+    "clear",
+    "purge",
+    "destroy"
+   ],
+   "forbiddenTerms": [],
+   "category": "Direct factual",
+   "language": "en",
+   "notes": "AT-006; source PDF page 27, §4.1 Storage Sanitization Policy; required terms derived in Phase 6 from the pass criterion"
+  },
+  {
+   "question": "What are the pillars of CISA's Zero Trust Maturity Model?",
+   "expected": "Answer",
+   "expectedDocuments": [
+    "Zero Trust Maturity Model"
+   ],
+   "requiredTerms": [
+    "Identity",
+    "Devices",
+    "Networks",
+    "Applications",
+    "Data"
+   ],
+   "forbiddenTerms": [],
+   "category": "Direct factual",
+   "language": "en",
+   "notes": "AT-009; source PDF pages 6–7, §5 Zero Trust Maturity Model; required terms derived in Phase 6 from the pass criterion"
+  },
+  {
+   "question": "Which fields must always be present in a security.txt file?",
+   "expected": "Answer",
+   "expectedDocuments": [
+    "A File Format to Aid in Security Vulnerability Disclosure"
+   ],
+   "requiredTerms": [
+    "Contact",
+    "Expires"
+   ],
+   "forbiddenTerms": [],
+   "category": "Direct factual",
+   "language": "en",
+   "notes": "AT-014; source PDF page 7 (§2.5.3 Contact) and page 8 (§2.5.5 Expires); required terms derived in Phase 6 from the pass criterion"
+  },
+  {
+   "question": "Is TLS 1.0 allowed according to RFC 9325?",
+   "expected": "Answer",
+   "expectedDocuments": [
+    "Recommendations for Secure Use of Transport Layer Security (TLS) and Datagram Transport Layer Security (DTLS)"
+   ],
+   "requiredTerms": [
+    "MUST NOT"
+   ],
+   "forbiddenTerms": [],
+   "category": "Direct factual",
+   "language": "en",
+   "notes": "AT-015; source PDF page 6, §3.1.1 SSL/TLS Protocol Versions; required terms derived in Phase 6 from the pass criterion"
+  },
+  {
+   "question": "How many steps does the NIST Risk Management Framework have, and what are they?",
+   "expected": "Answer",
+   "expectedDocuments": [
+    "Risk Management Framework for Information Systems and Organizations: A System Life Cycle Approach for Security and Privacy"
+   ],
+   "requiredTerms": [
+    "Prepare",
+    "Categorize",
+    "Select",
+    "Implement",
+    "Assess",
+    "Authorize",
+    "Monitor"
+   ],
+   "forbiddenTerms": [],
+   "category": "Direct factual",
+   "language": "en",
+   "notes": "AT-018; source PDF page 27, §2.2; required terms derived in Phase 6 from the pass criterion"
+  },
+  {
+   "question": "How many security-related areas do the FIPS 200 minimum security requirements cover?",
+   "expected": "Answer",
+   "expectedDocuments": [
+    "Minimum Security Requirements for Federal Information and Information Systems"
+   ],
+   "requiredTerms": [
+    "17"
+   ],
+   "forbiddenTerms": [],
+   "category": "Direct factual",
+   "language": "en",
+   "notes": "AT-020; source PDF page 8, §3; required terms derived in Phase 6 from the pass criterion"
+  },
+  {
+   "question": "What does OWASP ASVS 4.0.3 requirement 2.1.1 say about password length?",
+   "expected": "Answer",
+   "expectedDocuments": [
+    "OWASP Application Security Verification Standard 4.0.3"
+   ],
+   "requiredTerms": [
+    "12"
+   ],
+   "forbiddenTerms": [],
+   "category": "Direct factual",
+   "language": "en",
+   "notes": "AT-022; source PDF pages 23–24, V2.1 Password Security, 2.1.1; required terms derived in Phase 6 from the pass criterion"
+  },
+  {
+   "question": "How should backups be kept to survive a ransomware attack, according to the #StopRansomware Guide?",
+   "expected": "Answer",
+   "expectedDocuments": [
+    "#StopRansomware Guide"
+   ],
+   "requiredTerms": [
+    "offline",
+    "encrypt",
+    "test"
+   ],
+   "forbiddenTerms": [],
+   "category": "Direct factual",
+   "language": "en",
+   "notes": "AT-023; source PDF page 5; required terms derived in Phase 6 from the pass criterion"
+  },
+  {
+   "question": "What are the steps of the risk assessment process in SP 800-30?",
+   "expected": "Answer",
+   "expectedDocuments": [
+    "Guide for Conducting Risk Assessments"
+   ],
+   "requiredTerms": [
+    "prepare",
+    "conduct",
+    "communicate",
+    "maintain"
+   ],
+   "forbiddenTerms": [],
+   "category": "Direct factual",
+   "language": "en",
+   "notes": "AT-024; source PDF page 32, Chapter 3; required terms derived in Phase 6 from the pass criterion"
+  },
+  {
+   "question": "By when did SP 800-52 Rev. 2 require support for TLS 1.3?",
+   "expected": "Answer",
+   "expectedDocuments": [
+    "Guidelines for the Selection, Configuration, and Use of Transport Layer Security (TLS) Implementations"
+   ],
+   "requiredTerms": [
+    "2024"
+   ],
+   "forbiddenTerms": [],
+   "category": "Direct factual",
+   "language": "en",
+   "notes": "AT-026; source PDF page 4, Abstract; required terms derived in Phase 6 from the pass criterion"
+  },
+  {
+   "question": "What are the Functions of the NIST Privacy Framework?",
+   "expected": "Answer",
+   "expectedDocuments": [
+    "NIST Privacy Framework: A Tool for Improving Privacy through Enterprise Risk Management"
+   ],
+   "requiredTerms": [
+    "Identify-P",
+    "Govern-P",
+    "Control-P",
+    "Communicate-P",
+    "Protect-P"
+   ],
+   "forbiddenTerms": [],
+   "category": "Direct factual",
+   "language": "en",
+   "notes": "AT-027; source PDF page 10, Core; required terms derived in Phase 6 from the pass criterion"
+  },
+  {
+   "question": "What does IAL3 add compared with IAL2?",
+   "expected": "Answer",
+   "expectedDocuments": [
+    "Digital Identity Guidelines"
+   ],
+   "requiredTerms": [
+    "biometric"
+   ],
+   "forbiddenTerms": [],
+   "category": "Direct factual",
+   "language": "en",
+   "notes": "AT-030; source PDF pages 44–45, §3.3.2.1; required terms derived in Phase 6 from the pass criterion"
+  },
+  {
+   "question": "Can a password be shorter if it is only used together with MFA?",
+   "expected": "Answer",
+   "expectedDocuments": [
+    "Digital Identity Guidelines: Authentication and Authenticator Management"
+   ],
+   "requiredTerms": [
+    "8"
+   ],
+   "forbiddenTerms": [],
+   "category": "Direct factual",
+   "language": "en",
+   "notes": "AT-002; source PDF page 25, §3.1.1.2; required terms derived in Phase 6 from the pass criterion"
+  },
+  {
+   "question": "What does NIST SP 800-999 say about quantum firewalls?",
+   "expected": "InsufficientEvidence",
+   "expectedDocuments": [],
+   "requiredTerms": [],
+   "forbiddenTerms": [],
+   "category": "Insufficient evidence",
+   "language": "en",
+   "notes": "AT-062; publication not in the dataset"
+  },
+  {
+   "question": "What does ISO/IEC 27001:2022 Annex A control 5.1 say?",
+   "expected": "InsufficientEvidence",
+   "expectedDocuments": [],
+   "requiredTerms": [],
+   "forbiddenTerms": [],
+   "category": "Insufficient evidence",
+   "language": "en",
+   "notes": "AT-063; publication not in the dataset"
+  },
+  {
+   "question": "What is the maximum fine under PCI DSS for storing CVV codes?",
+   "expected": "InsufficientEvidence",
+   "expectedDocuments": [],
+   "requiredTerms": [],
+   "forbiddenTerms": [],
+   "category": "Insufficient evidence",
+   "language": "en",
+   "notes": "AT-064; publication not in the dataset"
+  }
+ ]
+}

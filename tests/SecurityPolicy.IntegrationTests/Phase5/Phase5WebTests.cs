@@ -96,7 +96,23 @@ public sealed class Phase5WebTests(PostgresServerFixture postgres) : Phase2Test(
         {
             using HttpResponseMessage response = await administrator.GetAsync(path);
             Assert.True(response.StatusCode == HttpStatusCode.OK, $"{path} returned {(int)response.StatusCode}");
+            // CSP (style-src 'self') blocks inline style attributes; Phase 6 found one rendered by a validation summary (P6-D05).
+            Assert.DoesNotContain(" style=\"", await response.Content.ReadAsStringAsync(), StringComparison.Ordinal);
         }
+
+        // The summary is still shown when the submission is invalid.
+        string form = await administrator.GetStringAsync("/Admin/Evaluation/CreateDataset");
+        using HttpResponseMessage invalid = await administrator.PostAsync("/Admin/Evaluation/CreateDataset", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["__RequestVerificationToken"] = Token(form),
+            ["Name"] = "Phase 6 invalid",
+            ["Purpose"] = "Regression",
+            ["CasesJson"] = "not json"
+        }));
+        string invalidHtml = await invalid.Content.ReadAsStringAsync();
+        Assert.Equal(HttpStatusCode.OK, invalid.StatusCode);
+        Assert.Contains("validation-summary-errors", invalidHtml, StringComparison.Ordinal);
+        Assert.Contains("The questions must be a JSON array in the format shown below.", invalidHtml, StringComparison.Ordinal);
     }
 
     [DockerFact]

@@ -16,7 +16,9 @@ local OCR (Tesseract out of process), attribution and requested-publication hand
 `docs/development/phase-4-final-handover.md`. Arabic retrieval/answer optimization is deferred (keep Arabic support).
 Phase 5 implemented 2026-12-04, **not accepted** (owner migration `Phase5SecurityAndFeatures` + manual acceptance pending): hardening,
 optional TOTP MFA, version comparison, advanced search, notifications, bookmarks, dashboards, administrator AI evaluation — see
-`docs/development/phase-5-handover.md`. 5.4, 5.6, 5.13–5.15 deferred; do not start Phase 6 without the owner.
+`docs/development/phase-5-handover.md`. 5.4, 5.6, 5.13–5.15 deferred.
+Phase 6 (system testing and evaluation) completed 2026-12-13, **not accepted**: CI fix + workflow, 6 defects fixed (unstaged),
+GitHub Actions not yet verified on GitHub — see `docs/development/phase-6-handover.md`. Do not start Phase 7 without the owner.
 
 ## Phase 4 rules
 
@@ -133,7 +135,8 @@ Leave changes unstaged. Reference repos (VirtuThinko portals) are read-only.
 Phase 4: `docs/development/{phase-4-plan,phase-4-progress,phase-4-handover,phase-4-verification,phase-4-retrieval-evaluation,phase-4-refinement-report,phase-4-real-world-dataset-report,phase-4-final-handover,phase-4-manual-acceptance-tests,ai-configuration}.md` ·
 `docs/architecture/{ai-provider-architecture,embedding-indexing,hybrid-retrieval,rag-pipeline,ocr,publication-identifiers}.md` · `docs/security/ai-security.md` ·
 Phase 5: `docs/development/{phase-5-plan,phase-5-progress,phase-5-features,phase-5-manual-acceptance-tests,phase-5-handover}.md` ·
-`docs/architecture/ai-evaluation.md` · `docs/security/{phase-5-security-assessment,malware-scanning}.md`
+`docs/architecture/ai-evaluation.md` · `docs/security/{phase-5-security-assessment,malware-scanning}.md` ·
+Phase 6: `docs/development/{phase-6-plan,phase-6-progress,phase-6-ci-investigation,phase-6-evaluation-report,phase-6-security-verification,phase-6-requirements-verification,phase-6-defect-register,phase-6-owner-acceptance-guide,phase-6-handover}.md` · raw evidence `docs/evaluation/phase-6/`
 
 ## Known production limitations
 

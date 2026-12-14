@@ -1,0 +1,25 @@
+{
+  "jobs": 16,
+  "chunks": 1281,
+  "reused": 0,
+  "inputTokens": 442072,
+  "seconds": 28.384609000000005,
+  "largest": [
+    {
+      "chunkCount": 1158,
+      "inputTokenCount": 419995,
+      "seconds": 21.876236
+    },
+    {
+      "chunkCount": 56,
+      "inputTokenCount": 17555,
+      "seconds": 1.128477
+    },
+    {
+      "chunkCount": 7,
+      "inputTokenCount": 469,
+      "seconds": 4.082767
+    }
+  ],
+  "tableBytes": 18743296
+}

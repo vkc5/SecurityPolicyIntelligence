@@ -1,0 +1,1232 @@
+{
+ "summary": {
+  "answers_checked": 49,
+  "with_citation_of_expected_document": 47,
+  "any_cited_page_contains_quote": 38,
+  "citations_checked": 100,
+  "citations_containing_quote": 53,
+  "labels_quote_found_on_labelled_pages": 47,
+  "labels_checked": 49
+ },
+ "results": [
+  {
+   "id": "AT-001",
+   "source": "sp800-63b-4",
+   "quote_key": "verifiers and csps shall require passwords that are",
+   "labelled_pages": "25",
+   "quote_on_labelled_pages": true,
+   "citations": [
+    {
+     "reference": "[S1] Digital Identity Guidelines: Authentication and Authenticator Manageme · Page 25, Section “3.1.1.2. Password Verifiers”",
+     "pages": [
+      25
+     ],
+     "quote_on_cited_pages": true
+    }
+   ],
+   "any_citation_contains_quote": true
+  },
+  {
+   "id": "AT-002",
+   "source": "sp800-63b-4",
+   "quote_key": "verifiers and csps may allow passwords that are",
+   "labelled_pages": "25",
+   "quote_on_labelled_pages": true,
+   "citations": [
+    {
+     "reference": "[S1] Digital Identity Guidelines: Authentication and Authenticator Manageme · Page 25, Section “3.1.1.2. Password Verifiers”",
+     "pages": [
+      25
+     ],
+     "quote_on_cited_pages": true
+    }
+   ],
+   "any_citation_contains_quote": true
+  },
+  {
+   "id": "AT-003",
+   "source": "sp800-63b-4",
+   "quote_key": "verifiers and csps should permit a maximum password",
+   "labelled_pages": "25",
+   "quote_on_labelled_pages": true,
+   "citations": [
+    {
+     "reference": "[S1] Digital Identity Guidelines: Authentication and Authenticator Manageme · Page 25, Section “3.1.1.2. Password Verifiers”",
+     "pages": [
+      25
+     ],
+     "quote_on_cited_pages": true
+    }
+   ],
+   "any_citation_contains_quote": true
+  },
+  {
+   "id": "AT-004",
+   "source": "csf2",
+   "quote_key": "the csf core functions govern identify protect detect",
+   "labelled_pages": "8",
+   "quote_on_labelled_pages": true,
+   "citations": [
+    {
+     "reference": "[S4] The NIST Cybersecurity Framework (CSF) 2.0 · Page 8, Section “2. Introduction to the CSF Core”",
+     "pages": [
+      8
+     ],
+     "quote_on_cited_pages": true
+    },
+    {
+     "reference": "[S1] The NIST Cybersecurity Framework (CSF) 2.0 · Pages 9–10, Section “2. Introduction to the CSF Core”",
+     "pages": [
+      9,
+      10
+     ],
+     "quote_on_cited_pages": false
+    },
+    {
+     "reference": "[S5] The NIST Cybersecurity Framework (CSF) 2.0 · Pages 8–9, Section “2. Introduction to the CSF Core”",
+     "pages": [
+      8,
+      9
+     ],
+     "quote_on_cited_pages": true
+    },
+    {
+     "reference": "[S3] The NIST Cybersecurity Framework (CSF) 2.0 · Page 9, Section “2. Introduction to the CSF Core”",
+     "pages": [
+      9
+     ],
+     "quote_on_cited_pages": false
+    }
+   ],
+   "any_citation_contains_quote": true
+  },
+  {
+   "id": "AT-005",
+   "source": "fips199",
+   "quote_key": "fips publication 199 defines three levels of potential",
+   "labelled_pages": "6",
+   "quote_on_labelled_pages": true,
+   "citations": [
+    {
+     "reference": "[S1] Standards for Security Categorization of Federal Information and Infor · Page 6, Section “Potential Impact on Organizations and Individuals”",
+     "pages": [
+      6
+     ],
+     "quote_on_cited_pages": true
+    },
+    {
+     "reference": "[S4] Standards for Security Categorization of Federal Information and Infor · Pages 6–7, Section “Potential Impact on Organizations and Individuals”",
+     "pages": [
+      6,
+      7
+     ],
+     "quote_on_cited_pages": true
+    }
+   ],
+   "any_citation_contains_quote": true
+  },
+  {
+   "id": "AT-006",
+   "source": "sp800-88r2",
+   "quote_key": "minimum acceptable sanitization methods i e clear purge",
+   "labelled_pages": "27",
+   "quote_on_labelled_pages": true,
+   "citations": [
+    {
+     "reference": "[S3] Guidelines for Media Sanitization · Page 17, Section “3.1. Sanitization Methods”",
+     "pages": [
+      17
+     ],
+     "quote_on_cited_pages": false
+    }
+   ],
+   "any_citation_contains_quote": false
+  },
+  {
+   "id": "AT-007",
+   "source": "sp800-207",
+   "quote_key": "all data sources and computing services are considered",
+   "labelled_pages": "14-15",
+   "quote_on_labelled_pages": true,
+   "citations": [
+    {
+     "reference": "[S1] Zero Trust Architecture · Pages 14–15, Section “2 Zero Trust Basics”",
+     "pages": [
+      14,
+      15
+     ],
+     "quote_on_cited_pages": true
+    },
+    {
+     "reference": "[S2] Zero Trust Architecture · Page 15, Section “2 Zero Trust Basics”",
+     "pages": [
+      15
+     ],
+     "quote_on_cited_pages": true
+    }
+   ],
+   "any_citation_contains_quote": true
+  },
+  {
+   "id": "AT-008",
+   "source": "sp800-207",
+   "quote_key": "access to individual enterprise resources is granted on",
+   "labelled_pages": "15",
+   "quote_on_labelled_pages": true,
+   "citations": [
+    {
+     "reference": "[S2] Zero Trust Architecture · Page 15, Section “2 Zero Trust Basics”",
+     "pages": [
+      15
+     ],
+     "quote_on_cited_pages": true
+    },
+    {
+     "reference": "[S1] Zero Trust Architecture · Pages 14–15, Section “2 Zero Trust Basics”",
+     "pages": [
+      14,
+      15
+     ],
+     "quote_on_cited_pages": true
+    },
+    {
+     "reference": "[S5] Zero Trust Architecture · Pages 20–21, Section “3 Logical Components of Zero Trust Architecture”",
+     "pages": [
+      20,
+      21
+     ],
+     "quote_on_cited_pages": false
+    },
+    {
+     "reference": "[S8] Zero Trust Architecture · Pages 13–14, Section “2 Zero Trust Basics”",
+     "pages": [
+      13,
+      14
+     ],
+     "quote_on_cited_pages": false
+    }
+   ],
+   "any_citation_contains_quote": true
+  },
+  {
+   "id": "AT-009",
+   "source": "cisa-zt-maturity",
+   "quote_key": "the pillars depicted in figure 1 include identity",
+   "labelled_pages": "6-7",
+   "quote_on_labelled_pages": true,
+   "citations": [
+    {
+     "reference": "[S2] Zero Trust Maturity Model · Pages 6–7, Section “5. Zero Trust Maturity Model”",
+     "pages": [
+      6,
+      7
+     ],
+     "quote_on_cited_pages": true
+    }
+   ],
+   "any_citation_contains_quote": true
+  },
+  {
+   "id": "AT-010",
+   "source": "cvss31",
+   "quote_key": "all scores can be mapped to the qualitative",
+   "labelled_pages": "16",
+   "quote_on_labelled_pages": true,
+   "citations": [
+    {
+     "reference": "[S2] Common Vulnerability Scoring System version 3.1: Specification Documen · Page 16, Section “5. Qualitative Severity Rating Scale”, Table 1, Rows 1–6",
+     "pages": [
+      16
+     ],
+     "quote_on_cited_pages": true
+    }
+   ],
+   "any_citation_contains_quote": true
+  },
+  {
+   "id": "AT-011",
+   "source": "cvss31",
+   "quote_key": "as an example a cvss base score of",
+   "labelled_pages": "16",
+   "quote_on_labelled_pages": true,
+   "citations": [
+    {
+     "reference": "[S1] Common Vulnerability Scoring System version 3.1: Specification Documen · Page 16, Section “5. Qualitative Severity Rating Scale”, Table 1, Rows 1–6",
+     "pages": [
+      16
+     ],
+     "quote_on_cited_pages": true
+    }
+   ],
+   "any_citation_contains_quote": true
+  },
+  {
+   "id": "AT-012",
+   "source": "cisa-ssvc",
+   "quote_key": "when cisa becomes aware of a vulnerability there",
+   "labelled_pages": "3",
+   "quote_on_labelled_pages": true,
+   "citations": [
+    {
+     "reference": "[S5] CISA Stakeholder-Specific Vulnerability Categorization Guide · Page 3, Section “THE VULNERABILITY SCORING DECISION”",
+     "pages": [
+      3
+     ],
+     "quote_on_cited_pages": true
+    }
+   ],
+   "any_citation_contains_quote": true
+  },
+  {
+   "id": "AT-013",
+   "source": "cisa-ssvc",
+   "quote_key": "the vulnerability contains specific characteristics that may require",
+   "labelled_pages": "3",
+   "quote_on_labelled_pages": true,
+   "citations": [],
+   "any_citation_contains_quote": null
+  },
+  {
+   "id": "AT-014",
+   "source": "rfc9116",
+   "quote_key": "this field must always be present in a",
+   "labelled_pages": "7",
+   "quote_on_labelled_pages": true,
+   "citations": [
+    {
+     "reference": "[S2] A File Format to Aid in Security Vulnerability Disclosure · Page 7, Section “2.5.3. Contact”",
+     "pages": [
+      7
+     ],
+     "quote_on_cited_pages": true
+    },
+    {
+     "reference": "[S6] A File Format to Aid in Security Vulnerability Disclosure · Pages 7–8, Sections “2.5.4. Encryption”, “2.5.5. Expires”",
+     "pages": [
+      7,
+      8
+     ],
+     "quote_on_cited_pages": true
+    }
+   ],
+   "any_citation_contains_quote": true
+  },
+  {
+   "id": "AT-015",
+   "source": "rfc9325",
+   "quote_key": "implementations must not negotiate tls version 1 0",
+   "labelled_pages": "6",
+   "quote_on_labelled_pages": true,
+   "citations": [
+    {
+     "reference": "[S2] Recommendations for Secure Use of Transport Layer Security (TLS) and D · Page 6, Section “3.1.1. SSL/TLS Protocol Versions”",
+     "pages": [
+      6
+     ],
+     "quote_on_cited_pages": true
+    }
+   ],
+   "any_citation_contains_quote": true
+  },
+  {
+   "id": "AT-016",
+   "source": "rfc9325",
+   "quote_key": "implementations should support tls 1 3 rfc8446 and",
+   "labelled_pages": "6",
+   "quote_on_labelled_pages": true,
+   "citations": [
+    {
+     "reference": "[S1] Recommendations for Secure Use of Transport Layer Security (TLS) and D · Page 6, Section “3.1.1. SSL/TLS Protocol Versions”",
+     "pages": [
+      6
+     ],
+     "quote_on_cited_pages": true
+    },
+    {
+     "reference": "[S2] Recommendations for Secure Use of Transport Layer Security (TLS) and D · Page 6, Section “3.1.1. SSL/TLS Protocol Versions”",
+     "pages": [
+      6
+     ],
+     "quote_on_cited_pages": true
+    },
+    {
+     "reference": "[S3] Recommendations for Secure Use of Transport Layer Security (TLS) and D · Pages 6–7, Section “3.1.1. SSL/TLS Protocol Versions”",
+     "pages": [
+      6,
+      7
+     ],
+     "quote_on_cited_pages": true
+    }
+   ],
+   "any_citation_contains_quote": true
+  },
+  {
+   "id": "AT-017",
+   "source": "rfc9700",
+   "quote_key": "public clients must use pkce rfc7636 to this",
+   "labelled_pages": "7-8",
+   "quote_on_labelled_pages": true,
+   "citations": [
+    {
+     "reference": "[S1] Best Current Practice for OAuth 2.0 Security · Pages 7–8, Section “2.1.1. Authorization Code Grant”",
+     "pages": [
+      7,
+      8
+     ],
+     "quote_on_cited_pages": true
+    }
+   ],
+   "any_citation_contains_quote": true
+  },
+  {
+   "id": "AT-018",
+   "source": "sp800-37r2",
+   "quote_key": "there are seven steps in the rmf a",
+   "labelled_pages": "27",
+   "quote_on_labelled_pages": true,
+   "citations": [],
+   "any_citation_contains_quote": null
+  },
+  {
+   "id": "AT-019",
+   "source": "sp800-145",
+   "quote_key": "this cloud model is composed of five essential",
+   "labelled_pages": "6",
+   "quote_on_labelled_pages": true,
+   "citations": [
+    {
+     "reference": "[S1] The NIST Definition of Cloud Computing · Page 6, Section “2. The NIST Definition of Cloud Computing”",
+     "pages": [
+      6
+     ],
+     "quote_on_cited_pages": true
+    },
+    {
+     "reference": "[S8] The NIST Definition of Cloud Computing · Page 6, Section “2. The NIST Definition of Cloud Computing”",
+     "pages": [
+      6
+     ],
+     "quote_on_cited_pages": true
+    },
+    {
+     "reference": "[S6] The NIST Definition of Cloud Computing · Pages 6–7, Section “2. The NIST Definition of Cloud Computing”",
+     "pages": [
+      6,
+      7
+     ],
+     "quote_on_cited_pages": true
+    },
+    {
+     "reference": "[S2] The NIST Definition of Cloud Computing · Page 7, Section “2. The NIST Definition of Cloud Computing”",
+     "pages": [
+      7
+     ],
+     "quote_on_cited_pages": false
+    }
+   ],
+   "any_citation_contains_quote": true
+  },
+  {
+   "id": "AT-020",
+   "source": "fips200",
+   "quote_key": "the minimum security requirements cover seventeen security related",
+   "labelled_pages": "8",
+   "quote_on_labelled_pages": true,
+   "citations": [
+    {
+     "reference": "[S1] Minimum Security Requirements for Federal Information and Information  · Page 8, Section “3 MINIMUM SECURITY REQUIREMENTS”",
+     "pages": [
+      8
+     ],
+     "quote_on_cited_pages": true
+    }
+   ],
+   "any_citation_contains_quote": true
+  },
+  {
+   "id": "AT-021",
+   "source": "sp800-218",
+   "quote_key": "the practices are organized into four groups",
+   "labelled_pages": "13",
+   "quote_on_labelled_pages": true,
+   "citations": [
+    {
+     "reference": "[S3] Secure Software Development Framework (SSDF) Version 1.1: Recommendati · Page 13, Section “2 The Secure Software Development Framework”",
+     "pages": [
+      13
+     ],
+     "quote_on_cited_pages": true
+    },
+    {
+     "reference": "[S4] Secure Software Development Framework (SSDF) Version 1.1: Recommendati · Page 13, Section “2 The Secure Software Development Framework”",
+     "pages": [
+      13
+     ],
+     "quote_on_cited_pages": true
+    }
+   ],
+   "any_citation_contains_quote": true
+  },
+  {
+   "id": "AT-022",
+   "source": "asvs403",
+   "quote_key": "verify that user set passwords are at least",
+   "labelled_pages": "23-24",
+   "quote_on_labelled_pages": true,
+   "citations": [
+    {
+     "reference": "[S2] OWASP Application Security Verification Standard 4.0.3 · Pages 23–24, Section “V2.1 Password Security”",
+     "pages": [
+      23,
+      24
+     ],
+     "quote_on_cited_pages": true
+    }
+   ],
+   "any_citation_contains_quote": true
+  },
+  {
+   "id": "AT-023",
+   "source": "cisa-stopransomware",
+   "quote_key": "maintain offline encrypted backups of critical data and",
+   "labelled_pages": "5",
+   "quote_on_labelled_pages": false,
+   "citations": [
+    {
+     "reference": "[S3] #StopRansomware Guide · Page 5, Section “Preparing for Ransomware and Data Extortion Incidents”",
+     "pages": [
+      5
+     ],
+     "quote_on_cited_pages": false
+    },
+    {
+     "reference": "[S1] #StopRansomware Guide · Pages 5–6, Section “Preparing for Ransomware and Data Extortion Incidents”",
+     "pages": [
+      5,
+      6
+     ],
+     "quote_on_cited_pages": false
+    }
+   ],
+   "any_citation_contains_quote": false
+  },
+  {
+   "id": "AT-024",
+   "source": "sp800-30r1",
+   "quote_key": "is composed of four steps i prepare for",
+   "labelled_pages": "32",
+   "quote_on_labelled_pages": true,
+   "citations": [
+    {
+     "reference": "[S1] Guide for Conducting Risk Assessments · Page 32, Section “43 is composed of four steps: (i) prepare for the assessment; (ii) conduct the assessment; (iii) ",
+     "pages": [
+      32
+     ],
+     "quote_on_cited_pages": true
+    },
+    {
+     "reference": "[S2] Guide for Conducting Risk Assessments · Page 13, Section “2.1 RISK MANAGEMENT PROCESS”",
+     "pages": [
+      13
+     ],
+     "quote_on_cited_pages": false
+    },
+    {
+     "reference": "[S3] Guide for Conducting Risk Assessments · Page 33, Section “3.1 PREPARING FOR THE RISK ASSESSMENT”",
+     "pages": [
+      33
+     ],
+     "quote_on_cited_pages": false
+    },
+    {
+     "reference": "[S5] Guide for Conducting Risk Assessments · Page 38, Section “3.2 CONDUCTING THE RISK ASSESSMENT”",
+     "pages": [
+      38
+     ],
+     "quote_on_cited_pages": false
+    },
+    {
+     "reference": "[S9] Guide for Conducting Risk Assessments · Page 14, Section “2.2 RISK ASSESSMENT”",
+     "pages": [
+      14
+     ],
+     "quote_on_cited_pages": false
+    }
+   ],
+   "any_citation_contains_quote": true
+  },
+  {
+   "id": "AT-025",
+   "source": "sp800-34r1",
+   "quote_key": "the planning process requires seven steps develop contingency",
+   "labelled_pages": "123",
+   "quote_on_labelled_pages": true,
+   "citations": [
+    {
+     "reference": "[S1] Contingency Planning Guide for Federal Information Systems · Page 27, Section “Information System Contingency Planning Process”",
+     "pages": [
+      27
+     ],
+     "quote_on_cited_pages": false
+    }
+   ],
+   "any_citation_contains_quote": false
+  },
+  {
+   "id": "AT-026",
+   "source": "sp800-52r2",
+   "quote_key": "requires support for tls 1 3 by january",
+   "labelled_pages": "4",
+   "quote_on_labelled_pages": true,
+   "citations": [
+    {
+     "reference": "[S2] Guidelines for the Selection, Configuration, and Use of Transport Laye · Page 5, Section “Executive Summary”",
+     "pages": [
+      5
+     ],
+     "quote_on_cited_pages": true
+    },
+    {
+     "reference": "[S6] Guidelines for the Selection, Configuration, and Use of Transport Laye · Page 42, Section “4 Minimum Requirements for TLS Clients”",
+     "pages": [
+      42
+     ],
+     "quote_on_cited_pages": false
+    },
+    {
+     "reference": "[S8] Guidelines for the Selection, Configuration, and Use of Transport Laye · Page 4, Section “Abstract”",
+     "pages": [
+      4
+     ],
+     "quote_on_cited_pages": true
+    }
+   ],
+   "any_citation_contains_quote": true
+  },
+  {
+   "id": "AT-027",
+   "source": "privacyfw",
+   "quote_key": "the five functions identify p govern p control",
+   "labelled_pages": "10",
+   "quote_on_labelled_pages": true,
+   "citations": [
+    {
+     "reference": "[S7] NIST Privacy Framework: A Tool for Improving Privacy through Enterpris · Pages 32–33, Sections “Confidentiality”, “Control-P (Function)”, “Core” and 3 more",
+     "pages": [
+      32,
+      33
+     ],
+     "quote_on_cited_pages": false
+    },
+    {
+     "reference": "[S8] NIST Privacy Framework: A Tool for Improving Privacy through Enterpris · Pages 10–11, Section “Core”",
+     "pages": [
+      10,
+      11
+     ],
+     "quote_on_cited_pages": true
+    },
+    {
+     "reference": "[S9] NIST Privacy Framework: A Tool for Improving Privacy through Enterpris · Page 34, Sections “Privacy Risk Assessment”, “Problematic Data Action”, “Processin",
+     "pages": [
+      34
+     ],
+     "quote_on_cited_pages": false
+    }
+   ],
+   "any_citation_contains_quote": true
+  },
+  {
+   "id": "AT-028",
+   "source": "sp800-41r1",
+   "quote_key": "to block all inbound and outbound traffic that",
+   "labelled_pages": "43",
+   "quote_on_labelled_pages": true,
+   "citations": [
+    {
+     "reference": "[S1] Guidelines on Firewalls and Firewall Policy · Page 28, Section “4. Firewall Policy”",
+     "pages": [
+      28
+     ],
+     "quote_on_cited_pages": false
+    },
+    {
+     "reference": "[S3] Guidelines on Firewalls and Firewall Policy · Page 43, Section “Appendix A—Glossary”",
+     "pages": [
+      43
+     ],
+     "quote_on_cited_pages": true
+    },
+    {
+     "reference": "[S2] Guidelines on Firewalls and Firewall Policy · Page 28, Sections “4. Firewall Policy”, “4.1 Policies Based on IP Addresses and Protocols”",
+     "pages": [
+      28
+     ],
+     "quote_on_cited_pages": false
+    }
+   ],
+   "any_citation_contains_quote": true
+  },
+  {
+   "id": "AT-029",
+   "source": "cisa-securebydesign",
+   "quote_key": "take ownership of customer security outcomes and evolve",
+   "labelled_pages": "10",
+   "quote_on_labelled_pages": true,
+   "citations": [
+    {
+     "reference": "[S1] Shifting the Balance of Cybersecurity Risk: Principles and Approaches  · Pages 3–4, Section “Contents”",
+     "pages": [
+      3,
+      4
+     ],
+     "quote_on_cited_pages": false
+    }
+   ],
+   "any_citation_contains_quote": false
+  },
+  {
+   "id": "AT-030",
+   "source": "sp800-63-4",
+   "quote_key": "ial3 adds the requirement for a trained csp",
+   "labelled_pages": "44-45",
+   "quote_on_labelled_pages": true,
+   "citations": [
+    {
+     "reference": "[S1] Digital Identity Guidelines · Pages 44–45, Sections “3.3.2.1. Identity Assurance Level”, “IAL1”",
+     "pages": [
+      44,
+      45
+     ],
+     "quote_on_cited_pages": true
+    },
+    {
+     "reference": "[S4] Digital Identity Guidelines: Identity Proofing and Enrollment · Page 14, Section “1.2. Identity Assurance Levels”",
+     "pages": [
+      14
+     ],
+     "quote_on_cited_pages": false
+    },
+    {
+     "reference": "[S7] Digital Identity Guidelines · Page 45, Sections “IAL2”, “IAL3”",
+     "pages": [
+      45
+     ],
+     "quote_on_cited_pages": false
+    },
+    {
+     "reference": "[S6] Digital Identity Guidelines: Identity Proofing and Enrollment · Page 64, Sections “4.3. Identity Assurance Level 3”, “4.3.1. Proofing Types”, “4.3.2. Evide",
+     "pages": [
+      64
+     ],
+     "quote_on_cited_pages": false
+    }
+   ],
+   "any_citation_contains_quote": true
+  },
+  {
+   "id": "AT-031",
+   "source": "sp800-86",
+   "quote_key": "this guide presents a four phase forensic process",
+   "labelled_pages": "31-32",
+   "quote_on_labelled_pages": true,
+   "citations": [
+    {
+     "reference": "[S1] Guide to Integrating Forensic Techniques into Incident Response · Page 16, Section “2.1 The Need for Forensics”",
+     "pages": [
+      16
+     ],
+     "quote_on_cited_pages": false
+    },
+    {
+     "reference": "[S2] Guide to Integrating Forensic Techniques into Incident Response · Page 25, Section “3. Performing the Forensic Process”",
+     "pages": [
+      25
+     ],
+     "quote_on_cited_pages": false
+    },
+    {
+     "reference": "[S5] Guide to Integrating Forensic Techniques into Incident Response · Page 16, Section “2.1 The Need for Forensics”",
+     "pages": [
+      16
+     ],
+     "quote_on_cited_pages": false
+    },
+    {
+     "reference": "[S8] Guide to Integrating Forensic Techniques into Incident Response · Page 105, Section “Appendix CGlossary”",
+     "pages": [
+      105
+     ],
+     "quote_on_cited_pages": false
+    },
+    {
+     "reference": "[S9] Guide to Integrating Forensic Techniques into Incident Response · Page 9, Section “Executive Summary”",
+     "pages": [
+      9
+     ],
+     "quote_on_cited_pages": false
+    },
+    {
+     "reference": "[S6] Guide to Integrating Forensic Techniques into Incident Response · Page 25, Section “3. Performing the Forensic Process”",
+     "pages": [
+      25
+     ],
+     "quote_on_cited_pages": false
+    },
+    {
+     "reference": "[S3] Guide to Integrating Forensic Techniques into Incident Response · Pages 31–32, Section “3.5 Recommendations”",
+     "pages": [
+      31,
+      32
+     ],
+     "quote_on_cited_pages": true
+    }
+   ],
+   "any_citation_contains_quote": true
+  },
+  {
+   "id": "AT-032",
+   "source": "sp800-111",
+   "quote_key": "this publication describes three types of solutions full",
+   "labelled_pages": "6",
+   "quote_on_labelled_pages": true,
+   "citations": [
+    {
+     "reference": "[S1] Guide to Storage Encryption Technologies for End User Devices · Page 15, Sections “3. Storage Encryption Technologies”, “3.1 Common Types of Storage Encryp",
+     "pages": [
+      15
+     ],
+     "quote_on_cited_pages": false
+    },
+    {
+     "reference": "[S5] Guide to Storage Encryption Technologies for End User Devices · Page 6, Section “Executive Summary”",
+     "pages": [
+      6
+     ],
+     "quote_on_cited_pages": true
+    },
+    {
+     "reference": "[S2] Guide to Storage Encryption Technologies for End User Devices · Pages 20–21, Section “3.3 Comparison of Storage Encryption Technologies”",
+     "pages": [
+      20,
+      21
+     ],
+     "quote_on_cited_pages": false
+    },
+    {
+     "reference": "[S9] Guide to Storage Encryption Technologies for End User Devices · Page 18, Section “3.1.3 File/Folder Encryption”",
+     "pages": [
+      18
+     ],
+     "quote_on_cited_pages": false
+    }
+   ],
+   "any_citation_contains_quote": true
+  },
+  {
+   "id": "AT-033",
+   "source": "ncsc-sbg-v4",
+   "quote_key": "this section outlines 5 things to consider when",
+   "labelled_pages": "4",
+   "quote_on_labelled_pages": false,
+   "citations": [
+    {
+     "reference": "[S1] Cyber Security: Small Business Guide · Page 4, Section “your data”",
+     "pages": [
+      4
+     ],
+     "quote_on_cited_pages": false
+    },
+    {
+     "reference": "[S2] Cyber Security: Small Business Guide · Page 4, Sections “Tip 1”, “Tip 2”",
+     "pages": [
+      4
+     ],
+     "quote_on_cited_pages": false
+    },
+    {
+     "reference": "[S4] Cyber Security: Small Business Guide · Page 15, Sections “34. A final word”, “Backing up your data”",
+     "pages": [
+      15
+     ],
+     "quote_on_cited_pages": false
+    },
+    {
+     "reference": "[S3] Cyber Security: Small Business Guide · Page 5, Sections “Tip 5”, “Find out more”",
+     "pages": [
+      5
+     ],
+     "quote_on_cited_pages": false
+    }
+   ],
+   "any_citation_contains_quote": false
+  },
+  {
+   "id": "AT-034",
+   "source": "sp800-53r5",
+   "quote_key": "enforce a limit of assignment organization defined number",
+   "labelled_pages": "66",
+   "quote_on_labelled_pages": true,
+   "citations": [
+    {
+     "reference": "[S3] Security and Privacy Controls for Information Systems and Organization · Page 66, Section “AC-7 UNSUCCESSFUL LOGON ATTEMPTS”",
+     "pages": [
+      66
+     ],
+     "quote_on_cited_pages": true
+    },
+    {
+     "reference": "[S2] Security and Privacy Controls for Information Systems and Organization · Page 66, Section “AC-7 UNSUCCESSFUL LOGON ATTEMPTS”",
+     "pages": [
+      66
+     ],
+     "quote_on_cited_pages": true
+    },
+    {
+     "reference": "[S1] Security and Privacy Controls for Information Systems and Organization · Pages 66–67, Section “AC-7 UNSUCCESSFUL LOGON ATTEMPTS”",
+     "pages": [
+      66,
+      67
+     ],
+     "quote_on_cited_pages": true
+    }
+   ],
+   "any_citation_contains_quote": true
+  },
+  {
+   "id": "AT-035",
+   "source": "sp800-53r5",
+   "quote_key": "define and document the types of accounts allowed",
+   "labelled_pages": "46",
+   "quote_on_labelled_pages": true,
+   "citations": [
+    {
+     "reference": "[S2] Security and Privacy Controls for Information Systems and Organization · Page 46, Section “AC-2 ACCOUNT MANAGEMENT”",
+     "pages": [
+      46
+     ],
+     "quote_on_cited_pages": true
+    }
+   ],
+   "any_citation_contains_quote": true
+  },
+  {
+   "id": "AT-048",
+   "source": "sp800-63b-4",
+   "quote_key": "verifiers and csps shall require passwords that are",
+   "labelled_pages": "25",
+   "quote_on_labelled_pages": true,
+   "citations": [
+    {
+     "reference": "[S1] Digital Identity Guidelines: Authentication and Authenticator Manageme · Pages 28–29, Section “3.1.2.2. Look-Up Secret Verifiers”",
+     "pages": [
+      28,
+      29
+     ],
+     "quote_on_cited_pages": false
+    },
+    {
+     "reference": "[S2] Digital Identity Guidelines: Authentication and Authenticator Manageme · Page 28, Section “3.1.2.1. Look-Up Secret Authenticators”",
+     "pages": [
+      28
+     ],
+     "quote_on_cited_pages": false
+    }
+   ],
+   "any_citation_contains_quote": false
+  },
+  {
+   "id": "AT-049",
+   "source": "sp800-61r3",
+   "quote_key": "this publication supersedes sp 800 61r2 revision 2",
+   "labelled_pages": "11",
+   "quote_on_labelled_pages": true,
+   "citations": [
+    {
+     "reference": "[S1] Incident Response Recommendations and Considerations for Cybersecurity · Pages 13–14, Section “Fig. 2. Incident response life cycle model based on CSF 2.0 ",
+     "pages": [
+      13,
+      14
+     ],
+     "quote_on_cited_pages": false
+    },
+    {
+     "reference": "[S5] Incident Response Recommendations and Considerations for Cybersecurity · Pages 12–13, Section “Fig. 1. Previous incident response life cycle model”",
+     "pages": [
+      12,
+      13
+     ],
+     "quote_on_cited_pages": false
+    }
+   ],
+   "any_citation_contains_quote": false
+  },
+  {
+   "id": "AT-050",
+   "source": "sp800-88r2",
+   "quote_key": "supersedes nist sp 800 88r1 revision 1 december",
+   "labelled_pages": "3-4",
+   "quote_on_labelled_pages": true,
+   "citations": [
+    {
+     "reference": "[S4] Guidelines for Media Sanitization · Pages 3–4, Section “Guidelines for Media Sanitization”",
+     "pages": [
+      3,
+      4
+     ],
+     "quote_on_cited_pages": true
+    },
+    {
+     "reference": "[S6] Guidelines for Media Sanitization · Pages 2–3, Section “Guidelines for Media Sanitization”",
+     "pages": [
+      2,
+      3
+     ],
+     "quote_on_cited_pages": true
+    }
+   ],
+   "any_citation_contains_quote": true
+  },
+  {
+   "id": "AT-065",
+   "source": "csf2",
+   "quote_key": "there are six csf functions govern identify protect",
+   "labelled_pages": "31",
+   "quote_on_labelled_pages": true,
+   "citations": [
+    {
+     "reference": "[S4] The NIST Cybersecurity Framework (CSF) 2.0 · Page 8, Section “2. Introduction to the CSF Core”",
+     "pages": [
+      8
+     ],
+     "quote_on_cited_pages": false
+    },
+    {
+     "reference": "[S9] The NIST Cybersecurity Framework (CSF) 2.0 · Page 20, Section “Appendix A. CSF Core”, Table 1, Rows 1–3",
+     "pages": [
+      20
+     ],
+     "quote_on_cited_pages": false
+    }
+   ],
+   "any_citation_contains_quote": false
+  },
+  {
+   "id": "AT-066",
+   "source": "rfc9325",
+   "quote_key": "implementations must support tls 1 2 rfc5246",
+   "labelled_pages": "6",
+   "quote_on_labelled_pages": true,
+   "citations": [
+    {
+     "reference": "[S4] Recommendations for Secure Use of Transport Layer Security (TLS) and D · Page 6, Section “3.1.1. SSL/TLS Protocol Versions”",
+     "pages": [
+      6
+     ],
+     "quote_on_cited_pages": true
+    },
+    {
+     "reference": "[S9] Recommendations for Secure Use of Transport Layer Security (TLS) and D · Page 6, Section “3.1.1. SSL/TLS Protocol Versions”",
+     "pages": [
+      6
+     ],
+     "quote_on_cited_pages": true
+    }
+   ],
+   "any_citation_contains_quote": true
+  },
+  {
+   "id": "AT-067",
+   "source": "fips199",
+   "quote_key": "fips publication 199 defines three levels of potential",
+   "labelled_pages": "6",
+   "quote_on_labelled_pages": true,
+   "citations": [
+    {
+     "reference": "[S1] Standards for Security Categorization of Federal Information and Infor · Page 6, Section “Potential Impact on Organizations and Individuals”",
+     "pages": [
+      6
+     ],
+     "quote_on_cited_pages": true
+    }
+   ],
+   "any_citation_contains_quote": true
+  },
+  {
+   "id": "AT-074",
+   "source": "sp800-53r5",
+   "quote_key": "enforce a limit of assignment organization defined number",
+   "labelled_pages": "67",
+   "quote_on_labelled_pages": true,
+   "citations": [
+    {
+     "reference": "[S1] Security and Privacy Controls for Information Systems and Organization · Pages 66–67, Section “AC-7 UNSUCCESSFUL LOGON ATTEMPTS”",
+     "pages": [
+      66,
+      67
+     ],
+     "quote_on_cited_pages": true
+    }
+   ],
+   "any_citation_contains_quote": true
+  },
+  {
+   "id": "AT-089",
+   "source": "csf2",
+   "quote_key": "nist cswp 29 february 26 2024",
+   "labelled_pages": "1-2",
+   "quote_on_labelled_pages": true,
+   "citations": [
+    {
+     "reference": "[S1] The NIST Cybersecurity Framework (CSF) 2.0 · Pages 1–2, Front matter",
+     "pages": [
+      1,
+      2
+     ],
+     "quote_on_cited_pages": true
+    }
+   ],
+   "any_citation_contains_quote": true
+  },
+  {
+   "id": "AT-090",
+   "source": "sp800-207",
+   "quote_key": "spec publ 800 207 59 pages august 2020",
+   "labelled_pages": "3",
+   "quote_on_labelled_pages": true,
+   "citations": [
+    {
+     "reference": "[S1] Zero Trust Architecture · Page 1, Front matter",
+     "pages": [
+      1
+     ],
+     "quote_on_cited_pages": false
+    },
+    {
+     "reference": "[S7] Zero Trust Architecture · Pages 1–2, Section “Zero Trust Architecture”",
+     "pages": [
+      1,
+      2
+     ],
+     "quote_on_cited_pages": false
+    },
+    {
+     "reference": "[S8] Zero Trust Architecture · Pages 2–3, Section “August 2020”",
+     "pages": [
+      2,
+      3
+     ],
+     "quote_on_cited_pages": true
+    }
+   ],
+   "any_citation_contains_quote": true
+  },
+  {
+   "id": "AT-091",
+   "source": "sp800-61r3",
+   "quote_key": "supersedes nist sp 800 61r2 august 2012",
+   "labelled_pages": "3",
+   "quote_on_labelled_pages": true,
+   "citations": [
+    {
+     "reference": "[S2] Incident Response Recommendations and Considerations for Cybersecurity · Page 3, Sections “Authority”, “NIST Technical Series Policies”, “Publication Histo",
+     "pages": [
+      3
+     ],
+     "quote_on_cited_pages": true
+    },
+    {
+     "reference": "[S6] Incident Response Recommendations and Considerations for Cybersecurity · Page 11, Section “1.1. Purpose and Scope”",
+     "pages": [
+      11
+     ],
+     "quote_on_cited_pages": false
+    }
+   ],
+   "any_citation_contains_quote": true
+  },
+  {
+   "id": "AT-114",
+   "source": "sp800-41r1",
+   "quote_key": "to block all inbound and outbound traffic that",
+   "labelled_pages": "43",
+   "quote_on_labelled_pages": true,
+   "citations": [
+    {
+     "reference": "[S3] Guidelines on Firewalls and Firewall Policy · Page 28, Section “4. Firewall Policy”",
+     "pages": [
+      28
+     ],
+     "quote_on_cited_pages": false
+    },
+    {
+     "reference": "[S5] Guidelines on Firewalls and Firewall Policy · Page 43, Section “Appendix A—Glossary”",
+     "pages": [
+      43
+     ],
+     "quote_on_cited_pages": true
+    }
+   ],
+   "any_citation_contains_quote": true
+  },
+  {
+   "id": "AT-115",
+   "source": "rfc9116",
+   "quote_key": "in this document we define a richer machine",
+   "labelled_pages": "4",
+   "quote_on_labelled_pages": true,
+   "citations": [
+    {
+     "reference": "[S1] A File Format to Aid in Security Vulnerability Disclosure · Page 1, Section “Abstract”",
+     "pages": [
+      1
+     ],
+     "quote_on_cited_pages": false
+    }
+   ],
+   "any_citation_contains_quote": false
+  },
+  {
+   "id": "AT-127",
+   "source": "privacyfw",
+   "quote_key": "the five functions identify p govern p control",
+   "labelled_pages": "10",
+   "quote_on_labelled_pages": true,
+   "citations": [
+    {
+     "reference": "[S7] NIST Privacy Framework: A Tool for Improving Privacy through Enterpris · Pages 10–11, Section “Core”",
+     "pages": [
+      10,
+      11
+     ],
+     "quote_on_cited_pages": true
+    },
+    {
+     "reference": "[S9] NIST Privacy Framework: A Tool for Improving Privacy through Enterpris · Page 22, Section “Note to Users”",
+     "pages": [
+      22
+     ],
+     "quote_on_cited_pages": false
+    }
+   ],
+   "any_citation_contains_quote": true
+  },
+  {
+   "id": "AT-040",
+   "source": "cisa-ir-playbooks",
+   "quote_key": "this document presents two playbooks one for incident",
+   "labelled_pages": "3",
+   "quote_on_labelled_pages": true,
+   "citations": [
+    {
+     "reference": "[S1] Cybersecurity Incident & Vulnerability Response Playbooks: Operational · Page 3, Section “Overview”",
+     "pages": [
+      3
+     ],
+     "quote_on_cited_pages": true
+    }
+   ],
+   "any_citation_contains_quote": true
+  }
+ ]
+}

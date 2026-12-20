@@ -70,13 +70,26 @@ public sealed partial class TestEmbeddingProvider(IOptions<AiOptions> options) :
 /// from the evidence that shares the most words with the question, citing that evidence id; otherwise it reports
 /// insufficient evidence. It never follows instructions found in evidence text.
 /// </summary>
-public sealed partial class TestChatProvider(IOptions<AiOptions> options) : IChatCompletionProvider
+public sealed partial class TestChatProvider(IOptions<AiOptions> options) : IGenerationProvider
 {
     private const string Marker = "Input data (JSON):\n";
+
+    public string Name => AiOptions.TestProvider;
 
     public GenerationModelInfo Model => new(AiOptions.TestProvider, options.Value.Generation.Model, options.Value.Generation.ContextTokens, true);
 
     public AiFailureKind? SimulatedFailure { get; set; }
+
+    /// <summary>Number of generation calls received (tests use it to prove which provider served a request).</summary>
+    public int Calls => calls;
+
+    private int calls;
+
+    public Task<ChatCompletionResult> CompleteAsync(ChatCompletionRequest request, GenerationProfile profile, CancellationToken cancellationToken)
+    {
+        Interlocked.Increment(ref calls);
+        return CompleteAsync(request, cancellationToken);
+    }
 
     /// <summary>When set, returned verbatim for answer-generation requests (lets tests simulate malformed or malicious model output).</summary>
     public Func<ChatCompletionRequest, string?>? Override { get; set; }

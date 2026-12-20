@@ -39,6 +39,8 @@ public interface IApplicationDbContext
     DbSet<Domain.Evaluation.EvaluationCase> EvaluationCases { get; }
     DbSet<Domain.Evaluation.EvaluationRun> EvaluationRuns { get; }
     DbSet<Domain.Evaluation.EvaluationResult> EvaluationResults { get; }
+    DbSet<AiProviderSettings> AiProviderSettings { get; }
+    DbSet<AiUsageRecord> AiUsageRecords { get; }
     DatabaseFacade Database { get; }
     Microsoft.EntityFrameworkCore.ChangeTracking.ChangeTracker ChangeTracker { get; }
 

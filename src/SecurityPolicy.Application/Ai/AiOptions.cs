@@ -30,6 +30,68 @@ public sealed class AiOptions
     public IndexingOptions Indexing { get; set; } = new();
     public RetrievalOptions Retrieval { get; set; } = new();
     public AssistantOptions Assistant { get; set; } = new();
+
+    /// <summary>
+    /// Hybrid AI: initial operating mode ("Local" or "Hybrid") used until an administrator saves the runtime AI settings
+    /// (Administration → AI provider settings); after that the stored setting applies and this value is ignored.
+    /// </summary>
+    public string DefaultMode { get; set; } = "Local";
+
+    /// <summary>External generation provider used in Hybrid mode (generation only; embeddings stay local).</summary>
+    public DeepSeekOptions DeepSeek { get; set; } = new();
+}
+
+/// <summary>
+/// DeepSeek API (OpenAI-compatible chat completions). The API key is a secret: set it only through User Secrets or
+/// the environment variable <c>Ai__DeepSeek__ApiKey</c>, never in appsettings or the database. The other values are
+/// initial defaults; the model, thinking mode, limits, pricing and spending limit are edited at runtime by administrators.
+/// </summary>
+public sealed class DeepSeekOptions
+{
+    public string BaseUrl { get; set; } = "https://api.deepseek.com";
+    public string ApiKey { get; set; } = string.Empty;
+    public string Model { get; set; } = "deepseek-flash";
+
+    /// <summary>DeepSeek enables thinking by default; the application always sends the choice explicitly (default off).</summary>
+    public bool ThinkingEnabled { get; set; }
+
+    /// <summary>Upper limit of max_tokens per request (with thinking it covers reasoning and the answer).</summary>
+    public int MaximumOutputTokens { get; set; } = 4096;
+
+    public int TimeoutSeconds { get; set; } = 120;
+
+    /// <summary>Retries after a transient failure (429, 5xx, timeout, network). Every attempt is reserved and recorded.</summary>
+    public int MaximumRetries { get; set; } = 1;
+
+    public int RetryBaseDelayMilliseconds { get; set; } = 1000;
+
+    /// <summary>Concurrent external generations (the local GPU gate does not apply to external requests).</summary>
+    public int MaximumConcurrentRequests { get; set; } = 4;
+
+    /// <summary>Context window the application plans prompts for (the model supports far more; prompts are unchanged from Local mode).</summary>
+    public int ContextTokens { get; set; } = 65_536;
+
+    /// <summary>Initial application spending limit (USD) for all external generation requests.</summary>
+    public decimal SpendingLimitUsd { get; set; } = 5m;
+
+    public bool FallbackToLocal { get; set; }
+
+    public DeepSeekPricingOptions Pricing { get; set; } = new();
+}
+
+/// <summary>
+/// Initial prices in USD per million tokens (deepseek-flash, DeepSeek Models &amp; Pricing page, checked 2026-12-20).
+/// Administrators can change them at runtime; DeepSeek's billing remains authoritative.
+/// </summary>
+public sealed class DeepSeekPricingOptions
+{
+    public decimal CacheHitPeakPerMillion { get; set; } = 0.006m;
+    public decimal CacheHitOffPeakPerMillion { get; set; } = 0.003m;
+    public decimal CacheMissPeakPerMillion { get; set; } = 0.30m;
+    public decimal CacheMissOffPeakPerMillion { get; set; } = 0.15m;
+    public decimal OutputPeakPerMillion { get; set; } = 1.20m;
+    public decimal OutputOffPeakPerMillion { get; set; } = 0.60m;
+    public bool AlwaysUsePeakPricing { get; set; } = true;
 }
 
 public sealed class OllamaEndpointOptions
@@ -270,6 +332,39 @@ public sealed class AiOptionsValidator : IValidateOptions<AiOptions>
         else if (!o.Ollama.AllowNonLoopbackEndpoint && !IsLoopback(endpoint))
         {
             errors.Add("Ai:Ollama:BaseUrl must be a loopback address (127.0.0.1, ::1 or localhost) unless Ai:Ollama:AllowNonLoopbackEndpoint is true.");
+        }
+
+        // Hybrid AI (DeepSeek): the endpoint must be HTTPS (plain HTTP only to a loopback test endpoint); the key is
+        // checked for shape only and never echoed.
+        if (!string.Equals(o.DefaultMode, "Local", StringComparison.OrdinalIgnoreCase) && !string.Equals(o.DefaultMode, "Hybrid", StringComparison.OrdinalIgnoreCase))
+        {
+            errors.Add("Ai:DefaultMode must be 'Local' or 'Hybrid'.");
+        }
+
+        if (!Uri.TryCreate(o.DeepSeek.BaseUrl, UriKind.Absolute, out Uri? deepSeek) || !string.IsNullOrEmpty(deepSeek.UserInfo) || deepSeek.Query.Length > 0 ||
+            !(deepSeek.Scheme == "https" || (deepSeek.Scheme == "http" && IsLoopback(deepSeek))))
+        {
+            errors.Add("Ai:DeepSeek:BaseUrl must be an absolute https URL without credentials or query.");
+        }
+
+        if (o.DeepSeek.ApiKey.Length > 300 || o.DeepSeek.ApiKey.Any(c => char.IsWhiteSpace(c) || char.IsControl(c)))
+        {
+            errors.Add("Ai:DeepSeek:ApiKey has an invalid format (it must be a single token without spaces). Set it with User Secrets or the Ai__DeepSeek__ApiKey environment variable.");
+        }
+
+        Range(o.DeepSeek.MaximumRetries, 0, 3, "DeepSeek:MaximumRetries");
+        Range(o.DeepSeek.RetryBaseDelayMilliseconds, 50, 30_000, "DeepSeek:RetryBaseDelayMilliseconds");
+        Range(o.DeepSeek.MaximumConcurrentRequests, 1, 32, "DeepSeek:MaximumConcurrentRequests");
+        Range(o.DeepSeek.ContextTokens, 8192, 1_000_000, "DeepSeek:ContextTokens");
+        var deepSeekDefaults = new Domain.Ai.AiProviderSettingsValues(Domain.Ai.AiOperatingMode.Local, o.DeepSeek.Model, o.DeepSeek.ThinkingEnabled,
+            o.DeepSeek.MaximumOutputTokens, o.DeepSeek.TimeoutSeconds, o.DeepSeek.FallbackToLocal, o.DeepSeek.SpendingLimitUsd,
+            o.DeepSeek.Pricing.CacheHitPeakPerMillion, o.DeepSeek.Pricing.CacheHitOffPeakPerMillion, o.DeepSeek.Pricing.CacheMissPeakPerMillion,
+            o.DeepSeek.Pricing.CacheMissOffPeakPerMillion, o.DeepSeek.Pricing.OutputPeakPerMillion, o.DeepSeek.Pricing.OutputOffPeakPerMillion,
+            o.DeepSeek.Pricing.AlwaysUsePeakPricing);
+        errors.AddRange(deepSeekDefaults.Validate().Select(e => "Ai:DeepSeek: " + e));
+        if (o.Generation.MaximumOutputTokens + o.Retrieval.ContextTokenBudget + 1500 > o.DeepSeek.ContextTokens)
+        {
+            errors.Add("Ai:DeepSeek:ContextTokens must leave room for Retrieval:ContextTokenBudget and Generation:MaximumOutputTokens.");
         }
 
         if (o.Generation.MaximumOutputTokens + o.Retrieval.ContextTokenBudget + 1500 > o.Generation.ContextTokens)

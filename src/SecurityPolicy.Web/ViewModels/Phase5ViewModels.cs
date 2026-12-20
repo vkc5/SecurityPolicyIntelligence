@@ -145,3 +145,25 @@ public sealed record RunPageViewModel(EvaluationRunResponse Run, PagedResponse<E
 public sealed record CompareRunsPageViewModel(PagedResponse<EvaluationRunResponse> Runs, Guid? Baseline, Guid? Candidate, EvaluationComparisonResponse? Comparison, string? Error);
 
 public sealed record AnalyticsPageViewModel(AssistantAnalyticsResponse? Analytics, DateOnly? From, DateOnly? To, string? Error);
+
+/// <summary>Evaluation run start page. Provider choices map to the API's per-run override; "Active" uses the current global setting.</summary>
+public sealed record StartRunPageViewModel(
+    EvaluationDatasetSummaryResponse Dataset,
+    string Provider,
+    bool? Thinking,
+    string? Label,
+    EvaluationCostEstimateResponse? Estimate,
+    string? EstimateError)
+{
+    public static readonly IReadOnlyList<(string Value, string Text)> Providers =
+    [
+        ("Active", "Current global setting"),
+        ("Ollama", "Local AI — Gemma 4 (no cost)"),
+        ("DeepSeek", "Hybrid AI — DeepSeek Flash (paid)")
+    ];
+
+    public static string Normalize(string? provider) =>
+        Providers.Any(p => string.Equals(p.Value, provider, StringComparison.OrdinalIgnoreCase))
+            ? Providers.First(p => string.Equals(p.Value, provider, StringComparison.OrdinalIgnoreCase)).Value
+            : "Active";
+}

@@ -190,21 +190,29 @@ public sealed class OllamaEmbeddingProvider(OllamaClient client, IOptions<AiOpti
         [property: JsonPropertyName("prompt_eval_count")] long? PromptEvalCount);
 }
 
-/// <summary>Answer generation through Ollama /api/chat with JSON-schema constrained output (non-streaming).</summary>
-public sealed class OllamaChatProvider(OllamaClient client, IOptions<AiOptions> options, ILogger<OllamaChatProvider> logger) : IChatCompletionProvider
+/// <summary>
+/// Answer generation through Ollama /api/chat with JSON-schema constrained output (non-streaming). Local only: the
+/// endpoint is validated to be loopback, so this provider never sends anything off the machine.
+/// </summary>
+public sealed class OllamaChatProvider(OllamaClient client, ILogger<OllamaChatProvider> logger) : IGenerationProvider
 {
-    public GenerationModelInfo Model
-    {
-        get
-        {
-            GenerationOptions o = options.Value.Generation;
-            return new GenerationModelInfo(o.Provider, o.Model, o.ContextTokens, false);
-        }
-    }
+    public string Name => AiOptions.OllamaProvider;
 
-    public async Task<ChatCompletionResult> CompleteAsync(ChatCompletionRequest request, CancellationToken cancellationToken)
+    public async Task<ChatCompletionResult> CompleteAsync(ChatCompletionRequest request, GenerationProfile profile, CancellationToken cancellationToken)
     {
-        GenerationOptions o = options.Value.Generation;
+        if (profile.IsExternal || profile.Provider != AiOptions.OllamaProvider)
+        {
+            throw new AiProviderException(AiFailureKind.NotConfigured, "The local provider received a profile for another provider.");
+        }
+
+        var o = new
+        {
+            profile.Model,
+            profile.ContextTokens,
+            profile.TimeoutSeconds,
+            EnableThinking = profile.ThinkingEnabled,
+            profile.Temperature
+        };
         int estimated = TokenBudget.GenerationEstimate(request.SystemPrompt) + request.Messages.Sum(m => TokenBudget.GenerationEstimate(m.Content)) +
             (request.JsonSchema is null ? 0 : TokenBudget.GenerationEstimate(request.JsonSchema));
         if (estimated + request.MaximumOutputTokens > o.ContextTokens)

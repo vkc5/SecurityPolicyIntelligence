@@ -51,7 +51,11 @@ public sealed record CreateEvaluationDatasetRequest(
     [Required, MinLength(1), MaxLength(500)] IReadOnlyList<EvaluationCaseInput> Cases,
     Guid? DerivedFromId = null);
 
-public sealed record StartEvaluationRunRequest([Required] Guid DatasetId, [StringLength(100)] string? Label);
+/// <param name="GenerationProvider">Hybrid AI: "Active" (default, the provider active when the run is created), "Ollama" or "DeepSeek".</param>
+/// <param name="ThinkingEnabled">DeepSeek only: overrides the thinking setting for this run (null keeps the administrator setting).</param>
+/// <param name="ConfirmEstimatedCost">Required for runs that use the external (paid) provider: the administrator confirmed the estimate.</param>
+public sealed record StartEvaluationRunRequest([Required] Guid DatasetId, [StringLength(100)] string? Label, string? GenerationProvider = null,
+    bool? ThinkingEnabled = null, bool ConfirmEstimatedCost = false);
 
 /// <param name="Numerator">Null when the metric is an average rather than a ratio.</param>
 /// <param name="Value">Null when the denominator is zero (not applicable) — never shown as 0%.</param>
@@ -86,7 +90,28 @@ public sealed record EvaluationRunResponse(
     string? Configuration,
     int ScopeDocumentCount,
     string RequestedByName,
-    EvaluationMetricsResponse? Metrics);
+    EvaluationMetricsResponse? Metrics,
+    string? GenerationProvider = null,
+    string? GenerationLabel = null,
+    bool? ThinkingEnabled = null,
+    decimal? EstimatedMaximumCostUsd = null,
+    decimal? ExternalCostUsd = null,
+    int ExternalRequests = 0);
+
+/// <summary>Conservative upper-bound cost estimate for an evaluation run (external provider only; local runs cost nothing).</summary>
+public sealed record EvaluationCostEstimateResponse(
+    string Provider,
+    string Model,
+    string Label,
+    bool ThinkingEnabled,
+    bool IsExternal,
+    int Questions,
+    int MaximumCallsPerQuestion,
+    decimal MaximumCostUsd,
+    decimal RemainingBudgetUsd,
+    bool WithinBudget,
+    bool ApiKeyConfigured,
+    string Explanation);
 
 public sealed record EvaluationResultResponse(
     Guid Id,

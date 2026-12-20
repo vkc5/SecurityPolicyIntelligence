@@ -138,6 +138,12 @@ public static class AuditActions
     public const string AnalyticsExported = "ai.analytics.exported";
     public const string NotificationPreferencesChanged = "notification.preferences.changed";
 
+    // Hybrid AI enhancement (non-secret values only — never the API key, prompts, answers or document text).
+    public const string AiModeChanged = "ai.mode.changed";
+    public const string AiProviderSettingsChanged = "ai.provider_settings.changed";
+    public const string AiProviderSettingsRejected = "ai.provider_settings.rejected";
+    public const string AiProviderConnectionTested = "ai.provider.connection_tested";
+
     public const string EmailDispatched = "email.dispatch";
     public const string EmailDiagnosticsRun = "email.diagnostics.run";
 }

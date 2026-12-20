@@ -69,8 +69,9 @@ public sealed record QueryUnderstandingResult(QueryPlan Plan, int PromptTokens, 
 
 public interface IQueryUnderstandingService
 {
+    /// <param name="session">The generation session of the surrounding operation (null: a session with the active profile is begun).</param>
     Task<QueryUnderstandingResult> UnderstandAsync(string message, IReadOnlyList<HistoryTurn> history, RetrievalScope scope,
-        CancellationToken cancellationToken);
+        CancellationToken cancellationToken, IGenerationSession? session = null);
 }
 
 /// <summary>
@@ -81,12 +82,12 @@ public interface IQueryUnderstandingService
 /// fallback is used, so the assistant keeps working.
 /// </summary>
 internal sealed class QueryUnderstandingService(
-    IChatCompletionProvider generator,
+    IGenerationRouter router,
     IOptions<AiOptions> options,
     ILogger<QueryUnderstandingService> logger) : IQueryUnderstandingService
 {
     public async Task<QueryUnderstandingResult> UnderstandAsync(string message, IReadOnlyList<HistoryTurn> history, RetrievalScope scope,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken, IGenerationSession? session = null)
     {
         AssistantOptions settings = options.Value.Assistant;
         if (!settings.QueryUnderstandingEnabled)
@@ -97,9 +98,10 @@ internal sealed class QueryUnderstandingService(
         var watch = Stopwatch.StartNew();
         try
         {
-            ChatCompletionResult completion = await generator.CompleteAsync(new ChatCompletionRequest(QueryPlanner.SystemPrompt,
+            session ??= await router.BeginAsync(null, null, cancellationToken);
+            ChatCompletionResult completion = await session.CompleteAsync(new ChatCompletionRequest(QueryPlanner.SystemPrompt,
                 [new ChatTurn(ChatRole.User, QueryPlanner.UserMessage(message, history, scope))], QueryPlanner.ResponseSchema,
-                settings.QueryUnderstandingMaximumOutputTokens), cancellationToken);
+                settings.QueryUnderstandingMaximumOutputTokens, Domain.Ai.AiOperation.QueryUnderstanding), cancellationToken);
             QueryPlan? plan = completion.Truncated ? null : QueryPlanner.Parse(completion.Content, message, history, scope);
             if (plan is null)
             {
@@ -109,7 +111,7 @@ internal sealed class QueryUnderstandingService(
             return new QueryUnderstandingResult(plan ?? QueryPlanner.Fallback(message, history, scope), completion.PromptTokens ?? 0,
                 completion.CompletionTokens ?? 0, watch.Elapsed.TotalMilliseconds);
         }
-        catch (AiProviderException exception) when (exception.Kind != AiFailureKind.Unavailable)
+        catch (AiProviderException exception) when (!exception.IsOutage)
         {
             logger.LogWarning("Query understanding failed ({FailureKind}); the deterministic fallback is used.", exception.Kind);
             return new QueryUnderstandingResult(QueryPlanner.Fallback(message, history, scope), 0, 0, watch.Elapsed.TotalMilliseconds);

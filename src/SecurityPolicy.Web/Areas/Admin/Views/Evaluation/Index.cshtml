@@ -36,12 +36,7 @@
                             <td class="num">@d.RunCount</td>
                             <td class="nowrap">@Html.UtcDate(d.CreatedAtUtc) <span class="xsmall muted d-block">@d.CreatedByName</span></td>
                             <td>
-                                <form method="post" asp-action="StartRun" class="row-flex" data-loading>
-                                    <input type="hidden" name="datasetId" value="@d.Id" />
-                                    <label class="visually-hidden" for="label-@d.Id">Run label for @d.Name</label>
-                                    <input class="form-control form-control-sm" id="label-@d.Id" name="label" maxlength="100" placeholder="Label (optional)" />
-                                    <button type="submit" class="btn btn-outline btn-sm" data-loading-text="Queuing…">Run</button>
-                                </form>
+                                <a class="btn btn-outline btn-sm" asp-action="StartRun" asp-route-datasetId="@d.Id">Run…</a>
                             </td>
                         </tr>
                     }
@@ -73,7 +68,7 @@
                             <td>@Html.Badge(r.Status)</td>
                             <td>@r.CompletedCases / @r.TotalCases</td>
                             <td class="num">@(pass?.Value is { } v ? v.ToString("P1", System.Globalization.CultureInfo.InvariantCulture) : "—")</td>
-                            <td><code>@(r.GenerationModel ?? "—")</code></td>
+                            <td><code>@(r.GenerationModel ?? "—")</code>@if (r.GenerationLabel is not null) { <span class="xsmall muted d-block">@r.GenerationLabel</span> }</td>
                             <td class="nowrap">@Html.Utc(r.CreatedAtUtc)<span class="xsmall muted d-block">@r.RequestedByName</span></td>
                         </tr>
                     }

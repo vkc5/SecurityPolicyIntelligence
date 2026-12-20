@@ -19,11 +19,15 @@ optional TOTP MFA, version comparison, advanced search, notifications, bookmarks
 `docs/development/phase-5-handover.md`. 5.4, 5.6, 5.13–5.15 deferred.
 Phase 6 (system testing and evaluation) completed 2026-12-13, **not accepted**: CI fix + workflow, 6 defects fixed (unstaged),
 GitHub Actions not yet verified on GitHub — see `docs/development/phase-6-handover.md`. Do not start Phase 7 without the owner.
+Hybrid AI enhancement implemented 2026-12-20, **not accepted** (migration `HybridAiProviders` applied to the dev DB 2026-12-20 with approval; minimal real
+DeepSeek smoke test passed, fictional data only): administrator-selectable Local / Hybrid mode, DeepSeek for answer generation only — see
+`docs/development/hybrid-ai-integration-handover.md`.
 
 ## Phase 4 rules
 
-- Local AI only (owner decision): no external/paid AI providers, no automatic external fallback, endpoint loopback-only,
-  no cloud model names. Never send real company documents anywhere; evaluate only with fictional + public NIST documents.
+- Local AI only (owner decision) — **superseded for answer generation by the Hybrid AI decision (2026-12-20)**: Ollama stays
+  loopback-only with no cloud model names; embeddings stay local. Development and tests still never send real company
+  documents anywhere; evaluate only with fictional + public NIST documents.
 - Every retrieval path is restricted to the scope from `RetrievalScopeResolver` (`FilterReadable`, active documents,
   current version, active result) inside the SQL; re-authorize citations on every display; unreadable → hidden/404.
 - Model output is untrusted: only server-issued evidence labels, server-resolved locations, `AnswerValidator`; render as
@@ -59,6 +63,21 @@ GitHub Actions not yet verified on GitHub — see `docs/development/phase-6-hand
   human review never overwrites automated verdicts; analytics are aggregates only (no access to private conversations); CSV exports go
   through `Csv.Field` (formula injection).
 - Request bodies are limited to 1 MiB unless the endpoint has `[LargeRequestBody]`.
+
+## Hybrid AI rules (2026-12-20)
+
+- Owner decision: company approval to send passages of all classifications to DeepSeek (`deepseek-flash`) for **answer
+  generation only**. Embeddings stay Ollama `bge-m3` (no cloud embeddings, no re-index, one index). Approval never widens
+  authorization: only passages from the caller's `RetrievalScopeResolver` scope may be sent.
+- Local mode makes **zero** external requests and never falls back to an external provider. Fallback DeepSeek → Ollama is
+  administrator-controlled, off by default, Hybrid only, labelled with the actual provider.
+- Generation goes through `IGenerationRouter` → `IGenerationSession` with one captured `GenerationProfile` per operation/run;
+  no provider conditionals in controllers or views.
+- DeepSeek key only from User Secrets / `Ai__DeepSeek__ApiKey`; never in the DB, appsettings, logs, responses, audit or UI.
+  Never ask the owner for the key; never print User Secrets.
+- Every billable attempt reserves its maximum cost through `IAiUsageLedger` before dispatch; usage rows hold metadata only.
+  Never weaken the budget, never spend credit automatically: real DeepSeek calls (smoke tests, paid evaluations) only with
+  the owner's explicit approval. Tests mock HTTP.
 
 ## Architecture (Clean Architecture, acyclic)
 
@@ -136,6 +155,7 @@ Phase 4: `docs/development/{phase-4-plan,phase-4-progress,phase-4-handover,phase
 `docs/architecture/{ai-provider-architecture,embedding-indexing,hybrid-retrieval,rag-pipeline,ocr,publication-identifiers}.md` · `docs/security/ai-security.md` ·
 Phase 5: `docs/development/{phase-5-plan,phase-5-progress,phase-5-features,phase-5-manual-acceptance-tests,phase-5-handover}.md` ·
 `docs/architecture/ai-evaluation.md` · `docs/security/{phase-5-security-assessment,malware-scanning}.md` ·
+Hybrid AI: `docs/development/{hybrid-ai-integration-plan,hybrid-ai-integration-progress,hybrid-ai-integration-handover,hybrid-ai-manual-acceptance-tests}.md` ·
 Phase 6: `docs/development/{phase-6-plan,phase-6-progress,phase-6-ci-investigation,phase-6-evaluation-report,phase-6-security-verification,phase-6-requirements-verification,phase-6-defect-register,phase-6-owner-acceptance-guide,phase-6-handover}.md` · raw evidence `docs/evaluation/phase-6/`
 
 ## Known production limitations

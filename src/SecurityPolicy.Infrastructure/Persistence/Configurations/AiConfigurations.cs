@@ -134,6 +134,7 @@ public sealed class ConversationMessageConfiguration : IEntityTypeConfiguration<
         builder.Property(m => m.Content).IsRequired();
         builder.Property(m => m.PartsJson).HasColumnType("jsonb");
         builder.Property(m => m.GenerationModel).HasMaxLength(ConversationMessage.ModelMaxLength);
+        builder.Property(m => m.GenerationProvider).HasMaxLength(ConversationMessage.ProviderMaxLength);
         builder.Property(m => m.EmbeddingSpace).HasMaxLength(EmbeddingJob.SpaceMaxLength);
         builder.HasOne<Conversation>().WithMany().HasForeignKey(m => m.ConversationId).OnDelete(DeleteBehavior.Cascade);
         builder.HasIndex(m => new { m.ConversationId, m.Sequence }).IsUnique();

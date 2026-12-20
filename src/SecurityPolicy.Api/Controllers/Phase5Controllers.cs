@@ -159,6 +159,12 @@ public sealed class EvaluationController(IEvaluationService evaluation, IAnalyti
     public async Task<ActionResult<EvaluationRunResponse>> Start(StartEvaluationRunRequest request, CancellationToken cancellationToken) =>
         this.ToActionResult(await evaluation.StartRunAsync(request, cancellationToken));
 
+    /// <summary>Hybrid AI: conservative cost estimate for a run (nothing is sent to any provider).</summary>
+    [HttpGet("datasets/{id:guid}/estimate")]
+    public async Task<ActionResult<EvaluationCostEstimateResponse>> Estimate(Guid id, [FromQuery] string? provider, [FromQuery] bool? thinking,
+        CancellationToken cancellationToken) =>
+        this.ToActionResult(await evaluation.EstimateRunAsync(id, provider, thinking, cancellationToken));
+
     [HttpPost("runs/{id:guid}/cancel")]
     public async Task<ActionResult<EvaluationRunResponse>> Cancel(Guid id, CancellationToken cancellationToken) =>
         this.ToActionResult(await evaluation.CancelRunAsync(id, cancellationToken));

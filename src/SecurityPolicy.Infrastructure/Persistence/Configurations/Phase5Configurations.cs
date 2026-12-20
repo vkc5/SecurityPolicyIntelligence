@@ -133,6 +133,9 @@ public sealed class EvaluationRunConfiguration : IEntityTypeConfiguration<Evalua
         builder.Property(r => r.EmbeddingSpace).HasMaxLength(200);
         builder.Property(r => r.PipelineVersion).HasMaxLength(50);
         builder.Property(r => r.Configuration).HasMaxLength(EvaluationRun.ConfigurationMaxLength);
+        builder.Property(r => r.GenerationProvider).HasMaxLength(40);
+        builder.Property(r => r.RequestedGeneration).HasMaxLength(EvaluationRun.ConfigurationMaxLength);
+        builder.Property(r => r.EstimatedMaximumCostUsd).HasPrecision(14, 8);
         builder.Ignore(r => r.IsFinished);
         builder.HasIndex(r => new { r.Status, r.CreatedAtUtc });
         builder.HasIndex(r => r.DatasetId);

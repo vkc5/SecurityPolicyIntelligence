@@ -41,6 +41,11 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
     public DbSet<Domain.Evaluation.EvaluationCase> EvaluationCases => Set<Domain.Evaluation.EvaluationCase>();
     public DbSet<Domain.Evaluation.EvaluationRun> EvaluationRuns => Set<Domain.Evaluation.EvaluationRun>();
     public DbSet<Domain.Evaluation.EvaluationResult> EvaluationResults => Set<Domain.Evaluation.EvaluationResult>();
+    public DbSet<AiProviderSettings> AiProviderSettings => Set<AiProviderSettings>();
+    public DbSet<AiUsageRecord> AiUsageRecords => Set<AiUsageRecord>();
+
+    /// <summary>Hybrid AI: serializes budget reservations across requests and API instances (transaction-scoped).</summary>
+    internal const long AiBudgetLockKey = 7_315_002_002;
 
     public async Task AcquireAdministratorChangeLockAsync(CancellationToken cancellationToken)
     {

@@ -85,13 +85,37 @@ public sealed class EvaluationController(PortalApiClient api) : AdminController
         return RedirectToAction(nameof(Dataset), new { id = result.Value.Summary.Id });
     }
 
-    [HttpPost]
-    public async Task<IActionResult> StartRun(Guid datasetId, string? label, CancellationToken cancellationToken)
+    /// <summary>
+    /// Start page for a run: choose the answer provider (without changing the global setting) and see the upper-bound cost.
+    /// A paid (external) run is only queued after the administrator ticks the explicit cost confirmation.
+    /// </summary>
+    [HttpGet]
+    public async Task<IActionResult> StartRun(Guid datasetId, string? label, string? provider, bool? thinking, CancellationToken cancellationToken)
     {
-        var result = await api.StartEvaluationRunAsync(new StartEvaluationRunRequest(datasetId, string.IsNullOrWhiteSpace(label) ? null : label.Trim()), cancellationToken);
+        var dataset = await api.GetEvaluationDatasetAsync(datasetId, cancellationToken);
+        if (!dataset.Succeeded)
+        {
+            return NotFound();
+        }
+
+        string chosen = StartRunPageViewModel.Normalize(provider);
+        var estimate = await api.EstimateEvaluationRunAsync(datasetId, chosen, thinking, cancellationToken);
+        return View(new StartRunPageViewModel(dataset.Value!.Summary, chosen, thinking, label, estimate.Value,
+            estimate.Succeeded ? null : estimate.Problem!.Title));
+    }
+
+    [HttpPost]
+    [ActionName(nameof(StartRun))]
+    public async Task<IActionResult> StartRunPost(Guid datasetId, string? label, string? provider, bool? thinking, bool confirmEstimatedCost,
+        CancellationToken cancellationToken)
+    {
+        string chosen = StartRunPageViewModel.Normalize(provider);
+        var request = new StartEvaluationRunRequest(datasetId, string.IsNullOrWhiteSpace(label) ? null : label.Trim(), chosen, thinking, confirmEstimatedCost);
+        var result = await api.StartEvaluationRunAsync(request, cancellationToken);
         if (!result.Succeeded)
         {
-            return Failed(result.Problem!, nameof(Index));
+            this.Error(result.Problem!.Title);
+            return RedirectToAction(nameof(StartRun), new { datasetId, label, provider = chosen, thinking });
         }
 
         this.Success("The evaluation run was queued. It runs in the background, one question at a time; this page shows its progress.");

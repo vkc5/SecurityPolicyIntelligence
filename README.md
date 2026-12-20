@@ -17,6 +17,7 @@ with a local AI model, using only documents they may read, with verifiable citat
 | 4 final | Publication identifiers (metadata, search, retrieval, validation), local OCR for scanned PDF pages (Tesseract in a separate worker process), attribution of external publications, pipeline `spi-pipeline-3.0` | Implemented 2026-12-03, rehearsed on a disposable database copy; migration, reprocessing and acceptance are owner steps — see [Phase 4 final handover](docs/development/phase-4-final-handover.md) |
 | 5 | Security hardening (request limits, rate limits, headers, local malware-scanning integration — scanner not deployed), optional TOTP MFA, version comparison with optional AI summary, advanced search, notifications, bookmarks, employee and administrator dashboards, administrator AI evaluation and analytics | Implemented 2026-12-04, migration rehearsed (not applied); **not accepted** — see [Phase 5 handover](docs/development/phase-5-handover.md). 5.4, 5.6, 5.13–5.15 deferred |
 | 6 | System testing and evaluation: CI failure fixed (evaluation worker start-up), CI workflow updated, full regression, real-model evaluation (retrieval, answers, citations, conversations), security verification, performance and bounded concurrency, fault injection, browser checks; 6 defects fixed | Completed 2026-12-13, **not accepted**; GitHub Actions not yet verified on GitHub (owner push) — see [Phase 6 handover](docs/development/phase-6-handover.md) and [owner acceptance guide](docs/development/phase-6-owner-acceptance-guide.md) |
+| Hybrid AI | Administrator-selectable Local / Hybrid mode: DeepSeek (`deepseek-flash`) generates answers from authorized passages while embeddings, retrieval, authorization and citation checks stay local; spending limit, usage dashboard, connection tests, provider labels, per-run evaluation provider with cost confirmation | Implemented 2026-12-20, **not accepted**; migration applied to the development database (backup verified); minimal real DeepSeek smoke test passed (fictional data, 0.002 USD) — see [Hybrid AI handover](docs/development/hybrid-ai-integration-handover.md) |
 
 Real Gmail authentication and delivery are **unverified** until you configure your App Password and confirm a test
 email in your inbox.
@@ -87,6 +88,7 @@ dotnet ef database update --project src/SecurityPolicy.Infrastructure --startup-
 powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File scripts\Bootstrap-Administrator.ps1 -Email you@company.example
 
 # 4. Local AI runtime (Ollama in Docker, GPU if available; no API keys) — see docs/development/ai-configuration.md
+#    Optional Hybrid AI: set the DeepSeek key in User Secrets yourself — see docs/development/hybrid-ai-integration-handover.md
 powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File scripts\Initialize-LocalAi.ps1
 
 # 5. Gmail SMTP (prompts for the App Password) — see docs/development/email-configuration.md

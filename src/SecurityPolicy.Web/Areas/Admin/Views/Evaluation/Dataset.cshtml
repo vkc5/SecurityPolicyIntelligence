@@ -13,10 +13,7 @@
     </div>
     <div class="page-actions">
         <a class="btn btn-outline" asp-action="CreateDataset" asp-route-derivedFromId="@s.Id">@Html.Icon("plus") New version</a>
-        <form method="post" asp-action="StartRun" data-loading>
-            <input type="hidden" name="datasetId" value="@s.Id" />
-            <button type="submit" class="btn btn-primary" data-loading-text="Queuing…">@Html.Icon("activity") Start a run</button>
-        </form>
+        <a class="btn btn-primary" asp-action="StartRun" asp-route-datasetId="@s.Id">@Html.Icon("activity") Start a run</a>
     </div>
 </header>
 

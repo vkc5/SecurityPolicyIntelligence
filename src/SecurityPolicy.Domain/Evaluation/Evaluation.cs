@@ -231,6 +231,30 @@ public sealed class EvaluationRun
 
     public int ScopeDocumentCount { get; private set; }
 
+    /// <summary>Hybrid AI: the generation provider of the run (Ollama, DeepSeek, Test). Null for runs created before the enhancement (local).</summary>
+    public string? GenerationProvider { get; private set; }
+
+    /// <summary>
+    /// JSON snapshot of the generation profile captured when the run was created (provider, model, thinking, limits). The
+    /// worker uses exactly this profile for the whole run, whatever the global setting is later. Null for older runs.
+    /// </summary>
+    public string? RequestedGeneration { get; private set; }
+
+    /// <summary>Conservative upper-bound estimate of the external cost, confirmed by the administrator (USD; null for local runs).</summary>
+    public decimal? EstimatedMaximumCostUsd { get; private set; }
+
+    public void CaptureGeneration(string provider, string profileJson, decimal? estimatedMaximumCostUsd)
+    {
+        if (Status != EvaluationRunStatus.Pending)
+        {
+            throw new InvalidOperationException("The generation profile is captured before the run starts.");
+        }
+
+        GenerationProvider = provider;
+        RequestedGeneration = profileJson.Length > ConfigurationMaxLength ? profileJson[..ConfigurationMaxLength] : profileJson;
+        EstimatedMaximumCostUsd = estimatedMaximumCostUsd;
+    }
+
     public bool IsFinished => Status is EvaluationRunStatus.Completed or EvaluationRunStatus.Failed or EvaluationRunStatus.Cancelled;
 
     public void Start(string generationModel, string embeddingSpace, string pipelineVersion, string configuration, int scopeDocumentCount, DateTimeOffset now)

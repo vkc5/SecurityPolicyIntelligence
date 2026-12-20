@@ -10,7 +10,7 @@
     <div>
         <span class="eyebrow">Administration</span>
         <h1>AI and indexing</h1>
-        <p>Local AI providers, semantic index coverage and indexing jobs. Embeddings are computed on this organization's own AI runtime; no document text is sent to external services.</p>
+        <p>AI providers, semantic index coverage and indexing jobs. Embeddings are always computed on this organization's own AI runtime; indexing never sends document text to external services. Which model writes answers (local or Hybrid) is chosen in <a asp-controller="AiProvider" asp-action="Index">AI provider settings</a>.</p>
     </div>
     <div class="page-actions">
         <a class="btn btn-outline" href="@returnUrl">@Html.Icon("refresh") Refresh</a>

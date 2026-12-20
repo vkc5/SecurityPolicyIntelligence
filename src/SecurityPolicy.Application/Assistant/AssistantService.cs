@@ -36,21 +36,72 @@ public interface IAssistantService
     /// Phase 5 (AI evaluation): answers one question for the given subject through exactly the same pipeline as the
     /// assistant (scope, understanding, retrieval, generation, validation) without storing a conversation.
     /// </summary>
-    Task<SingleAnswer> AnswerOnceAsync(string question, AccessSubject subject, CancellationToken cancellationToken);
+    /// <param name="session">Generation session of the caller (evaluation runs keep one profile for the whole run); null: the active profile.</param>
+    Task<SingleAnswer> AnswerOnceAsync(string question, AccessSubject subject, CancellationToken cancellationToken, IGenerationSession? session = null);
 }
 
 /// <param name="CitedDocumentIds">Documents of the validated citations, in citation order (may repeat).</param>
-public sealed record SingleAnswer(AnswerStatus Status, string Content, IReadOnlyList<Guid> CitedDocumentIds, string Model, string EmbeddingSpace);
+public sealed record SingleAnswer(AnswerStatus Status, string Content, IReadOnlyList<Guid> CitedDocumentIds, string Model, string EmbeddingSpace,
+    string? Provider = null, AiFailureKind? Failure = null);
 
-/// <summary>Limits concurrent generations on the local GPU; waiting requests time out instead of piling up.</summary>
+/// <summary>
+/// Limits concurrent generations on the local GPU; waiting requests time out instead of piling up. External (Hybrid AI)
+/// generations use a separate, larger pool: they do not occupy the local GPU.
+/// </summary>
 public sealed class GenerationGate(IOptions<AiOptions> options) : IDisposable
 {
     private readonly SemaphoreSlim slots = new(options.Value.Assistant.MaximumConcurrentGenerations, options.Value.Assistant.MaximumConcurrentGenerations);
+    private readonly SemaphoreSlim externalSlots = new(options.Value.DeepSeek.MaximumConcurrentRequests, options.Value.DeepSeek.MaximumConcurrentRequests);
 
     public async Task<IDisposable?> EnterAsync(CancellationToken cancellationToken) =>
         await slots.WaitAsync(TimeSpan.FromSeconds(options.Value.Assistant.QueueTimeoutSeconds), cancellationToken) ? new Release(slots) : null;
 
-    public void Dispose() => slots.Dispose();
+    /// <summary>
+    /// Enters the pool for the session's profile. With fallback enabled an external session may switch to the local model,
+    /// so it also takes the local slot (as it would in Local mode).
+    /// </summary>
+    public async Task<IDisposable?> EnterAsync(GenerationProfile profile, CancellationToken cancellationToken)
+    {
+        if (!profile.IsExternal)
+        {
+            return await EnterAsync(cancellationToken);
+        }
+
+        if (!await externalSlots.WaitAsync(TimeSpan.FromSeconds(options.Value.Assistant.QueueTimeoutSeconds), cancellationToken))
+        {
+            return null;
+        }
+
+        var external = new Release(externalSlots);
+        if (!profile.FallbackToLocal)
+        {
+            return external;
+        }
+
+        IDisposable? localSlot = await EnterAsync(cancellationToken);
+        if (localSlot is null)
+        {
+            external.Dispose();
+            return null;
+        }
+
+        return new Both(external, localSlot);
+    }
+
+    public void Dispose()
+    {
+        slots.Dispose();
+        externalSlots.Dispose();
+    }
+
+    private sealed class Both(IDisposable first, IDisposable second) : IDisposable
+    {
+        public void Dispose()
+        {
+            second.Dispose();
+            first.Dispose();
+        }
+    }
 
     private sealed class Release(SemaphoreSlim slots) : IDisposable
     {
@@ -76,7 +127,7 @@ internal sealed class AssistantService(
     IAccessSubjectResolver subjects,
     IRetrievalScopeResolver scopes,
     IRetrievalService retrieval,
-    IChatCompletionProvider generator,
+    IGenerationRouter router,
     IEmbeddingProvider embeddings,
     IQueryUnderstandingService understanding,
     GenerationGate gate,
@@ -186,13 +237,15 @@ internal sealed class AssistantService(
         return Result.Success();
     }
 
-    public async Task<SingleAnswer> AnswerOnceAsync(string question, AccessSubject subject, CancellationToken cancellationToken)
+    public async Task<SingleAnswer> AnswerOnceAsync(string question, AccessSubject subject, CancellationToken cancellationToken, IGenerationSession? session = null)
     {
         string cleaned = AnswerValidator.Clean(question);
         RetrievalScope scope = await scopes.ResolveAsync(subject, cancellationToken);
-        Outcome outcome = await AnswerAsync(cleaned, [], scope, subject, cancellationToken);
+        session ??= await router.BeginAsync(null, null, cancellationToken);
+        Outcome outcome = await AnswerAsync(cleaned, [], scope, subject, session, cancellationToken);
         return new SingleAnswer(outcome.Status, outcome.Content, [.. outcome.Cited.Select(c => c.Chunk.DocumentId)],
-            outcome.Metrics.GenerationModel ?? generator.Model.Model, embeddings.Model.Space);
+            outcome.Metrics.GenerationModel ?? session.Profile.Model, embeddings.Model.Space, outcome.Metrics.GenerationProvider ?? session.Profile.Provider,
+            outcome.Failure);
     }
 
     public async Task<Result<AskQuestionResponse>> AskAsync(Guid conversationId, AskQuestionRequest request, CancellationToken cancellationToken)
@@ -238,7 +291,9 @@ internal sealed class AssistantService(
             conversation.Rename(question, now);
         }
 
-        Outcome outcome = await AnswerAsync(question, history, scopeNow, subject, cancellationToken);
+        // One generation profile for the whole answer (understanding, generation, corrections), captured now.
+        IGenerationSession session = await router.BeginAsync(null, null, cancellationToken);
+        Outcome outcome = await AnswerAsync(question, history, scopeNow, subject, session, cancellationToken);
         var stored = new StoredAnswer(outcome.Parts.Select(p => new StoredPart(p.Text, p.Citations.ToList(), p.Kind)).ToList(),
             outcome.Context.Count == 0 ? null : outcome.Context.ToList());
         ConversationMessage answer = ConversationMessage.Answer(conversationId, sequence + 1, outcome.Status, outcome.Content,
@@ -264,6 +319,8 @@ internal sealed class AssistantService(
                 ["intent"] = outcome.Intent,
                 ["citations"] = outcome.Cited.Count.ToString(CultureInfo.InvariantCulture),
                 ["model"] = metrics.GenerationModel,
+                ["provider"] = metrics.GenerationProvider,
+                ["fallback"] = metrics.GenerationFallback ? "true" : null,
                 ["retrievalMs"] = metrics.RetrievalMilliseconds?.ToString(CultureInfo.InvariantCulture),
                 ["understandingMs"] = outcome.UnderstandingMilliseconds?.ToString(CultureInfo.InvariantCulture),
                 ["generationMs"] = metrics.GenerationMilliseconds?.ToString(CultureInfo.InvariantCulture),
@@ -280,35 +337,39 @@ internal sealed class AssistantService(
 
     /// <param name="Context">Earlier answers given to the model as conversation context (hidden together with this one if they become hidden).</param>
     /// <param name="Intent">Coarse intent for audit/metrics (no content).</param>
+    /// <param name="Failure">Provider failure that made the answer unavailable (not stored; lets evaluation runs stop on budget exhaustion).</param>
     private sealed record Outcome(AnswerStatus Status, List<ValidatedPart> Parts, string Content, AnswerMetrics Metrics, List<EvidenceItem> Cited,
-        IReadOnlyCollection<Guid> Context, string Intent, int? UnderstandingMilliseconds);
+        IReadOnlyCollection<Guid> Context, string Intent, int? UnderstandingMilliseconds, AiFailureKind? Failure = null);
 
     private async Task<Outcome> AnswerAsync(string question, List<HistoryTurn> history, RetrievalScope scope, AccessSubject subject,
-        CancellationToken cancellationToken)
+        IGenerationSession session, CancellationToken cancellationToken)
     {
         AiOptions settings = options.Value;
-        string model = generator.Model.Model;
+        string model = session.Profile.Model;
         string space = embeddings.Model.Space;
         Guid[] context = history.Where(h => h.AnswerId is not null).Select(h => h.AnswerId!.Value).ToArray();
         string language = QueryPlanner.Language(question);
 
-        // One GPU slot covers understanding and generation, so a request never waits twice.
-        using IDisposable? slot = await gate.EnterAsync(cancellationToken);
+        // One slot covers understanding and generation, so a request never waits twice (the local GPU slot, or the
+        // external pool in Hybrid mode).
+        using IDisposable? slot = await gate.EnterAsync(session.Profile, cancellationToken);
         if (slot is null)
         {
             return Unavailable(Localized(language, "The assistant is busy answering other questions. Try again in a minute.",
-                "المساعد مشغول بالإجابة عن أسئلة أخرى. حاول مرة أخرى بعد دقيقة."), null, model, space, context, "busy");
+                "المساعد مشغول بالإجابة عن أسئلة أخرى. حاول مرة أخرى بعد دقيقة."), null, model, space, context, "busy", provider: session.Profile.Provider);
         }
 
         QueryUnderstandingResult understood;
         try
         {
-            understood = await understanding.UnderstandAsync(question, history, scope, cancellationToken);
+            understood = await understanding.UnderstandAsync(question, history, scope, cancellationToken, session);
         }
         catch (AiProviderException exception)
         {
             logger.LogWarning("Query understanding failed ({FailureKind}).", exception.Kind);
-            return Unavailable(UnavailableMessage(language, exception.Kind), null, model, space, context, "unavailable");
+            return Unavailable(UnavailableMessage(language, exception.Kind), null, session.Profile.Model, space, context, "unavailable",
+                provider: session.Profile.Provider) with
+            { Failure = exception.Kind };
         }
 
         QueryPlan plan = understood.Plan;
@@ -316,8 +377,8 @@ internal sealed class AssistantService(
         int understandingMs = (int)understood.Milliseconds;
         string intent = plan.Intent.ToString() + (plan.Task == FollowUpTask.None ? string.Empty : "/" + plan.Task);
         AnswerMetrics Metrics(int? retrievalMs, int? generationMs, int promptTokens, int completionTokens, int attempts) =>
-            new(model, space, retrievalMs, (generationMs ?? 0) + understandingMs, promptTokens + understood.PromptTokens,
-                completionTokens + understood.CompletionTokens, attempts);
+            new(session.Profile.Model, space, retrievalMs, (generationMs ?? 0) + understandingMs, promptTokens + understood.PromptTokens,
+                completionTokens + understood.CompletionTokens, attempts, session.Profile.Provider, session.FellBack);
 
         if (!plan.NeedsDocuments)
         {
@@ -410,7 +471,7 @@ internal sealed class AssistantService(
         // The evidence is ranked; when the request would not fit the model's context window, the lowest-ranked items are
         // left out (never the instructions) instead of refusing to answer. The provider still checks the real token count.
         List<EvidenceItem> evidence = [.. retrieved.Evidence];
-        int limit = generator.Model.ContextTokens - settings.Generation.MaximumOutputTokens;
+        int limit = session.Model.ContextTokens - settings.Generation.MaximumOutputTokens;
         int fixedTokens = TokenBudget.GenerationEstimate(AnswerPrompt.SystemPrompt) + TokenBudget.GenerationEstimate(AnswerPrompt.ResponseSchema);
         string userMessage = AnswerPrompt.UserMessage(task, evidence);
         while (evidence.Count > 1 && fixedTokens + TokenBudget.GenerationEstimate(userMessage) > limit)
@@ -428,8 +489,9 @@ internal sealed class AssistantService(
             while (attempts <= settings.Assistant.MaximumCorrectionAttempts)
             {
                 attempts++;
-                ChatCompletionResult completion = await generator.CompleteAsync(
-                    new ChatCompletionRequest(AnswerPrompt.SystemPrompt, messages, AnswerPrompt.ResponseSchema, settings.Generation.MaximumOutputTokens),
+                ChatCompletionResult completion = await session.CompleteAsync(
+                    new ChatCompletionRequest(AnswerPrompt.SystemPrompt, messages, AnswerPrompt.ResponseSchema, settings.Generation.MaximumOutputTokens,
+                        attempts == 1 ? AiOperation.AnswerGeneration : AiOperation.AnswerCorrection),
                     cancellationToken);
                 promptTokens += completion.PromptTokens ?? 0;
                 completionTokens += completion.CompletionTokens ?? 0;
@@ -449,8 +511,9 @@ internal sealed class AssistantService(
         catch (AiProviderException exception)
         {
             logger.LogWarning("Answer generation failed ({FailureKind}).", exception.Kind);
-            return Unavailable(UnavailableMessage(language, exception.Kind), retrievalMs, model, space, context, intent,
-                (int)watch.ElapsedMilliseconds + understandingMs);
+            return Unavailable(UnavailableMessage(language, exception.Kind), retrievalMs, session.Profile.Model, space, context, intent,
+                (int)watch.ElapsedMilliseconds + understandingMs, session.Profile.Provider) with
+            { Failure = exception.Kind };
         }
 
         AnswerMetrics metrics = Metrics(retrievalMs, (int)watch.ElapsedMilliseconds, promptTokens, completionTokens, attempts);
@@ -530,10 +593,15 @@ internal sealed class AssistantService(
         return kept;
     }
 
-    private static string UnavailableMessage(string language, AiFailureKind kind) => kind == AiFailureKind.ContextOverflow
-        ? Localized(language, "The question needs more context than the assistant can process. Ask a narrower question.",
-            "يحتاج السؤال إلى سياق أكبر مما يستطيع المساعد معالجته. اطرح سؤالًا أكثر تحديدًا.")
-        : Localized(language, "The AI service is currently unavailable. Try again later.", "خدمة الذكاء الاصطناعي غير متاحة حاليًا. حاول مرة أخرى لاحقًا.");
+    private static string UnavailableMessage(string language, AiFailureKind kind) => kind switch
+    {
+        AiFailureKind.ContextOverflow => Localized(language, "The question needs more context than the assistant can process. Ask a narrower question.",
+            "يحتاج السؤال إلى سياق أكبر مما يستطيع المساعد معالجته. اطرح سؤالًا أكثر تحديدًا."),
+        AiFailureKind.BudgetExhausted or AiFailureKind.InsufficientBalance => Localized(language,
+            "The AI assistant has reached its usage limit for the external AI service. Please contact your administrator.",
+            "وصل المساعد إلى حد الاستخدام المسموح لخدمة الذكاء الاصطناعي الخارجية. يرجى التواصل مع المسؤول."),
+        _ => Localized(language, "The AI service is currently unavailable. Try again later.", "خدمة الذكاء الاصطناعي غير متاحة حاليًا. حاول مرة أخرى لاحقًا.")
+    };
 
     private static string NotFound(string language, bool noDocuments) => noDocuments
         ? Localized(language, "There are no documents available to you yet, so I can't answer questions about them.",
@@ -542,8 +610,8 @@ internal sealed class AssistantService(
             "لم أجد هذا في المستندات المتاحة لك. إذا كنت تعتقد أن سياسة ما تغطيه، فجرّب ذكر اسم السياسة أو وصف الموضوع بكلمات أخرى.");
 
     private static Outcome Unavailable(string message, int? retrievalMs, string model, string space, IReadOnlyCollection<Guid> context, string intent,
-        int? generationMs = null) =>
-        new(AnswerStatus.Unavailable, [], message, new AnswerMetrics(model, space, retrievalMs, generationMs, null, null, 0), [], context, intent, null);
+        int? generationMs = null, string? provider = null) =>
+        new(AnswerStatus.Unavailable, [], message, new AnswerMetrics(model, space, retrievalMs, generationMs, null, null, 0, provider), [], context, intent, null);
 
     /// <summary>Plain-text form of the answer (copy, history context): one block per line, list markers, citation labels.</summary>
     public static string Render(IEnumerable<ValidatedPart> parts)
@@ -655,7 +723,8 @@ internal sealed class AssistantService(
         CancellationToken cancellationToken, IReadOnlyCollection<Guid>? only)
     {
         Visibility visibility = await VisibilityAsync(messages, subject, cancellationToken);
-        bool testProvider = generator.Model.IsTestProvider;
+        // Answers stored before the hybrid AI enhancement have no provider: they were generated by the local provider.
+        string localProvider = options.Value.Generation.Provider;
         var mapped = new List<ConversationMessageResponse>(messages.Count);
         foreach (ConversationMessage m in messages.Where(m => only is null || only.Contains(m.Id)))
         {
@@ -675,7 +744,10 @@ internal sealed class AssistantService(
             mapped.Add(new ConversationMessageResponse(m.Id, m.Sequence, "Assistant", m.Status?.ToString(),
                 hidden ? string.Empty : m.Content, parts, hidden ? [] : own, hidden,
                 hidden ? "This answer is hidden because it relied on a document you can no longer access." : null,
-                m.Feedback.ToString(), m.CreatedAtUtc, testProvider && m.GenerationModel is not null));
+                m.Feedback.ToString(), m.CreatedAtUtc, (m.GenerationProvider ?? localProvider) == AiOptions.TestProvider && m.GenerationModel is not null,
+                hidden || m.GenerationModel is null || m.Status is AnswerStatus.Unavailable or AnswerStatus.Rejected
+                    ? null
+                    : GenerationLabels.For(m.GenerationProvider ?? localProvider, m.GenerationModel, m.GenerationFallback)));
         }
 
         return mapped;

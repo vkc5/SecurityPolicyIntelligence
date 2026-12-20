@@ -48,7 +48,12 @@
         <div class="card-header"><h2 id="config-heading">Configuration recorded for this run</h2></div>
         <div class="card-body">
             <dl class="dl">
+                <dt>Answer provider</dt><dd>@(r.GenerationLabel ?? "—")@if (r.ThinkingEnabled == true) { <span class="xsmall muted"> · thinking on</span> }</dd>
                 <dt>Answer model</dt><dd><code>@(r.GenerationModel ?? "—")</code></dd>
+                @if (r.EstimatedMaximumCostUsd is { } maxCost)
+                {
+                    <dt>External cost</dt><dd>@((r.ExternalCostUsd ?? 0m).ToString("0.0000", System.Globalization.CultureInfo.InvariantCulture)) USD estimated · @r.ExternalRequests requests · upper bound @maxCost.ToString("0.0000", System.Globalization.CultureInfo.InvariantCulture) USD</dd>
+                }
                 <dt>Embedding space</dt><dd><code>@(r.EmbeddingSpace ?? "—")</code></dd>
                 <dt>Processing pipeline</dt><dd><code>@(r.PipelineVersion ?? "—")</code></dd>
                 <dt>Indexed documents in scope</dt><dd>@r.ScopeDocumentCount</dd>

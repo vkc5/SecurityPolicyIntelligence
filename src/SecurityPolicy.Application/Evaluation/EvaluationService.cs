@@ -21,6 +21,9 @@ public interface IEvaluationService
     Task<Result<PagedResponse<EvaluationRunResponse>>> ListRunsAsync(int? page, int? pageSize, CancellationToken cancellationToken);
     Task<Result<EvaluationRunResponse>> GetRunAsync(Guid id, CancellationToken cancellationToken);
     Task<Result<EvaluationRunResponse>> StartRunAsync(StartEvaluationRunRequest request, CancellationToken cancellationToken);
+
+    /// <summary>Hybrid AI: conservative cost estimate for running a dataset with a provider (nothing is sent).</summary>
+    Task<Result<EvaluationCostEstimateResponse>> EstimateRunAsync(Guid datasetId, string? generationProvider, bool? thinkingEnabled, CancellationToken cancellationToken);
     Task<Result<EvaluationRunResponse>> CancelRunAsync(Guid id, CancellationToken cancellationToken);
     Task<Result<PagedResponse<EvaluationResultResponse>>> ListResultsAsync(Guid runId, string? verdict, string? review, int? page, int? pageSize, CancellationToken cancellationToken);
     Task<Result<EvaluationResultResponse>> ReviewAsync(Guid resultId, ReviewEvaluationResultRequest request, CancellationToken cancellationToken);
@@ -38,6 +41,9 @@ internal sealed class EvaluationService(
     IAccessSubjectResolver subjects,
     IAuditService audit,
     IEvaluationSignal signal,
+    Ai.IAiRuntimeSettings runtime,
+    Ai.IAiUsageLedger ledger,
+    Microsoft.Extensions.Options.IOptions<Ai.AiOptions> aiOptions,
     TimeProvider clock) : IEvaluationService
 {
     public const int MaximumQueuedRuns = 3;
@@ -247,10 +253,41 @@ internal sealed class EvaluationService(
             return Errors.Conflict($"At most {MaximumQueuedRuns} evaluation runs can be queued or running. Wait for one to finish or cancel it.", ErrorCodes.EvaluationState);
         }
 
+        // Hybrid AI: the generation profile is captured now and used for the whole run, whatever the global setting is later.
+        Result<(Ai.GenerationProfile Profile, EvaluationCostEstimateResponse Estimate)> resolved =
+            await ResolveAsync(dataset.Cases.Count, request.GenerationProvider, request.ThinkingEnabled, cancellationToken);
+        if (!resolved.Succeeded)
+        {
+            return resolved.Error!;
+        }
+
+        (Ai.GenerationProfile profile, EvaluationCostEstimateResponse estimate) = resolved.Value;
+        if (profile.IsExternal)
+        {
+            if (!estimate.ApiKeyConfigured)
+            {
+                return Errors.Validation("The DeepSeek API key is not configured on the server, so a DeepSeek run cannot start.", nameof(request.GenerationProvider));
+            }
+
+            if (!estimate.WithinBudget)
+            {
+                return Errors.Conflict(string.Create(CultureInfo.InvariantCulture,
+                    $"The estimated maximum cost ({estimate.MaximumCostUsd:0.0000} USD) exceeds the remaining application budget ({estimate.RemainingBudgetUsd:0.0000} USD). Use a smaller dataset or raise the spending limit."), ErrorCodes.AiBudgetExhausted);
+            }
+
+            if (!request.ConfirmEstimatedCost)
+            {
+                return Errors.Conflict(string.Create(CultureInfo.InvariantCulture,
+                    $"This run uses the paid external provider (estimated at most {estimate.MaximumCostUsd:0.0000} USD). Confirm the estimate to start it."),
+                    ErrorCodes.CostConfirmationRequired);
+            }
+        }
+
         EvaluationRun run;
         try
         {
             run = new EvaluationRun(dataset.Id, request.Label, dataset.Cases.Count, subject.UserId, clock.GetUtcNow());
+            run.CaptureGeneration(profile.Provider, profile.ToJson(), profile.IsExternal ? estimate.MaximumCostUsd : null);
         }
         catch (ArgumentException exception)
         {
@@ -262,9 +299,75 @@ internal sealed class EvaluationService(
         await db.SaveChangesAsync(cancellationToken);
         signal.Notify();
         await audit.RecordAsync(AuditActions.EvaluationRunRequested, AuditOutcome.Success, "EvaluationRun", run.Id.ToString(),
-            new Dictionary<string, string?> { ["datasetId"] = dataset.Id.ToString(), ["cases"] = run.TotalCases.ToString(CultureInfo.InvariantCulture) },
+            new Dictionary<string, string?>
+            {
+                ["datasetId"] = dataset.Id.ToString(),
+                ["cases"] = run.TotalCases.ToString(CultureInfo.InvariantCulture),
+                ["provider"] = profile.Provider,
+                ["model"] = profile.Model,
+                ["thinking"] = profile.ThinkingEnabled ? "true" : "false",
+                ["estimatedMaximumCostUsd"] = profile.IsExternal ? estimate.MaximumCostUsd.ToString("0.0000", CultureInfo.InvariantCulture) : null
+            },
             cancellationToken: cancellationToken);
         return await GetRunAsync(run.Id, cancellationToken);
+    }
+
+    public async Task<Result<EvaluationCostEstimateResponse>> EstimateRunAsync(Guid datasetId, string? generationProvider, bool? thinkingEnabled,
+        CancellationToken cancellationToken)
+    {
+        if (await DenyAsync(cancellationToken) is { } denied)
+        {
+            return denied;
+        }
+
+        int cases = await db.EvaluationCases.CountAsync(c => c.DatasetId == datasetId, cancellationToken);
+        if (cases == 0 && !await db.EvaluationDatasets.AnyAsync(d => d.Id == datasetId, cancellationToken))
+        {
+            return Errors.NotFound("dataset");
+        }
+
+        Result<(Ai.GenerationProfile Profile, EvaluationCostEstimateResponse Estimate)> resolved =
+            await ResolveAsync(cases, generationProvider, thinkingEnabled, cancellationToken);
+        return resolved.Succeeded ? resolved.Value.Estimate : resolved.Error!;
+    }
+
+    /// <summary>"Active" (default) = the provider active now; "Ollama"/"Local" = the local model; "DeepSeek" = the external provider.</summary>
+    private async Task<Result<(Ai.GenerationProfile Profile, EvaluationCostEstimateResponse Estimate)>> ResolveAsync(int questions, string? provider,
+        bool? thinking, CancellationToken cancellationToken)
+    {
+        Ai.RuntimeAiSettings settings = await runtime.GetAsync(cancellationToken);
+        string choice = string.IsNullOrWhiteSpace(provider) ? "Active" : provider.Trim();
+        Ai.GenerationProfile? profile = choice.ToLowerInvariant() switch
+        {
+            "active" => settings.ActiveProfile,
+            "ollama" or "local" => settings.LocalProfile,
+            "deepseek" or "hybrid" => settings.ExternalProfile,
+            _ => null
+        };
+        if (profile is null)
+        {
+            return Errors.Validation("Choose the active provider, Ollama or DeepSeek.", "GenerationProvider");
+        }
+
+        // A run never falls back: its provider is fixed so results stay comparable.
+        profile = profile with { FallbackToLocal = false };
+        if (thinking is { } t && profile.IsExternal)
+        {
+            profile = profile with
+            {
+                ThinkingEnabled = t,
+                MaximumOutputTokens = t ? Math.Max(profile.MaximumOutputTokens, Domain.Ai.AiProviderSettingsValues.MinimumThinkingOutputTokens) : profile.MaximumOutputTokens
+            };
+        }
+
+        (int calls, decimal maximum) = Ai.EvaluationCostEstimator.Estimate(profile, settings.Pricing, aiOptions.Value, questions);
+        Ai.BudgetState budget = await ledger.GetBudgetAsync(cancellationToken);
+        string explanation = profile.IsExternal
+            ? string.Create(CultureInfo.InvariantCulture,
+                $"Upper bound for {questions} questions × up to {calls} paid requests each, assuming every input token is a cache miss, every answer uses the full output limit and peak prices. Actual cost is usually much lower. DeepSeek's billing is authoritative.")
+            : "Local model: no external requests and no API cost.";
+        return (profile, new EvaluationCostEstimateResponse(profile.Provider, profile.Model, profile.Label, profile.ThinkingEnabled, profile.IsExternal, questions,
+            calls, maximum, budget.RemainingUsd, !profile.IsExternal || maximum <= budget.RemainingUsd, settings.ApiKeyConfigured, explanation));
     }
 
     public async Task<Result<EvaluationRunResponse>> CancelRunAsync(Guid id, CancellationToken cancellationToken)
@@ -408,7 +511,12 @@ internal sealed class EvaluationService(
             }
         }
 
+        Diff("Generation provider", baseline.GenerationProvider ?? Ai.AiOptions.OllamaProvider, candidate.GenerationProvider ?? Ai.AiOptions.OllamaProvider);
         Diff("Generation model", baseline.GenerationModel, candidate.GenerationModel);
+        if (Ai.GenerationProfile.FromJson(baseline.RequestedGeneration)?.ThinkingEnabled != Ai.GenerationProfile.FromJson(candidate.RequestedGeneration)?.ThinkingEnabled)
+        {
+            differences.Add("Thinking mode differs between the runs.");
+        }
         Diff("Embedding space", baseline.EmbeddingSpace, candidate.EmbeddingSpace);
         Diff("Processing pipeline", baseline.PipelineVersion, candidate.PipelineVersion);
         if (!string.Equals(baseline.Configuration, candidate.Configuration, StringComparison.Ordinal))
@@ -498,6 +606,16 @@ internal sealed class EvaluationService(
         Guid[] datasetIds = [.. runs.Select(r => r.DatasetId).Distinct()];
         var datasets = await db.EvaluationDatasets.AsNoTracking().Where(d => datasetIds.Contains(d.Id)).ToDictionaryAsync(d => d.Id, cancellationToken);
         Dictionary<Guid, string> names = await NamesAsync(runs.Select(r => r.RequestedByUserId), cancellationToken);
+        Guid[] runIds = [.. runs.Select(r => r.Id)];
+        var costs = await db.AiUsageRecords.AsNoTracking().Where(u => u.EvaluationRunId != null && runIds.Contains(u.EvaluationRunId.Value))
+            .GroupBy(u => u.EvaluationRunId!.Value)
+            .Select(g => new
+            {
+                g.Key,
+                Requests = g.Count(),
+                Cost = g.Sum(u => u.Status == Domain.Ai.AiUsageStatus.Reserved ? u.ReservedCostUsd : u.EstimatedCostUsd ?? u.ReservedCostUsd)
+            })
+            .ToDictionaryAsync(x => x.Key, cancellationToken);
         var output = new List<EvaluationRunResponse>();
         foreach (EvaluationRun run in runs)
         {
@@ -514,7 +632,11 @@ internal sealed class EvaluationService(
             output.Add(new EvaluationRunResponse(run.Id, run.DatasetId, dataset.Name, dataset.Version, dataset.Purpose.ToString(), run.Label,
                 run.Status.ToString(), run.CreatedAtUtc, run.StartedAtUtc, run.CompletedAtUtc, run.TotalCases, run.CompletedCases,
                 run.CancellationRequested, run.FailureMessage, run.GenerationModel, run.EmbeddingSpace, run.PipelineVersion, run.Configuration,
-                run.ScopeDocumentCount, names.GetValueOrDefault(run.RequestedByUserId, "Unknown user"), metrics));
+                run.ScopeDocumentCount, names.GetValueOrDefault(run.RequestedByUserId, "Unknown user"), metrics,
+                run.GenerationProvider ?? Ai.AiOptions.OllamaProvider,
+                Ai.GenerationLabels.For(run.GenerationProvider ?? Ai.AiOptions.OllamaProvider, run.GenerationModel ?? Ai.GenerationProfile.FromJson(run.RequestedGeneration)?.Model, false),
+                Ai.GenerationProfile.FromJson(run.RequestedGeneration)?.ThinkingEnabled, run.EstimatedMaximumCostUsd,
+                costs.TryGetValue(run.Id, out var cost) ? cost.Cost : null, costs.TryGetValue(run.Id, out var used) ? used.Requests : 0));
         }
 
         return output;

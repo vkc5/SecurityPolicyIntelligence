@@ -123,15 +123,29 @@ public static class DependencyInjection
             services.AddScoped<IEmbeddingProvider, OllamaEmbeddingProvider>();
         }
 
+        // Generation backends (selected per operation by the generation router from the runtime settings). The local
+        // provider is always available; the external provider is used only when an administrator activated Hybrid AI
+        // (or chose it for an evaluation run).
+        services.AddScoped<IGenerationProvider, OllamaChatProvider>();
         if (ai.Generation.Provider == AiOptions.TestProvider)
         {
             services.AddSingleton<TestChatProvider>();
-            services.AddSingleton<IChatCompletionProvider>(provider => provider.GetRequiredService<TestChatProvider>());
+            services.AddSingleton<IGenerationProvider>(provider => provider.GetRequiredService<TestChatProvider>());
         }
-        else
-        {
-            services.AddScoped<IChatCompletionProvider, OllamaChatProvider>();
-        }
+
+        // Hybrid AI: DeepSeek over HTTPS. Redirects are not followed (the bearer token must only go to the configured
+        // endpoint) and logged headers are redacted.
+        services.AddHttpClient<DeepSeekClient>(http =>
+            {
+                http.BaseAddress = new Uri(ai.DeepSeek.BaseUrl.TrimEnd('/') + "/");
+                http.Timeout = Timeout.InfiniteTimeSpan; // per-request timeouts are applied by the client
+            })
+            .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false })
+            .RedactLoggedHeaders(_ => true)
+            .SetHandlerLifetime(TimeSpan.FromMinutes(10));
+        services.AddScoped<IGenerationProvider, DeepSeekChatProvider>();
+        services.AddScoped<IDeepSeekProbe, DeepSeekConnectionProbe>();
+        services.AddScoped<IAiUsageLedger, AiUsageLedger>();
 
         if (ai.Embedding.Provider == AiOptions.TestProvider && ai.Generation.Provider == AiOptions.TestProvider)
         {

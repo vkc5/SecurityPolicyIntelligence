@@ -60,7 +60,8 @@ internal sealed class EvaluationRunner(
     IAssistantService assistant,
     IRetrievalService retrieval,
     IRetrievalScopeResolver scopes,
-    IChatCompletionProvider generator,
+    IGenerationRouter router,
+    IAiRuntimeSettings runtime,
     IEmbeddingProvider embeddings,
     IAuditService audit,
     IOptions<AiOptions> aiOptions,
@@ -102,6 +103,16 @@ internal sealed class EvaluationRunner(
             return true;
         }
 
+        // The run uses the generation profile captured when it was created, for every question, whatever the global
+        // setting is now. Runs queued before the hybrid AI enhancement capture the active profile here.
+        GenerationProfile? profile = GenerationProfile.FromJson(run.RequestedGeneration);
+        if (profile is null)
+        {
+            profile = (await runtime.GetAsync(cancellationToken)).ActiveProfile with { FallbackToLocal = false };
+            run.CaptureGeneration(profile.Provider, profile.ToJson(), null);
+        }
+
+        IGenerationSession session = await router.BeginAsync(profile, run.Id, cancellationToken);
         RetrievalScope scope = await scopes.ResolveAsync(subject, cancellationToken);
         AiOptions ai = aiOptions.Value;
         string configuration = JsonSerializer.Serialize(new
@@ -113,9 +124,9 @@ internal sealed class EvaluationRunner(
                 ai.Assistant.MaximumCorrectionAttempts,
                 ai.Assistant.QuestionMaximumLength
             },
-            Generation = new { ai.Generation.Model, ai.Generation.ContextTokens }
+            Generation = new { profile.Provider, profile.Model, profile.ContextTokens, profile.ThinkingEnabled, profile.MaximumOutputTokens }
         });
-        run.Start(generator.Model.Model, embeddings.Model.Space, processingOptions.Value.PipelineVersion, configuration,
+        run.Start(profile.Model, embeddings.Model.Space, processingOptions.Value.PipelineVersion, configuration,
             scope.Entries.Select(e => e.DocumentId).Distinct().Count(), clock.GetUtcNow());
         await db.SaveChangesAsync(cancellationToken);
         logger.LogInformation("Evaluation run {EvaluationRunId} started ({Cases} questions).", run.Id, run.TotalCases);
@@ -135,7 +146,23 @@ internal sealed class EvaluationRunner(
                 return true;
             }
 
-            db.EvaluationResults.Add(await EvaluateAsync(run, evaluationCase, subject, cancellationToken));
+            EvaluationResult result;
+            try
+            {
+                result = await EvaluateAsync(run, evaluationCase, subject, session, cancellationToken);
+            }
+            catch (AiProviderException exception) when (exception.Kind is AiFailureKind.BudgetExhausted or AiFailureKind.InsufficientBalance)
+            {
+                // Paid runs stop instead of recording an error for every remaining question; partial results are kept.
+                run.Finish(EvaluationRunStatus.Failed, exception.Kind == AiFailureKind.BudgetExhausted
+                    ? $"Stopped after {completed} of {run.TotalCases} questions: the application spending limit for external AI was reached."
+                    : $"Stopped after {completed} of {run.TotalCases} questions: the DeepSeek account balance is insufficient.", clock.GetUtcNow());
+                await db.SaveChangesAsync(cancellationToken);
+                await AuditFinishedAsync(run);
+                return true;
+            }
+
+            db.EvaluationResults.Add(result);
             run.Progress(++completed);
             await db.SaveChangesAsync(cancellationToken);
         }
@@ -147,12 +174,18 @@ internal sealed class EvaluationRunner(
         return true;
     }
 
-    private async Task<EvaluationResult> EvaluateAsync(EvaluationRun run, EvaluationCase evaluationCase, AccessSubject subject, CancellationToken cancellationToken)
+    private async Task<EvaluationResult> EvaluateAsync(EvaluationRun run, EvaluationCase evaluationCase, AccessSubject subject, IGenerationSession session,
+        CancellationToken cancellationToken)
     {
         var watch = Stopwatch.StartNew();
         try
         {
-            SingleAnswer answer = await assistant.AnswerOnceAsync(evaluationCase.Question, subject, cancellationToken);
+            SingleAnswer answer = await assistant.AnswerOnceAsync(evaluationCase.Question, subject, cancellationToken, session);
+            if (answer.Failure is AiFailureKind.BudgetExhausted or AiFailureKind.InsufficientBalance)
+            {
+                throw new AiProviderException(answer.Failure.Value, "The external AI budget or balance is exhausted.");
+            }
+
             int latency = (int)watch.ElapsedMilliseconds;
             RetrievalOutcome retrieved = await retrieval.RetrieveAsync(evaluationCase.Question, subject, RetrievalMode.Hybrid, cancellationToken);
             Guid[] retrievedDocuments = [.. retrieved.Evidence.Select(e => e.Chunk.DocumentId).Distinct()];
@@ -162,7 +195,7 @@ internal sealed class EvaluationRunner(
                 score.CitationPrecision, score.RequiredFound, score.RequiredTotal, score.ForbiddenFound, score.Verdict,
                 score.Verdict == AutomatedVerdict.Error ? "The AI model was unavailable or busy." : null, latency, clock.GetUtcNow());
         }
-        catch (AiProviderException exception)
+        catch (AiProviderException exception) when (exception.Kind is not (AiFailureKind.BudgetExhausted or AiFailureKind.InsufficientBalance))
         {
             logger.LogWarning("Evaluation question failed ({FailureKind}).", exception.Kind);
             return new EvaluationResult(run.Id, evaluationCase.Id, evaluationCase.Ordinal, nameof(AnswerStatus.Unavailable), null, [], 0, [],
@@ -191,7 +224,8 @@ internal sealed class EvaluationRunner(
                 ["status"] = run.Status.ToString(),
                 ["completed"] = run.CompletedCases.ToString(CultureInfo.InvariantCulture),
                 ["total"] = run.TotalCases.ToString(CultureInfo.InvariantCulture),
-                ["model"] = run.GenerationModel
+                ["model"] = run.GenerationModel,
+                ["provider"] = run.GenerationProvider
             }, System, CancellationToken.None);
 }
 

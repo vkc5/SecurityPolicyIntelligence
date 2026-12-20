@@ -1,0 +1,131 @@
+@model AiUsagePageViewModel
+@{
+    ViewData["Title"] = "External AI usage";
+    ViewData["Breadcrumbs"] = QueryUrls.Crumbs(("Dashboard", "/Dashboard"), ("AI provider settings", "/Admin/AiProvider"), ("External AI usage", null));
+    var u = Model.Usage;
+    var inv = System.Globalization.CultureInfo.InvariantCulture;
+    var en = System.Globalization.CultureInfo.GetCultureInfo("en-GB");
+}
+<header class="page-header">
+    <div>
+        <span class="eyebrow">Administration</span>
+        <h1>External AI usage</h1>
+        <p>Billable DeepSeek requests recorded by this application: tokens, estimated cost and outcomes. Prompts, answers, documents and who asked are never recorded here.</p>
+    </div>
+    <div class="page-actions"><a class="btn btn-outline" asp-action="Index">@Html.Icon("arrow-left") Provider settings</a></div>
+</header>
+
+<section class="card mb-4">
+    <div class="card-body">
+        <form method="get" asp-action="Usage" class="filter-grid">
+            <div class="form-field">
+                <label class="form-label" for="from">From (UTC)</label>
+                <input class="form-control" id="from" name="from" type="date" value="@Model.From?.ToString("yyyy-MM-dd")" />
+            </div>
+            <div class="form-field">
+                <label class="form-label" for="to">To (UTC)</label>
+                <input class="form-control" id="to" name="to" type="date" value="@Model.To?.ToString("yyyy-MM-dd")" />
+            </div>
+            <div class="form-field">
+                <span class="form-label" aria-hidden="true">&nbsp;</span>
+                <button type="submit" class="btn btn-primary">@Html.Icon("filter") Show</button>
+            </div>
+        </form>
+        <p class="form-hint mb-0">Default: the last 30 days. At most 366 days.</p>
+    </div>
+</section>
+
+@if (Model.Error is not null)
+{
+    <div class="alert alert-danger" role="alert">@Model.Error</div>
+}
+else if (u is not null)
+{
+    var b = u.Budget;
+    <p class="small muted">@Html.Utc(u.FromUtc) – @Html.Utc(u.ToUtc)</p>
+    <section class="grid grid-stats mb-4" aria-label="Usage figures">
+        <div class="stat-card stat-card--accent"><div><div class="stat-label">Estimated cost</div><div class="stat-value">@u.EstimatedCostUsd.ToString("0.0000", inv)</div><div class="stat-hint">USD in this period</div></div></div>
+        <div class="stat-card"><div><div class="stat-label">Requests</div><div class="stat-value">@u.Requests</div><div class="stat-hint">@u.Succeeded succeeded · @u.Failed failed · @u.InFlight in progress</div></div></div>
+        <div class="stat-card"><div><div class="stat-label">Tokens</div><div class="stat-value">@((u.InputTokens + u.OutputTokens).ToString("N0", en))</div><div class="stat-hint">@u.InputTokens.ToString("N0", en) in · @u.OutputTokens.ToString("N0", en) out@(u.ReasoningTokens > 0 ? $" · {u.ReasoningTokens.ToString("N0", en)} reasoning" : "")</div></div></div>
+        <div class="stat-card"><div><div class="stat-label">Cache-hit rate</div><div class="stat-value">@(u.CacheHitRate is { } r ? r.ToString("P1", inv) : "n/a")</div><div class="stat-hint">Share of input tokens served from DeepSeek's cache</div></div></div>
+        <div class="stat-card"><div><div class="stat-label">Budget remaining</div><div class="stat-value">@b.EstimatedRemainingUsd.ToString("0.0000", inv)</div><div class="stat-hint">of @b.LimitUsd.ToString("0.00", inv) USD (all time: @b.EstimatedSpentUsd.ToString("0.0000", inv) spent)</div></div></div>
+    </section>
+    <p class="form-hint">Estimated with the configured prices@(u.UsageNotReported > 0 ? $"; {u.UsageNotReported} request(s) reported no token usage and are counted at their reserved upper bound" : ""). Average duration: @(u.AverageDurationMs is { } ms ? $"{ms:N0} ms" : "n/a"). DeepSeek's own billing is authoritative.</p>
+
+    @if (u.Requests == 0)
+    {
+        <partial name="_EmptyState" model="@(new EmptyStateModel("chart", "No external requests in this period", "Local AI requests are not billable and are not listed here."))" />
+    }
+    else
+    {
+        decimal maxDay = u.Daily.Count == 0 ? 0m : u.Daily.Max(d => d.EstimatedCostUsd);
+        <section class="card mb-4" aria-labelledby="daily-heading">
+            <div class="card-header"><h2 id="daily-heading">Per day</h2></div>
+            <div class="table-wrap">
+                <table class="data-table metric-table">
+                    <caption class="visually-hidden">External requests and estimated cost per day</caption>
+                    <thead><tr><th scope="col">Date (UTC)</th><th scope="col" class="num">Requests</th><th scope="col" class="num">Failed</th><th scope="col" class="num">Input tokens</th><th scope="col" class="num">Output tokens</th><th scope="col" class="num">Estimated cost (USD)</th><th scope="col"><span class="visually-hidden">Cost compared with the most expensive day</span></th></tr></thead>
+                    <tbody>
+                        @foreach (var d in u.Daily)
+                        {
+                            string cost = d.EstimatedCostUsd.ToString("0.0000", inv);
+                            <tr>
+                                <td>@d.Date.ToString("d MMM yyyy", en)</td>
+                                <td class="num">@d.Requests</td>
+                                <td class="num">@d.Failed</td>
+                                <td class="num">@d.InputTokens.ToString("N0", en)</td>
+                                <td class="num">@d.OutputTokens.ToString("N0", en)</td>
+                                <td class="num">@cost</td>
+                                <td><meter class="cost-meter" min="0" max="@((maxDay > 0 ? maxDay : 1m).ToString(inv))" value="@d.EstimatedCostUsd.ToString(inv)" title="@d.Date.ToString("d MMM yyyy", en): @cost USD">@cost USD</meter></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <div class="grid grid-2">
+            @foreach (var (id, title, rows, keyHeader) in new[]
+            {
+                ("op", "Per operation", u.ByOperation, "Operation"),
+                ("model", "Per model", u.ByModel, "Model")
+            })
+            {
+                <section class="card" aria-labelledby="@id-heading">
+                    <div class="card-header"><h2 id="@id-heading">@title</h2></div>
+                    <div class="table-wrap">
+                        <table class="data-table metric-table">
+                            <caption class="visually-hidden">External usage @title.ToLowerInvariant()</caption>
+                            <thead><tr><th scope="col">@keyHeader</th><th scope="col" class="num">Requests</th><th scope="col" class="num">Failed</th><th scope="col" class="num">Tokens</th><th scope="col" class="num">Cost (USD)</th></tr></thead>
+                            <tbody>
+                                @foreach (var g in rows)
+                                {
+                                    <tr><td>@UiHelpers.Label(g.Key)</td><td class="num">@g.Requests</td><td class="num">@g.Failed</td><td class="num">@((g.InputTokens + g.OutputTokens).ToString("N0", en))</td><td class="num">@g.EstimatedCostUsd.ToString("0.0000", inv)</td></tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            }
+        </div>
+
+        @if (u.ByEvaluationRun.Count > 0)
+        {
+            <section class="card mt-6" aria-labelledby="runs-heading">
+                <div class="card-header"><h2 id="runs-heading">Per evaluation run</h2></div>
+                <div class="table-wrap">
+                    <table class="data-table metric-table">
+                        <caption class="visually-hidden">External usage per evaluation run</caption>
+                        <thead><tr><th scope="col">Run</th><th scope="col" class="num">Requests</th><th scope="col" class="num">Failed</th><th scope="col" class="num">Tokens</th><th scope="col" class="num">Cost (USD)</th></tr></thead>
+                        <tbody>
+                            @foreach (var g in u.ByEvaluationRun)
+                            {
+                                <tr><td>@g.Key</td><td class="num">@g.Requests</td><td class="num">@g.Failed</td><td class="num">@((g.InputTokens + g.OutputTokens).ToString("N0", en))</td><td class="num">@g.EstimatedCostUsd.ToString("0.0000", inv)</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        }
+    }
+}

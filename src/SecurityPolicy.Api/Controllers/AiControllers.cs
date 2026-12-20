@@ -120,3 +120,33 @@ public sealed class AiAdministrationController(IAiStatusService status, IIndexin
     public async Task<ActionResult<RetrievalDiagnosticsResponse>> Diagnose(RetrievalDiagnosticsRequest request, CancellationToken cancellationToken) =>
         this.ToActionResult(await status.DiagnoseAsync(request, cancellationToken));
 }
+
+/// <summary>
+/// Hybrid AI enhancement: runtime provider settings (Local / Hybrid), connection tests and external usage. Administrators
+/// only (policy here, role re-checked by the service). The DeepSeek API key is never accepted or returned by any endpoint.
+/// </summary>
+[ApiController]
+[Route("api/v1/ai/provider")]
+[Authorize(Policy = Policies.Administrator)]
+[Produces("application/json")]
+public sealed class AiProviderController(IAiProviderSettingsService settings) : ControllerBase
+{
+    [HttpGet("settings")]
+    public async Task<ActionResult<AiProviderSettingsResponse>> Get(CancellationToken cancellationToken) =>
+        this.ToActionResult(await settings.GetAsync(cancellationToken));
+
+    [HttpPut("settings")]
+    [EnableRateLimiting(RateLimitPolicies.Operations)]
+    public async Task<ActionResult<AiProviderSettingsResponse>> Update(UpdateAiProviderSettingsRequest request, CancellationToken cancellationToken) =>
+        this.ToActionResult(await settings.UpdateAsync(request, cancellationToken));
+
+    [HttpPost("test")]
+    [EnableRateLimiting(RateLimitPolicies.Operations)]
+    public async Task<ActionResult<AiConnectionTestResponse>> Test(AiConnectionTestRequest request, CancellationToken cancellationToken) =>
+        this.ToActionResult(await settings.TestConnectionAsync(request, cancellationToken));
+
+    [HttpGet("usage")]
+    public async Task<ActionResult<AiUsageDashboardResponse>> Usage([FromQuery] DateTimeOffset? from, [FromQuery] DateTimeOffset? to,
+        CancellationToken cancellationToken) =>
+        this.ToActionResult(await settings.GetUsageAsync(from, to, cancellationToken));
+}

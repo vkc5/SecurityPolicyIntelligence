@@ -128,6 +128,193 @@ namespace SecurityPolicy.Infrastructure.Persistence.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("SecurityPolicy.Domain.Ai.AiProviderSettings", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("AlwaysUsePeakPricing")
+                        .HasColumnType("boolean");
+
+                    b.Property<decimal>("CacheHitOffPeakPerMillion")
+                        .HasPrecision(12, 6)
+                        .HasColumnType("numeric(12,6)");
+
+                    b.Property<decimal>("CacheHitPeakPerMillion")
+                        .HasPrecision(12, 6)
+                        .HasColumnType("numeric(12,6)");
+
+                    b.Property<decimal>("CacheMissOffPeakPerMillion")
+                        .HasPrecision(12, 6)
+                        .HasColumnType("numeric(12,6)");
+
+                    b.Property<decimal>("CacheMissPeakPerMillion")
+                        .HasPrecision(12, 6)
+                        .HasColumnType("numeric(12,6)");
+
+                    b.Property<string>("DeepSeekModel")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<bool>("FallbackToLocal")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTimeOffset?>("LastDeepSeekCheckAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("LastDeepSeekCheckMessage")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<DateTimeOffset?>("LastDeepSeekSuccessAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("LastOllamaSuccessAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("MaximumOutputTokens")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Mode")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<decimal>("OutputOffPeakPerMillion")
+                        .HasPrecision(12, 6)
+                        .HasColumnType("numeric(12,6)");
+
+                    b.Property<decimal>("OutputPeakPerMillion")
+                        .HasPrecision(12, 6)
+                        .HasColumnType("numeric(12,6)");
+
+                    b.Property<decimal>("SpendingLimitUsd")
+                        .HasPrecision(12, 6)
+                        .HasColumnType("numeric(12,6)");
+
+                    b.Property<bool>("ThinkingEnabled")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("TimeoutSeconds")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UpdatedByUserId");
+
+                    b.ToTable("AiProviderSettings", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_AiProviderSettings_Limits", "\"MaximumOutputTokens\" BETWEEN 256 AND 16384 AND \"TimeoutSeconds\" BETWEEN 10 AND 600 AND \"SpendingLimitUsd\" >= 0");
+
+                            t.HasCheckConstraint("CK_AiProviderSettings_Prices", "\"CacheHitPeakPerMillion\" >= 0 AND \"CacheHitOffPeakPerMillion\" >= 0 AND \"CacheMissPeakPerMillion\" >= 0 AND \"CacheMissOffPeakPerMillion\" >= 0 AND \"OutputPeakPerMillion\" >= 0 AND \"OutputOffPeakPerMillion\" >= 0");
+
+                            t.HasCheckConstraint("CK_AiProviderSettings_Singleton", "\"Id\" = 1");
+                        });
+                });
+
+            modelBuilder.Entity("SecurityPolicy.Domain.Ai.AiUsageRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Attempt")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("CacheHitTokens")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("CacheMissTokens")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset?>("CompletedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("DurationMilliseconds")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal?>("EstimatedCostUsd")
+                        .HasPrecision(14, 8)
+                        .HasColumnType("numeric(14,8)");
+
+                    b.Property<Guid?>("EvaluationRunId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("FailureKind")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<int?>("InputTokens")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Model")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<string>("Operation")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<int?>("OutputTokens")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("PeakPricing")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Provider")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<int?>("ReasoningTokens")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("ReservedCostUsd")
+                        .HasPrecision(14, 8)
+                        .HasColumnType("numeric(14,8)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<bool>("Thinking")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("UsageReported")
+                        .HasColumnType("boolean");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedAtUtc");
+
+                    b.HasIndex("EvaluationRunId");
+
+                    b.HasIndex("Status");
+
+                    b.ToTable("AiUsageRecords", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_AiUsageRecords_Attempt", "\"Attempt\" >= 1");
+
+                            t.HasCheckConstraint("CK_AiUsageRecords_Costs", "\"ReservedCostUsd\" >= 0 AND (\"EstimatedCostUsd\" IS NULL OR \"EstimatedCostUsd\" >= 0)");
+                        });
+                });
+
             modelBuilder.Entity("SecurityPolicy.Domain.Ai.ChunkEmbedding", b =>
                 {
                     b.Property<Guid>("Id")
@@ -271,12 +458,19 @@ namespace SecurityPolicy.Infrastructure.Persistence.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
 
+                    b.Property<bool>("GenerationFallback")
+                        .HasColumnType("boolean");
+
                     b.Property<int?>("GenerationMilliseconds")
                         .HasColumnType("integer");
 
                     b.Property<string>("GenerationModel")
                         .HasMaxLength(120)
                         .HasColumnType("character varying(120)");
+
+                    b.Property<string>("GenerationProvider")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
 
                     b.Property<string>("PartsJson")
                         .HasColumnType("jsonb");
@@ -1083,6 +1277,10 @@ namespace SecurityPolicy.Infrastructure.Persistence.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
 
+                    b.Property<decimal?>("EstimatedMaximumCostUsd")
+                        .HasPrecision(14, 8)
+                        .HasColumnType("numeric(14,8)");
+
                     b.Property<string>("FailureMessage")
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
@@ -1090,6 +1288,10 @@ namespace SecurityPolicy.Infrastructure.Persistence.Migrations
                     b.Property<string>("GenerationModel")
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
+
+                    b.Property<string>("GenerationProvider")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
 
                     b.Property<string>("Label")
                         .HasMaxLength(100)
@@ -1101,6 +1303,10 @@ namespace SecurityPolicy.Infrastructure.Persistence.Migrations
 
                     b.Property<Guid>("RequestedByUserId")
                         .HasColumnType("uuid");
+
+                    b.Property<string>("RequestedGeneration")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
 
                     b.Property<int>("ScopeDocumentCount")
                         .HasColumnType("integer");
@@ -1935,6 +2141,22 @@ namespace SecurityPolicy.Infrastructure.Persistence.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("SecurityPolicy.Domain.Ai.AiProviderSettings", b =>
+                {
+                    b.HasOne("SecurityPolicy.Domain.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("SecurityPolicy.Domain.Ai.AiUsageRecord", b =>
+                {
+                    b.HasOne("SecurityPolicy.Domain.Evaluation.EvaluationRun", null)
+                        .WithMany()
+                        .HasForeignKey("EvaluationRunId")
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 
             modelBuilder.Entity("SecurityPolicy.Domain.Ai.ChunkEmbedding", b =>

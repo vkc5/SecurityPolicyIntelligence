@@ -40,6 +40,12 @@ public static class DependencyInjection
         services.AddScoped<Ai.IAiStatusService, Ai.AiStatusService>();
         services.AddSingleton<Assistant.GenerationGate>();
 
+        // Hybrid AI enhancement: runtime provider settings, per-operation generation sessions, usage and budget.
+        services.AddScoped<Ai.IAiRuntimeSettings, Ai.AiRuntimeSettings>();
+        services.AddScoped<Ai.IGenerationRouter, Ai.GenerationRouter>();
+        services.AddScoped<Ai.IChatCompletionProvider, Ai.ActiveGenerationProvider>();
+        services.AddScoped<Ai.IAiProviderSettingsService, Ai.AiProviderSettingsService>();
+
         // Phase 5.
         services.AddScoped<IMfaService, MfaService>();
         services.AddScoped<Notifications.INotificationPublisher, Notifications.NotificationPublisher>();

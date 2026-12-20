@@ -8,7 +8,10 @@ public sealed record AiAvailabilityResponse(
     bool AssistantAvailable,
     string State,
     string Message,
-    bool UsesTestProviders);
+    bool UsesTestProviders,
+    string Mode = "Local",
+    string? GenerationLabel = null,
+    bool ExternalProcessing = false);
 
 /// <summary>Administrator view of one provider (never includes credentials).</summary>
 public sealed record AiProviderStatusResponse(
@@ -222,7 +225,8 @@ public sealed record ConversationMessageResponse(
     string? HiddenReason,
     string Feedback,
     DateTimeOffset CreatedAtUtc,
-    bool FromTestProvider);
+    bool FromTestProvider,
+    string? GeneratedBy = null);
 
 public sealed record ConversationResponse(
     Guid Id,

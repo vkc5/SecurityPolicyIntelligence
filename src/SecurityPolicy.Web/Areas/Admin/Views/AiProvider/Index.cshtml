@@ -1,0 +1,203 @@
+@model AiProviderPageViewModel
+@{
+    ViewData["Title"] = "AI provider settings";
+    ViewData["Breadcrumbs"] = QueryUrls.Crumbs(("Dashboard", "/Dashboard"), ("AI provider settings", null));
+    var s = Model.Settings;
+    var f = Model.Form;
+    var b = s.Budget;
+    var inv = System.Globalization.CultureInfo.InvariantCulture;
+    var t = Model.LastTest;
+}
+<header class="page-header">
+    <div>
+        <span class="eyebrow">Administration</span>
+        <h1>AI provider settings</h1>
+        <p>Choose which model writes answers. Embeddings, the semantic index, retrieval, authorization and citation checks always run on this organization's own servers.</p>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-outline" asp-action="Usage">@Html.Icon("chart") External usage and cost</a>
+    </div>
+</header>
+
+@if (!s.AiEnabled)
+{
+    <div class="alert alert-warning" role="status">@Html.Icon("alert")<div class="alert-body">AI features are disabled (<code>Ai:Enabled=false</code>). Settings can be prepared but have no effect until AI is enabled.</div></div>
+}
+@if (s.ActiveIsExternal)
+{
+    <div class="alert alert-info" role="status">@Html.Icon("info")<div class="alert-body"><strong>Hybrid AI is active.</strong> For each question, the question, recent conversation context and the passages retrieved from documents the asking user may read are sent to DeepSeek to write the answer. Nothing from documents the user cannot read is sent.</div></div>
+}
+
+<section class="grid grid-2" aria-label="Current configuration">
+    <article class="card">
+        <div class="card-header"><h2>Answer generation</h2>@Html.Badge(s.ActiveIsExternal ? "Partial" : "Success", s.Mode == "Hybrid" ? "Hybrid mode" : "Local mode")</div>
+        <div class="card-body">
+            <dl class="dl">
+                <dt>Active provider</dt><dd>@s.ActiveLabel</dd>
+                <dt>Model</dt><dd><code>@s.ActiveModel</code> (@s.ActiveProvider@(s.ActiveIsExternal ? ", external" : ", local"))</dd>
+                <dt>Local model</dt><dd><code>@s.LocalModel</code> (@s.LocalProvider)</dd>
+                <dt>Last change</dt><dd>@(s.Stored ? $"{Html.Utc(s.UpdatedAtUtc)} by {s.UpdatedBy ?? "—"}" : "Never changed — server defaults")</dd>
+                <dt>Settings version</dt><dd>@s.Version</dd>
+            </dl>
+        </div>
+    </article>
+    <article class="card">
+        <div class="card-header"><h2>Embeddings</h2>@Html.Badge("Success", "Always local")</div>
+        <div class="card-body">
+            <dl class="dl">
+                <dt>Provider</dt><dd>@s.EmbeddingProvider (local)</dd>
+                <dt>Model</dt><dd><code>@s.EmbeddingModel</code></dd>
+                <dt>Vector space</dt><dd><code>@s.EmbeddingSpace</code></dd>
+                <dt>Changing mode</dt><dd>Never re-indexes and never changes stored embeddings.</dd>
+            </dl>
+        </div>
+    </article>
+</section>
+
+<section class="grid grid-stats mt-6" aria-label="Application budget">
+    <div class="stat-card stat-card--accent">
+        <div><div class="stat-label">Estimated spending</div><div class="stat-value">@b.EstimatedSpentUsd.ToString("0.0000", inv)</div><div class="stat-hint">USD, application estimate (all time)</div></div>
+        <span class="stat-icon">@Html.Icon("chart")</span>
+    </div>
+    <div class="stat-card">
+        <div><div class="stat-label">Spending limit</div><div class="stat-value">@b.LimitUsd.ToString("0.00", inv)</div><div class="stat-hint">USD, enforced before each request</div></div>
+        <span class="stat-icon">@Html.Icon("lock")</span>
+    </div>
+    <div class="stat-card">
+        <div><div class="stat-label">Remaining</div><div class="stat-value">@b.EstimatedRemainingUsd.ToString("0.0000", inv)</div><div class="stat-hint">@b.InFlightUsd.ToString("0.0000", inv) USD reserved by requests in progress</div></div>
+        <span class="stat-icon">@Html.Icon("check")</span>
+    </div>
+</section>
+<p class="form-hint">These are the application's conservative estimates. DeepSeek's billing and account balance (shown by the connection test) are authoritative.</p>
+
+<section class="card mt-6" aria-labelledby="connection-heading">
+    <div class="card-header"><h2 id="connection-heading">Connections</h2></div>
+    <div class="card-body">
+        <div class="grid grid-2">
+            <div>
+                <h3 class="h-sm">Ollama (local)</h3>
+                <p class="small muted">Last successful check: @Html.Utc(s.LastOllamaSuccessAtUtc)</p>
+                <form method="post" asp-action="Test" data-loading>
+                    <input type="hidden" name="provider" value="Ollama" />
+                    <button type="submit" class="btn btn-outline" data-loading-text="Testing…">@Html.Icon("refresh") Test Ollama</button>
+                </form>
+            </div>
+            <div>
+                <h3 class="h-sm">DeepSeek (external)</h3>
+                <p class="small">API key: @Html.Badge(s.ApiKeyConfigured ? "Success" : "NotConfigured", s.ApiKeyConfigured ? "Configured" : "Not configured")</p>
+                <p class="small muted">Last check: @Html.Utc(s.LastDeepSeekCheckAtUtc)@if (s.LastDeepSeekCheckMessage is not null) { <span> — @s.LastDeepSeekCheckMessage</span> } · last success: @Html.Utc(s.LastDeepSeekSuccessAtUtc)</p>
+                <form method="post" asp-action="Test" data-loading>
+                    <input type="hidden" name="provider" value="DeepSeek" />
+                    <label class="checkbox mb-1"><input type="checkbox" name="sendTestPrompt" value="true" /> <span>Also send one tiny test prompt (billable, under 0.001 USD)</span></label>
+                    <button type="submit" class="btn btn-outline" data-loading-text="Testing…" disabled="@(!s.ApiKeyConfigured)">@Html.Icon("refresh") Test DeepSeek</button>
+                </form>
+                @if (!s.ApiKeyConfigured)
+                {
+                    <p class="form-hint">Set the key on the API server (User Secrets <code>Ai:DeepSeek:ApiKey</code> or environment variable <code>Ai__DeepSeek__ApiKey</code>) and restart the API. The key is never entered on this page.</p>
+                }
+            </div>
+        </div>
+
+        @if (t is not null)
+        {
+            <div class="alert @(t.Succeeded ? "alert-success" : "alert-danger") mt-4" role="status">
+                @Html.Icon(t.Succeeded ? "check" : "alert")
+                <div class="alert-body">
+                    <strong>@t.Provider: @t.Message</strong>
+                    <ul class="stat-inline mt-2">
+                        @if (t.ApiKeyConfigured is { } k) { <li>Key configured <strong>@(k ? "Yes" : "No")</strong></li> }
+                        <li>Reachable <strong>@(t.Reachable ? "Yes" : "No")</strong></li>
+                        @if (t.Authenticated is { } a) { <li>Authenticated <strong>@(a ? "Yes" : "No")</strong></li> }
+                        <li>Model available <strong>@(t.ModelAvailable ? "Yes" : "No")</strong></li>
+                        @if (t.BalanceSufficient is { } bs) { <li>Balance sufficient <strong>@(bs ? "Yes" : "No")</strong></li> }
+                        @foreach (var bal in t.Balances) { <li>Account balance <strong>@(bal.TotalBalance?.ToString("0.00", inv) ?? "—") @bal.Currency</strong></li> }
+                        @if (t.TestPromptSent) { <li>Test prompt cost <strong>@(t.TestPromptEstimatedCostUsd?.ToString("0.000000", inv) ?? "—") USD</strong></li> }
+                    </ul>
+                    @if (t.FailureKind is not null) { <span class="xsmall muted">Failure: @UiHelpers.Label(t.FailureKind) · </span> }
+                    <span class="xsmall muted">Checked @Html.Utc(t.CheckedAtUtc)</span>
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+<section class="card mt-6" aria-labelledby="settings-heading">
+    <div class="card-header"><h2 id="settings-heading">Change settings</h2></div>
+    <div class="card-body">
+        <form method="post" asp-action="Index" class="form-grid form-grid-2" data-loading novalidate>
+            @* "All" renders a hidden <li style="display:none"> on a valid page, which the CSP blocks: render it only with errors (P6-D05). *@
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div asp-validation-summary="All" class="validation-summary-errors span-2" role="alert"></div>
+            }
+            <input type="hidden" name="Form.ExpectedVersion" value="@f.ExpectedVersion" />
+
+            <fieldset class="settings-fieldset span-2">
+                <legend class="form-label">Operating mode</legend>
+                <div class="choice-list">
+                <label class="checkbox"><input type="radio" name="Form.Mode" value="Local" checked="@(f.Mode == "Local")" /> <span><strong>Local AI</strong> — Gemma 4 on Ollama. Questions, summaries and other AI work never use an external service, and there is no fallback to one. Only an administrator&#39;s explicit DeepSeek connection test or DeepSeek evaluation run contacts DeepSeek.</span></label>
+                <label class="checkbox"><input type="radio" name="Form.Mode" value="Hybrid" checked="@(f.Mode == "Hybrid")" /> <span><strong>Hybrid AI</strong> — DeepSeek writes answers from authorized passages; embeddings stay local. Activation requires a configured key and a successful connection check, otherwise the current mode is kept.</span></label>
+                </div>
+            </fieldset>
+
+            <div class="form-field">
+                <label class="form-label" for="Form_DeepSeekModel">DeepSeek model</label>
+                <input class="form-control" id="Form_DeepSeekModel" name="Form.DeepSeekModel" value="@f.DeepSeekModel" maxlength="80" spellcheck="false" />
+                <span class="field-error" asp-validation-for="Form.DeepSeekModel"></span>
+            </div>
+            <div class="form-field">
+                <label class="form-label" for="Form_MaximumOutputTokens">Maximum output tokens</label>
+                <input class="form-control" id="Form_MaximumOutputTokens" name="Form.MaximumOutputTokens" type="number" min="256" max="16384" value="@f.MaximumOutputTokens" />
+                <span class="form-hint">256–16,384; at least 2,048 with thinking.</span>
+                <span class="field-error" asp-validation-for="Form.MaximumOutputTokens"></span>
+            </div>
+            <div class="form-field">
+                <label class="form-label" for="Form_TimeoutSeconds">Timeout (seconds)</label>
+                <input class="form-control" id="Form_TimeoutSeconds" name="Form.TimeoutSeconds" type="number" min="10" max="600" value="@f.TimeoutSeconds" />
+                <span class="field-error" asp-validation-for="Form.TimeoutSeconds"></span>
+            </div>
+            <div class="form-field">
+                <label class="form-label" for="Form_SpendingLimitUsd">Spending limit (USD)</label>
+                <input class="form-control" id="Form_SpendingLimitUsd" name="Form.SpendingLimitUsd" type="number" min="0" max="1000" step="0.01" value="@f.SpendingLimitUsd.ToString("0.00", inv)" />
+                <span class="form-hint">All-time limit on estimated DeepSeek spending. Requests that could exceed it are refused before they are sent.</span>
+                <span class="field-error" asp-validation-for="Form.SpendingLimitUsd"></span>
+            </div>
+            <div class="choice-list span-2">
+                <label class="checkbox"><input type="checkbox" name="Form.ThinkingEnabled" value="true" checked="@f.ThinkingEnabled" /> <span>Thinking mode (slower and more output tokens; reasoning is never shown or stored)</span></label>
+                <label class="checkbox"><input type="checkbox" name="Form.FallbackToLocal" value="true" checked="@f.FallbackToLocal" /> <span>When DeepSeek is unavailable, fall back to local AI (Hybrid mode only; answers are labelled with the provider that actually wrote them)</span></label>
+            </div>
+
+            <fieldset class="settings-fieldset span-2">
+                <legend class="form-label">Pricing (USD per million tokens)</legend>
+                <div class="table-wrap">
+                    <table class="data-table metric-table">
+                        <caption class="visually-hidden">Token prices used for cost estimates</caption>
+                        <thead><tr><th scope="col">Token type</th><th scope="col" class="num">Peak</th><th scope="col" class="num">Off-peak</th></tr></thead>
+                        <tbody>
+                            @foreach (var (label, peak, off, peakValue, offValue) in new[]
+                            {
+                                ("Input, cache hit", "CacheHitPeakPerMillion", "CacheHitOffPeakPerMillion", f.CacheHitPeakPerMillion, f.CacheHitOffPeakPerMillion),
+                                ("Input, cache miss", "CacheMissPeakPerMillion", "CacheMissOffPeakPerMillion", f.CacheMissPeakPerMillion, f.CacheMissOffPeakPerMillion),
+                                ("Output", "OutputPeakPerMillion", "OutputOffPeakPerMillion", f.OutputPeakPerMillion, f.OutputOffPeakPerMillion)
+                            })
+                            {
+                                <tr>
+                                    <th scope="row">@label</th>
+                                    <td class="num"><label class="visually-hidden" for="Form_@peak">@label, peak</label><input class="form-control form-control-sm" id="Form_@peak" name="Form.@peak" type="number" min="0" max="100" step="0.000001" value="@peakValue.ToString(inv)" /></td>
+                                    <td class="num"><label class="visually-hidden" for="Form_@off">@label, off-peak</label><input class="form-control form-control-sm" id="Form_@off" name="Form.@off" type="number" min="0" max="100" step="0.000001" value="@offValue.ToString(inv)" /></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <label class="checkbox mt-2"><input type="checkbox" name="Form.AlwaysUsePeakPricing" value="true" checked="@f.AlwaysUsePeakPricing" /> <span>Always budget with peak prices (recommended; actual billing may be lower)</span></label>
+                <p class="form-hint">Check current prices on DeepSeek's pricing page before changing these. Peak: 01:00–04:00 and 06:00–10:00 UTC on weekdays.</p>
+            </fieldset>
+
+            <div class="form-actions span-2">
+                <a class="btn btn-ghost" asp-action="Index">Discard changes</a>
+                <button type="submit" class="btn btn-primary" data-loading-text="Saving and checking…">@Html.Icon("check") Save settings</button>
+            </div>
+        </form>
+    </div>
+</section>

@@ -53,4 +53,7 @@ public static class ErrorCodes
     public const string ComparisonUnavailable = "comparison_unavailable";
     public const string EvaluationState = "evaluation_state_conflict";
     public const string DatasetContamination = "dataset_contamination";
+    public const string ConcurrencyConflict = "concurrency_conflict";
+    public const string AiBudgetExhausted = "ai_budget_exhausted";
+    public const string CostConfirmationRequired = "cost_confirmation_required";
 }

@@ -79,6 +79,7 @@ public sealed class ConversationMessage
 {
     public const int QuestionMaxLength = 2000;
     public const int ModelMaxLength = 120;
+    public const int ProviderMaxLength = 40;
 
     private ConversationMessage() { }
 
@@ -105,6 +106,8 @@ public sealed class ConversationMessage
             Content = content,
             PartsJson = partsJson,
             GenerationModel = Truncate(metrics.GenerationModel, ModelMaxLength),
+            GenerationProvider = Truncate(metrics.GenerationProvider, ProviderMaxLength),
+            GenerationFallback = metrics.GenerationFallback,
             EmbeddingSpace = Truncate(metrics.EmbeddingSpace, EmbeddingJob.SpaceMaxLength),
             RetrievalMilliseconds = metrics.RetrievalMilliseconds,
             GenerationMilliseconds = metrics.GenerationMilliseconds,
@@ -125,6 +128,13 @@ public sealed class ConversationMessage
     public string? PartsJson { get; private set; }
 
     public string? GenerationModel { get; private set; }
+
+    /// <summary>Provider that actually generated the answer (Ollama, DeepSeek, Test). Null for answers stored before the hybrid AI enhancement (all local).</summary>
+    public string? GenerationProvider { get; private set; }
+
+    /// <summary>Generated locally because the external provider failed and the administrator had enabled fallback.</summary>
+    public bool GenerationFallback { get; private set; }
+
     public string? EmbeddingSpace { get; private set; }
     public int? RetrievalMilliseconds { get; private set; }
     public int? GenerationMilliseconds { get; private set; }
@@ -157,7 +167,8 @@ public sealed class ConversationMessage
 }
 
 public sealed record AnswerMetrics(string? GenerationModel, string? EmbeddingSpace, int? RetrievalMilliseconds,
-    int? GenerationMilliseconds, int? PromptTokens, int? CompletionTokens, int? ValidationAttempts);
+    int? GenerationMilliseconds, int? PromptTokens, int? CompletionTokens, int? ValidationAttempts, string? GenerationProvider = null,
+    bool GenerationFallback = false);
 
 /// <summary>
 /// A validated reference from an answer to the exact stored chunk text it relies on. Stores locations only — never

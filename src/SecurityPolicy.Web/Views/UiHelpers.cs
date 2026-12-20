@@ -51,6 +51,14 @@ public static class UiHelpers
         "Test" => "Test provider",
         "TableRow" => "Table row",
         "ListItem" => "List item",
+        "AnswerGeneration" => "Answer generation",
+        "AnswerCorrection" => "Answer correction",
+        "QueryUnderstanding" => "Query understanding",
+        "ChangeSummary" => "Change summary",
+        "ConnectionTest" => "Connection test",
+        "InsufficientBalance" => "Insufficient balance",
+        "BudgetExhausted" => "Spending limit reached",
+        "RateLimited" => "Rate limited",
         null or "" => "—",
         _ => value
     };

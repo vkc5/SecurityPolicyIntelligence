@@ -97,3 +97,52 @@ run. Phase 5 adds tests for the change-summary validator (`SummaryValidationKeep
 comparison and summary authorization (`ComparisonRequiresDownloadAccessAndShowsDeterministicChanges`), search scope
 (`SearchAppliesPermissionsBeforeResultsAndCounts`) and analytics privacy. No new model-quality measurement was made in
 Phase 5 (the models and retrieval settings are unchanged).
+
+## Hybrid AI additions (2026-12-20)
+
+The owner has company approval to send document passages of **all classifications** to DeepSeek for answer generation
+(Hybrid mode). This approval changes *where* answers are generated, not *who may read what*.
+
+### What changes in Hybrid mode
+
+| Aspect | Local AI | Hybrid AI |
+| --- | --- | --- |
+| Where answers are generated | Ollama on the API host | DeepSeek (external service, outside the organization) |
+| Data that leaves the organization | none | per question: system prompt, the question, visible conversation context, and the retrieved passages (with document titles, versions and section references) the asking user may read now |
+| Never sent | — | API keys, passwords, tokens, connection strings, MFA secrets, user names, e-mail addresses, user ids, passages the user cannot read, other users' conversations |
+| Embeddings / index | local | local (unchanged; no cloud embeddings) |
+| Cost | none | billed per token; application budget enforced before each request |
+| Provider-side retention | n/a | governed by DeepSeek's terms and privacy policy (no retention statement was found in the API documentation on 2026-12-20; the owner must review the terms) |
+
+### Controls
+
+- Authorization is applied before any external request is built: the same `RetrievalScopeResolver` /
+  `DocumentAccessPolicy` scope filters retrieval inside SQL; DeepSeek is never relied upon to enforce access.
+  Integration test `HybridModeSendsOnlyAuthorizedPassagesTracksUsageAndLabelsAnswers` inspects every outgoing payload.
+- Model output stays untrusted: the same evidence labels, `AnswerValidator` and `AnswerRenderer` apply; reasoning text
+  (`reasoning_content`) is discarded and never shown or stored.
+- Prompt-injection defences are unchanged (passages are data in the JSON input; server-issued labels only). A different
+  model may follow injected instructions differently; the validator still rejects uncited or invented content.
+- The key is read from User Secrets / environment variables, attached per request, redacted from HTTP logging, never in
+  exceptions, responses, audit records or the browser. The settings page shows only Configured / Not configured.
+- HTTPS only, redirects disabled (a redirect could otherwise carry the bearer token elsewhere).
+- Local mode makes no external request for questions, change summaries, diagnostics or Local evaluation runs, and never falls back to an
+  external provider (tested). Two explicit administrator actions are the only exceptions: *Test DeepSeek* (free `/models` and
+  `/user/balance` checks; the tiny billable prompt only when ticked) and an evaluation run for which the administrator chooses
+  DeepSeek and confirms the cost. Both are administrator-only and audited (`ai.provider.connection_tested`, `ai.evaluation.run_requested`
+  with the provider); runs record usage. (tested). Activating Hybrid requires the key and a
+  successful free connection check; otherwise the previous mode is kept and the rejection is audited.
+- Spending: reservations at maximum cost under a database lock, so concurrent requests cannot exceed the limit; usage
+  records hold metadata only. Paid evaluation runs need an explicit cost confirmation and are never started automatically.
+- Users see a notice in the assistant while Hybrid mode is active, and every answer is labelled with the provider that
+  actually generated it (kept on historical answers).
+- Audit: `ai.mode.changed`, `ai.provider_settings.changed` (old → new non-secret values), `ai.provider_settings.rejected`,
+  `ai.provider.connection_tested`; assistant and comparison audit records include the provider.
+
+### Residual risks
+
+- Document passages of all classifications are processed by a third party under its terms (owner-approved).
+- Cost estimates depend on configured prices and reported usage; DeepSeek's billing is authoritative.
+- The budget is enforced by this application only; set a spending cap in the DeepSeek account as well.
+- Automated tests never call DeepSeek (mocked HTTP; CI needs no key). One owner-approved smoke test (2026-12-20) used real
+  DeepSeek with fictional documents only; its payloads were inspected (see the Hybrid AI handover § 7).

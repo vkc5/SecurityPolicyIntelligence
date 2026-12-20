@@ -1,0 +1,110 @@
+@model StartRunPageViewModel
+@{
+    ViewData["Title"] = "Start an evaluation run";
+    ViewData["Breadcrumbs"] = QueryUrls.Crumbs(("Dashboard", "/Dashboard"), ("AI evaluation", "/Admin/Evaluation"), ("Start a run", null));
+    var d = Model.Dataset;
+    var e = Model.Estimate;
+    var inv = System.Globalization.CultureInfo.InvariantCulture;
+}
+<header class="page-header">
+    <div>
+        <span class="eyebrow">AI evaluation</span>
+        <h1>Start a run</h1>
+        <p>@d.Name · version @d.Version · @d.CaseCount questions. The provider chosen here applies to this run only; the global AI setting is not changed.</p>
+    </div>
+</header>
+
+<section class="card mb-4" aria-labelledby="provider-heading">
+    <div class="card-header"><h2 id="provider-heading">Answer provider</h2></div>
+    <div class="card-body">
+        <form method="get" asp-action="StartRun" class="filter-grid">
+            <input type="hidden" name="datasetId" value="@d.Id" />
+            <input type="hidden" name="label" value="@Model.Label" />
+            <div class="form-field">
+                <label class="form-label" for="provider">Provider</label>
+                <select class="form-select" id="provider" name="provider">
+                    @foreach (var p in StartRunPageViewModel.Providers)
+                    {
+                        <option value="@p.Value" selected="@(p.Value == Model.Provider)">@p.Text</option>
+                    }
+                </select>
+            </div>
+            <div class="form-field">
+                <label class="form-label" for="thinking">DeepSeek thinking</label>
+                <select class="form-select" id="thinking" name="thinking">
+                    <option value="" selected="@(Model.Thinking is null)">Use the saved setting</option>
+                    <option value="false" selected="@(Model.Thinking == false)">Off</option>
+                    <option value="true" selected="@(Model.Thinking == true)">On (slower, more output tokens)</option>
+                </select>
+            </div>
+            <div class="form-field">
+                <span class="form-label" aria-hidden="true">&nbsp;</span>
+                <button type="submit" class="btn btn-outline">@Html.Icon("refresh") Update estimate</button>
+            </div>
+        </form>
+        <p class="form-hint mb-0">Thinking applies to DeepSeek only. Embeddings and retrieval always stay local (bge-m3); only the answer step changes.</p>
+    </div>
+</section>
+
+@if (Model.EstimateError is not null)
+{
+    <div class="alert alert-danger" role="alert">@Html.Icon("alert")<div class="alert-body">@Model.EstimateError</div></div>
+}
+else if (e is not null)
+{
+    <section class="card mb-4" aria-labelledby="estimate-heading">
+        <div class="card-header"><h2 id="estimate-heading">Run configuration</h2>@Html.Badge(e.IsExternal ? "Partial" : "Success", e.IsExternal ? "External, paid" : "Local, no cost")</div>
+        <div class="card-body">
+            <dl class="dl">
+                <dt>Provider</dt><dd>@e.Label</dd>
+                <dt>Model</dt><dd><code>@e.Model</code></dd>
+                @if (e.IsExternal)
+                {
+                    <dt>Thinking</dt><dd>@(e.ThinkingEnabled ? "On" : "Off")</dd>
+                    <dt>Maximum estimated cost</dt><dd><strong>@e.MaximumCostUsd.ToString("0.0000", inv) USD</strong> (upper bound)</dd>
+                    <dt>Remaining application budget</dt><dd>@e.RemainingBudgetUsd.ToString("0.0000", inv) USD</dd>
+                    <dt>API key</dt><dd>@Html.Badge(e.ApiKeyConfigured ? "Success" : "NotConfigured", e.ApiKeyConfigured ? "Configured" : "Not configured")</dd>
+                }
+            </dl>
+            <p class="form-hint">@e.Explanation</p>
+            @if (e.IsExternal)
+            {
+                <div class="alert alert-warning" role="status">@Html.Icon("alert")<div class="alert-body">This run sends each question and the passages retrieved for it (from documents the evaluation scope can read) to DeepSeek and spends real credit. A run stops when the application budget or the DeepSeek balance runs out; results collected until then are kept.</div></div>
+            }
+        </div>
+    </section>
+
+    <form method="post" asp-action="StartRun" class="card" data-loading>
+        <div class="card-body">
+            <input type="hidden" name="datasetId" value="@d.Id" />
+            <input type="hidden" name="provider" value="@Model.Provider" />
+            @if (Model.Thinking is { } t)
+            {
+                <input type="hidden" name="thinking" value="@(t ? "true" : "false")" />
+            }
+            <div class="form-field">
+                <label class="form-label" for="label">Run label (optional)</label>
+                <input class="form-control" id="label" name="label" maxlength="100" value="@Model.Label" />
+            </div>
+            @if (e.IsExternal)
+            {
+                <label class="checkbox mb-4">
+                    <input type="checkbox" name="confirmEstimatedCost" value="true" required />
+                    <span>I confirm this paid run with a maximum estimated cost of @e.MaximumCostUsd.ToString("0.0000", inv) USD.</span>
+                </label>
+            }
+            else
+            {
+                <input type="hidden" name="confirmEstimatedCost" value="false" />
+            }
+            <div class="row-flex">
+                <button type="submit" class="btn btn-primary" data-loading-text="Queuing…" disabled="@(e.IsExternal && (!e.WithinBudget || !e.ApiKeyConfigured))">@Html.Icon("activity") Start the run</button>
+                <a class="btn btn-outline" asp-action="Dataset" asp-route-id="@d.Id">Cancel</a>
+            </div>
+            @if (e.IsExternal && !e.WithinBudget)
+            {
+                <p class="form-hint">The upper bound exceeds the remaining budget. Use a smaller dataset or raise the spending limit in AI provider settings.</p>
+            }
+        </div>
+    </form>
+}

@@ -133,3 +133,53 @@ no swapping). Measurements: [phase-4-refinement-report.md](phase-4-refinement-re
 - Publication identifiers: [publication-identifiers.md](../architecture/publication-identifiers.md).
 - Migration `20261203110957_Phase4PublicationIdentifiersAndOcr` (additive; 9 columns, 5 checks) and the complete owner
   procedure: [phase-4-final-handover.md](phase-4-final-handover.md).
+
+## Hybrid AI — DeepSeek (2026-12-20)
+
+Answer generation can use DeepSeek (Hybrid mode) instead of the local Gemma model. Embeddings always stay on Ollama
+`bge-m3`; switching modes never re-indexes. Architecture: [ai-provider-architecture.md](../architecture/ai-provider-architecture.md#hybrid-ai-local-and-hybrid-modes-2026-12-20).
+Handover and commands: [hybrid-ai-integration-handover.md](hybrid-ai-integration-handover.md).
+
+### API key (server configuration only)
+
+The key is never stored in appsettings, `.env`, PostgreSQL, the browser or logs. Set it yourself on the API host:
+
+```powershell
+# Option A — User Secrets (development; prompts so the key is not in your shell history)
+$key = Read-Host "DeepSeek API key" -AsSecureString
+dotnet user-secrets set "Ai:DeepSeek:ApiKey" ([System.Net.NetworkCredential]::new('', $key).Password) --project src/SecurityPolicy.Api
+Remove-Variable key
+
+# Option B — environment variable for the API process only (current session)
+$env:Ai__DeepSeek__ApiKey = [System.Net.NetworkCredential]::new('', (Read-Host "DeepSeek API key" -AsSecureString)).Password
+
+# Check only whether it is configured (never prints the value)
+dotnet user-secrets list --project src/SecurityPolicy.Api | Select-String -SimpleMatch "Ai:DeepSeek:ApiKey" -Quiet
+
+# Remove it
+dotnet user-secrets remove "Ai:DeepSeek:ApiKey" --project src/SecurityPolicy.Api
+```
+
+Restart the API after changing the key. The settings page then shows **API key: Configured**.
+
+### Settings reference (`Ai:` section; defaults)
+
+| Setting | Default | Notes |
+| --- | --- | --- |
+| `DefaultMode` | `Local` | Used only until an administrator first saves the provider settings (then the database row wins). |
+| `DeepSeek:BaseUrl` | `https://api.deepseek.com` | HTTPS required (http only for loopback test doubles). |
+| `DeepSeek:ApiKey` | empty | User Secrets / `Ai__DeepSeek__ApiKey` only. |
+| `DeepSeek:Model` | `deepseek-flash` | Initial value; administrators can change it on the settings page. |
+| `DeepSeek:ThinkingEnabled` | `false` | Initial value. Always sent explicitly (DeepSeek defaults to thinking on). |
+| `DeepSeek:MaximumOutputTokens` | `4096` | 256–16,384; ≥ 2,048 with thinking. |
+| `DeepSeek:TimeoutSeconds` | `120` | 10–600, per request. |
+| `DeepSeek:MaximumRetries` | `1` | 0–3, transient failures only. |
+| `DeepSeek:RetryBaseDelayMilliseconds` | `1000` | Exponential back-off with 25 % jitter. |
+| `DeepSeek:MaximumConcurrentRequests` | `4` | Concurrent external generations per API instance. |
+| `DeepSeek:ContextTokens` | `65536` | Prompt budget used by the RAG pipeline for DeepSeek (model supports 1M). |
+| `DeepSeek:SpendingLimitUsd` | `5` | Initial all-time application limit; enforced before every request. |
+| `DeepSeek:FallbackToLocal` | `false` | Initial value; Hybrid only. |
+| `DeepSeek:Pricing:*` | 0.006 / 0.003 cache hit, 0.30 / 0.15 cache miss, 1.20 / 0.60 output (USD per 1M, peak / off-peak); `AlwaysUsePeakPricing=true` | Verify on DeepSeek's pricing page; editable on the settings page. |
+
+The administrator values (mode, model, thinking, output tokens, timeout, fallback, limit, prices) are stored in
+`AiProviderSettings` after the first save; the configuration values above are only the initial defaults.

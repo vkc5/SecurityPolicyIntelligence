@@ -1,4 +1,5 @@
 using System.Globalization;
+using SecurityPolicy.Contracts.Ai;
 using SecurityPolicy.Contracts.Auth;
 using SecurityPolicy.Contracts.Common;
 using SecurityPolicy.Contracts.Documents;
@@ -126,6 +127,30 @@ public sealed partial class PortalApiClient
 
     public Task<ApiResult<EvaluationRunResponse>> StartEvaluationRunAsync(StartEvaluationRunRequest request, CancellationToken ct) =>
         SendAsync<EvaluationRunResponse>(HttpMethod.Post, "api/v1/admin/evaluation/runs", request, ct);
+
+    public Task<ApiResult<EvaluationCostEstimateResponse>> EstimateEvaluationRunAsync(Guid datasetId, string? provider, bool? thinking, CancellationToken ct) =>
+        SendAsync<EvaluationCostEstimateResponse>(HttpMethod.Get, Query($"api/v1/admin/evaluation/datasets/{datasetId:D}/estimate", new()
+        {
+            ["provider"] = provider,
+            ["thinking"] = thinking?.ToString(CultureInfo.InvariantCulture).ToLowerInvariant()
+        }), null, ct);
+
+    // ---- Hybrid AI: provider settings, connection tests, usage (administrators) ----
+    public Task<ApiResult<AiProviderSettingsResponse>> GetAiProviderSettingsAsync(CancellationToken ct) =>
+        SendAsync<AiProviderSettingsResponse>(HttpMethod.Get, "api/v1/ai/provider/settings", null, ct);
+
+    public Task<ApiResult<AiProviderSettingsResponse>> UpdateAiProviderSettingsAsync(UpdateAiProviderSettingsRequest request, CancellationToken ct) =>
+        SendAsync<AiProviderSettingsResponse>(HttpMethod.Put, "api/v1/ai/provider/settings", request, ct, longRunning: true);
+
+    public Task<ApiResult<AiConnectionTestResponse>> TestAiProviderAsync(AiConnectionTestRequest request, CancellationToken ct) =>
+        SendAsync<AiConnectionTestResponse>(HttpMethod.Post, "api/v1/ai/provider/test", request, ct, longRunning: true);
+
+    public Task<ApiResult<AiUsageDashboardResponse>> GetAiUsageAsync(DateTimeOffset? from, DateTimeOffset? to, CancellationToken ct) =>
+        SendAsync<AiUsageDashboardResponse>(HttpMethod.Get, Query("api/v1/ai/provider/usage", new()
+        {
+            ["from"] = from?.ToString("O", CultureInfo.InvariantCulture),
+            ["to"] = to?.ToString("O", CultureInfo.InvariantCulture)
+        }), null, ct);
 
     public Task<ApiResult<EvaluationRunResponse>> CancelEvaluationRunAsync(Guid id, CancellationToken ct) =>
         SendAsync<EvaluationRunResponse>(HttpMethod.Post, $"api/v1/admin/evaluation/runs/{id:D}/cancel", null, ct);

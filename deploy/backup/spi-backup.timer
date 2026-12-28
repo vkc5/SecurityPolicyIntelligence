@@ -1,0 +1,9 @@
+[Unit]
+Description=Nightly Security Policy Intelligence backup
+
+[Timer]
+OnCalendar=*-*-* 02:30:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

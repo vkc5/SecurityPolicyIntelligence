@@ -1,0 +1,116 @@
+# Cloud overlay for one Linux server behind Cloudflare (spipolicy.site). Uses the published images: no source build.
+# Combine with the base file (PostgreSQL + Ollama) and, on an NVIDIA server, the GPU file. In the server's .env:
+#   COMPOSE_FILE=docker-compose.yml:docker-compose.gpu.yml:docker-compose.cloud.yml
+#   COMPOSE_PROFILES=ai
+#   SPI_TAG=<published image tag>
+# Then: docker compose pull && docker compose run --rm migrate && docker compose up -d
+# Needs Docker Compose v2.24 or later (!reset). See CLOUD_DEPLOYMENT.md.
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "10m", max-file: "5" }
+
+services:
+  postgres:
+    ports: !reset []                  # no host port: reachable only on the backend network
+    networks: [backend]
+    logging: *logging
+
+  ollama:
+    ports: !reset []                  # no host port
+    environment:
+      OLLAMA_HOST: "127.0.0.1:11434"  # loopback of the namespace shared with the API only
+    networks:
+      backend:
+        ipv4_address: 172.30.0.30
+        aliases: [api]                # the API shares this namespace; the Web app calls https://api:7002
+    logging: *logging
+
+  api:
+    image: ${SPI_REGISTRY:-ghcr.io/vkc5}/spi-api:${SPI_TAG:?Set SPI_TAG in .env}
+    pull_policy: missing
+    network_mode: "service:ollama"    # 127.0.0.1 is Ollama's loopback, so Ai:Ollama:BaseUrl stays loopback-only
+    depends_on:
+      ollama: { condition: service_started, restart: true }
+      postgres: { condition: service_healthy }
+    env_file: [/etc/spi/api.env]
+    secrets: [spi_tls_cert, spi_tls_key, spi_internal_ca]
+    volumes:
+      - spi_documents:/data/documents
+      - spi_api_keys:/data/keys
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "--cacert", "/run/secrets/spi_internal_ca", "https://localhost:7002/health/ready"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+    logging: *logging
+
+  web:
+    image: ${SPI_REGISTRY:-ghcr.io/vkc5}/spi-web:${SPI_TAG:?Set SPI_TAG in .env}
+    pull_policy: missing
+    depends_on:
+      api: { condition: service_healthy }
+    env_file: [/etc/spi/web.env]
+    environment:
+      SSL_CERT_FILE: /run/secrets/spi_internal_ca   # trust the internal CA for Web -> API HTTPS
+    secrets: [spi_tls_cert, spi_tls_key, spi_internal_ca]
+    volumes:
+      - spi_web_keys:/data/keys
+    networks:
+      edge: { ipv4_address: 172.30.1.20 }
+      backend: { ipv4_address: 172.30.0.20 }
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "--cacert", "/run/secrets/spi_internal_ca", "https://localhost:7001/Account/Login"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    logging: *logging
+
+  caddy:
+    image: caddy:${CADDY_IMAGE_TAG:-2.10}
+    depends_on:
+      web: { condition: service_healthy }
+    ports: ["443:443"]                # allow only Cloudflare's IP ranges in the provider firewall
+    volumes:
+      - ./deploy/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./deploy/caddy/cloudflare-trusted.caddy:/etc/caddy/cloudflare-trusted.caddy:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    secrets: [cf_origin_cert, cf_origin_key, spi_internal_ca]
+    networks:
+      edge: { ipv4_address: 172.30.1.10 }
+    restart: unless-stopped
+    logging: *logging
+
+  migrate:
+    profiles: [tools]                 # only when asked: docker compose run --rm migrate
+    image: ${SPI_REGISTRY:-ghcr.io/vkc5}/spi-migrate:${SPI_TAG:?Set SPI_TAG in .env}
+    pull_policy: missing
+    depends_on:
+      postgres: { condition: service_healthy }
+    env_file: [/etc/spi/api.env]
+    entrypoint: ["/bin/sh", "-c", "exec /efbundle --connection \"$$ConnectionStrings__Database\""]
+    networks: [backend]
+
+networks:
+  backend:
+    ipam: { config: [{ subnet: 172.30.0.0/24 }] }
+  edge:
+    ipam: { config: [{ subnet: 172.30.1.0/24 }] }
+
+volumes:
+  spi_documents:
+  spi_api_keys:
+  spi_web_keys:
+  caddy_data:
+  caddy_config:
+
+secrets:
+  spi_tls_cert:    { file: /etc/spi/secrets/spi-internal.crt }
+  spi_tls_key:     { file: /etc/spi/secrets/spi-internal.key }
+  spi_internal_ca: { file: /etc/spi/secrets/spi-internal-ca.crt }
+  cf_origin_cert:  { file: /etc/spi/secrets/cf-origin.crt }
+  cf_origin_key:   { file: /etc/spi/secrets/cf-origin.key }

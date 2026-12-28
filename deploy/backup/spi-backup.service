@@ -1,0 +1,8 @@
+[Unit]
+Description=Security Policy Intelligence backup
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/spi/deploy/backup/spi-backup.sh

@@ -1,0 +1,18 @@
+# Starts the Compose project at boot in dependency order (the API shares Ollama's network namespace).
+# Install: sudo cp deploy/cloud/spi-compose.service /etc/systemd/system/ && sudo systemctl enable spi-compose
+[Unit]
+Description=Security Policy Intelligence (Docker Compose)
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=/opt/spi
+ExecStart=/usr/bin/docker compose up -d --remove-orphans
+ExecStop=/usr/bin/docker compose stop
+TimeoutStartSec=600
+
+[Install]
+WantedBy=multi-user.target

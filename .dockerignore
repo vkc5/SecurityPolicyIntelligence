@@ -1,0 +1,24 @@
+# Keep build outputs, Git data, local secrets and non-runtime folders out of every image build context.
+**/bin/
+**/obj/
+.git/
+.github/
+.vs/
+.idea/
+**/*.user
+.env
+.env.*
+**/secrets.json
+**/appsettings.Local.json
+**/*.pfx
+**/*.p12
+**/*.key
+**/*.pem
+**/*.crt
+deploy/
+docs/
+tests/
+tools/
+scripts/
+**/TestResults/
+*.md

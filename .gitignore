@@ -26,3 +26,6 @@ private-storage/
 *.bak
 *.sql.gz
 *.db
+
+# Generated on the server by deploy/caddy/update-cloudflare-ips.sh
+deploy/caddy/cloudflare-trusted.caddy
